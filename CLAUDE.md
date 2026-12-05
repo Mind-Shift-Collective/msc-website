@@ -44,5 +44,5 @@ Read this before any change. It is the standing brief for every session and agen
 ## Branches and agents
 - Work on a branch named for the task (for example `web/presenter-series-copy`). Never commit straight to main.
 - Agents draft and propose. Only Nick approves merges, pushes and deploys.
-- The "never push or deploy" rule is enforced only by these instructions until deny rules for `git push` and Netlify deploys are committed in .claude/settings.json.
+- Deny rules in .claude/settings.json now block push (`git push`), merge (`gh pr merge`) and deploy (Netlify CLI) from Claude Code on this Mac. The brief still applies to everything else.
 - Agent roles are in .claude/agents/: chief-of-staff, web-developer, marketing, operations, reviewer.
