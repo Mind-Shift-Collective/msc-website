@@ -34,8 +34,9 @@ Read this before any change. It is the standing brief for every session and agen
 - Plain, warm tone. No hype.
 
 ## Deploy rules
-- Builds on Netlify are stopped and auto publishing is locked. Nothing deploys on push.
-- Batch approved changes into one push and one deploy. Netlify charges credits per production deploy.
+- Netlify builds automatically: every push or merge to `main` starts a production build, and every pull request gets a deploy preview build. Each build can use credits.
+- Auto publishing is locked, so a production build does not go live until Nick clicks Publish deploy.
+- Batch approved changes into one push to `main` and one pull request, to keep builds to a minimum.
 - Deploy: Netlify project, Deploys, Trigger deploy, Deploy project. When the build finishes, Publish deploy (locked mode). Nick clicks Publish himself.
 - Never change Netlify settings, DNS or MX records (leave MX alone) without Nick.
 
