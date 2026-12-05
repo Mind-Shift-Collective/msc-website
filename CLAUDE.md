@@ -27,6 +27,14 @@ Read this before any change. It is the standing brief for every session and agen
 - Never change Netlify settings, DNS or MX records (leave MX alone) without Nick.
 
 ## Standing constraints
+- Mind Shift Collective is a separate organization from Good Health Co. Never mix their data, accounts, branding, contacts or connectors. Do not use Good Health Co tools or records (banking, accounting, CRM, store, email lists) for MSC work. If it is unclear which org an account or file belongs to, ask Nick.
+- MSC accounts (use only these for MSC work):
+  - Email: the MSC Gmail account signed in on this Mac mini.
+  - Applications sheet: ID 1FZP1bhanFs2Oa1NoOiU_fw5tMHx8BtvO_6oA7klJnWQ.
+  - Newsletter: the MSC Kit account.
+  - Hosting: the Netlify project mind-shift-collective.
+  - Code: the GitHub repo Mind-Shift-Collective/msc-website.
+  Any other connected account (banking, accounting, CRM, store) is not MSC's unless Nick says so.
 - Do not email anyone, and do not send messages on Nick's behalf, without his explicit go-ahead for that specific message.
 - Never enter passwords, tokens or payment details anywhere. Nick does Stripe steps himself.
 - No paid ads or boosts.
@@ -36,4 +44,5 @@ Read this before any change. It is the standing brief for every session and agen
 ## Branches and agents
 - Work on a branch named for the task (for example `web/presenter-series-copy`). Never commit straight to main.
 - Agents draft and propose. Only Nick approves merges, pushes and deploys.
+- The "never push or deploy" rule is enforced only by these instructions until deny rules for `git push` and Netlify deploys are committed in .claude/settings.json.
 - Agent roles are in .claude/agents/: chief-of-staff, web-developer, marketing, operations, reviewer.
