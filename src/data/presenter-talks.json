@@ -1,5 +1,28 @@
 {
-  "_note": "Real talks go in \"talks\" (newest first; paste the YouTube link in \"youtube\"). While \"talks\" is empty, the page shows the \"examples\" below, clearly labeled as examples. Delete an example any time.",
+  "_how_to_add": [
+    "To add a talk: copy the block in \"template\", paste it at the TOP of \"talks\" (newest first), and fill it in.",
+    "Required: youtube (paste the full YouTube link), title, person, org. Everything else is optional; leave it out if you don't have it.",
+    "The newest talk is shown large at the top unless another talk has \"featured\": true.",
+    "While \"talks\" is empty, the page shows the \"examples\" below, labeled as examples."
+  ],
+  "template": {
+    "youtube": "https://www.youtube.com/watch?v=VIDEO_ID",
+    "title": "Talk title",
+    "person": "Presenter name",
+    "role": "Founder",
+    "org": "Company name",
+    "month": "Jan 2027",
+    "season": "S01",
+    "tagline": "One sentence on the idea",
+    "ask": "Who you want to hear from after watching",
+    "asks": [
+      "Short ask",
+      "Another ask"
+    ],
+    "lens": "Clinical",
+    "stage": "Seed",
+    "location": "City, ST"
+  },
   "talks": [],
   "examples": [
     {
@@ -18,7 +41,10 @@
       "month": "Nov 2026",
       "tagline": "Lessons from the first year of state psilocybin programs",
       "ask": "County health officers and clinic operators who want to compare year-one data.",
-      "asks": ["Health officers", "Clinic operators"],
+      "asks": [
+        "Health officers",
+        "Clinic operators"
+      ],
       "bg": "#24453A",
       "accent": "#C8754A"
     },
@@ -35,7 +61,10 @@
       "lens": "Clinical",
       "stage": "Clinic",
       "tagline": "Ibogaine treatment with cardiac monitoring built in",
-      "asks": ["Clinical sites", "Safety registry partners"],
+      "asks": [
+        "Clinical sites",
+        "Safety registry partners"
+      ],
       "bg": "#24453A",
       "accent": "#C9A227"
     },
@@ -52,7 +81,10 @@
       "lens": "Payers",
       "stage": "Seed",
       "tagline": "Billing codes and payer pilots for psychedelic care",
-      "asks": ["Payer contacts", "Pilot clinics"],
+      "asks": [
+        "Payer contacts",
+        "Pilot clinics"
+      ],
       "bg": "#2E5E4E",
       "accent": "#8E7CC3"
     },
@@ -69,7 +101,10 @@
       "lens": "Clinical",
       "stage": "Pre-seed",
       "tagline": "Thirty days of integration support after every session",
-      "asks": ["Clinician testers", "Research partner"],
+      "asks": [
+        "Clinician testers",
+        "Research partner"
+      ],
       "bg": "#3B2F4F",
       "accent": "#C9A227"
     }
