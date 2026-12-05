@@ -1,12 +1,14 @@
 {
   "permissions": {
     "deny": [
-      "Bash(git push:*)",
       "Bash(gh pr merge:*)",
       "Bash(netlify deploy:*)",
       "Bash(npx netlify deploy:*)",
       "Bash(npx netlify-cli deploy:*)",
       "Bash(ntl deploy:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)"
     ]
   }
 }

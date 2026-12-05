@@ -2,14 +2,28 @@
 // Presenter Series landing page, built from the approved design (brand palette, Fira Sans + DM Sans, sunburst backdrop).
 // Standalone page: it does not use the shared Base layout, so its header, footer and type match the design.
 // Real talks live in src/data/presenter-talks.json ("talks"). Until the first one is added, the page shows "examples" from the same file.
+// To add a talk, paste its YouTube link and a few details there (see "_how_to_add" in that file). The video plays right on this page.
 import data from '../data/presenter-talks.json';
+import YouTube from '../components/YouTube.astro';
 
 const JOIN_ONLY = true;
 const talks = data.talks || [];
 const showTalks = talks.length > 0;
-const items = showTalks ? talks : (data.examples || []);
+// Fill in anything a talk leaves out, so only youtube, title, person and org are needed.
+const initialsOf = (name = '') => name.replace(/,.*$/, '').replace(/^(Dr|Mr|Ms|Mrs)\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const fill = (t) => ({
+  ...t,
+  hero: t.hero || (t.org || '').split(/\s+/)[0],
+  initials: t.initials || initialsOf(t.person),
+  mono: t.mono || (t.org || '?')[0].toUpperCase(),
+  asks: t.asks || [],
+  season: t.season || 'S01',
+});
+const items = (showTalks ? talks : (data.examples || [])).map(fill);
 const featured = items.find((t) => t.featured) || items[0];
-const rest = items.filter((t) => t !== featured).slice(0, 3);
+const others = items.filter((t) => t !== featured);
+const rest = showTalks ? others : others.slice(0, 3);
+const hasVideo = (t) => showTalks && !!t.youtube;
 const cardColors = ['var(--maroon)', 'var(--ink)', 'var(--red)'];
 
 const C = { o: 'var(--orange)', r: 'var(--red)', m: 'var(--maroon)', b: 'var(--blue)', k: 'var(--ink)' };
@@ -130,6 +144,8 @@ nav .btn:hover{background:var(--ink);color:var(--bg)}
 .fbody .ft{font-family:var(--display);font-weight:300;font-size:clamp(28px,3vw,38px);line-height:1.1}
 .fbody .by{font-size:15px;color:var(--on-dark-2)}
 .ask{border-left:3px solid var(--orange);padding-left:14px;font-size:15px;line-height:1.5}
+.media.video,.thumb.video{display:flex;align-items:center;min-height:0;height:auto;background:var(--ink)}
+.media.video .yt,.thumb.video .yt{border-radius:0;width:100%}
 .feature:hover .ft{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px}
 .card{border:1.5px solid var(--ink);background:var(--bg);display:flex;flex-direction:column}
@@ -254,17 +270,28 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
       <div><p class="eyebrow">Talk of the month</p><h2>Start here</h2></div>
       {!showTalks && <p class="note">Example talks: these show the format. Our first sessions are being recorded now.</p>}
     </div>
-    {featured && (
-      <a class="feature" href={showTalks && featured.youtube ? featured.youtube : '#present'} aria-label={`${showTalks ? 'Talk' : 'Example talk'}: ${featured.title}`}>
+    {featured && hasVideo(featured) && (
+      <div class="feature">
+        <span class="media video"><YouTube video={featured.youtube} title={`${featured.title}, ${featured.person}`} /></span>
+        <span class="fbody">
+          {(featured.lens || featured.month) && <span class="kick">{[featured.lens && `${featured.lens} lens`, featured.month].filter(Boolean).join(' · ')}</span>}
+          <span class="ft">{featured.title}</span>
+          <span class="by">{featured.person}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
+          {featured.ask && <span class="ask"><strong>The ask:</strong> {featured.ask}</span>}
+        </span>
+      </div>
+    )}
+    {featured && !hasVideo(featured) && (
+      <a class="feature" href="#present" aria-label={`${showTalks ? 'Talk' : 'Example talk'}: ${featured.title}`}>
         <span class="media">
           <span class="mark" aria-hidden="true"></span>
           <span class="word" style="font-size:clamp(52px,7vw,88px)">{featured.hero}</span>
           <span class="dur">5:00</span>{!showTalks && <span class="ex">Example</span>}<span class="pip">{featured.initials}</span>
         </span>
         <span class="fbody">
-          <span class="kick">{featured.lens} lens · {featured.month}</span>
+          {(featured.lens || featured.month) && <span class="kick">{[featured.lens && `${featured.lens} lens`, featured.month].filter(Boolean).join(' · ')}</span>}
           <span class="ft">{featured.title}</span>
-          <span class="by">{featured.person} · {featured.role}, {featured.org}</span>
+          <span class="by">{featured.person}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
           {featured.ask && <span class="ask"><strong>The ask:</strong> {featured.ask}</span>}
         </span>
       </a>
@@ -272,21 +299,26 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     <div class="grid" id="talks">
       {rest.map((t, i) => (
         <article class="card">
-          <span class="thumb" style={`background:${cardColors[i % 3]}`}>
-            <span class="mark" aria-hidden="true"></span>
-            <span class="word" style="font-size:40px">{t.hero}</span>
-            <span class="dur">5:00</span>{!showTalks && <span class="ex">Example</span>}
-            <span class="pip sm">{t.initials}</span>
-          </span>
+          {hasVideo(t) ? (
+            <span class="thumb video"><YouTube video={t.youtube} title={`${t.title}, ${t.person}`} /></span>
+          ) : (
+            <span class="thumb" style={`background:${cardColors[i % 3]}`}>
+              <span class="mark" aria-hidden="true"></span>
+              <span class="word" style="font-size:40px">{t.hero}</span>
+              <span class="dur">5:00</span>{!showTalks && <span class="ex">Example</span>}
+              <span class="pip sm">{t.initials}</span>
+            </span>
+          )}
           <div class="cbody">
             <div class="org">
               <span class="mono" style={`background:${cardColors[i % 3]}`}>{t.mono}</span>
-              <span><b>{t.org}</b><span class="muted" style="font-size:13px">{t.location}</span></span>
+              <span><b>{t.org}</b>{t.location && <span class="muted" style="font-size:13px">{t.location}</span>}</span>
             </div>
-            <p style="font-size:16px;line-height:1.45">{t.tagline}</p>
-            <div class="tags"><span class="tag s">S01</span><span class="tag c">{t.lens}</span><span class="tag g">{t.stage}</span></div>
-            <div style="font-size:14px;color:var(--ink-2)"><strong style="color:var(--ink);font-weight:600">{t.person}</strong> · {t.role}</div>
-            <div class="stack" style="gap:6px"><span class="mini">Looking for</span><div class="pills">{t.asks.map((x) => <span class="pill">{x}</span>)}</div></div>
+            {showTalks && <p style="font-family:var(--display);font-weight:400;font-size:20px;line-height:1.2">{t.title}</p>}
+            {t.tagline && <p style="font-size:16px;line-height:1.45">{t.tagline}</p>}
+            <div class="tags"><span class="tag s">{t.season}</span>{t.lens && <span class="tag c">{t.lens}</span>}{t.stage && <span class="tag g">{t.stage}</span>}</div>
+            <div style="font-size:14px;color:var(--ink-2)"><strong style="color:var(--ink);font-weight:600">{t.person}</strong>{t.role && ` · ${t.role}`}</div>
+            {t.asks.length > 0 && <div class="stack" style="gap:6px"><span class="mini">Looking for</span><div class="pills">{t.asks.map((x) => <span class="pill">{x}</span>)}</div></div>}
             <div class="cfoot">
               <span class="bars" aria-hidden="true">{clockBars.map((b) => <span style={`height:${b.h}%;background:${b.bg}`}></span>)}</span>
               <a class="contact" href="#present">Contact →</a>

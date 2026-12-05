@@ -12,8 +12,9 @@ This repo is public. This file holds no passwords, keys, tokens, environment var
 ## Netlify
 - Project: `mind-shift-collective`, owned by the MSC Netlify team.
 - Deploys from the GitHub repo above, built with Astro, production branch `main`.
-- Auto publishing is locked and builds are stopped, so nothing deploys on push.
-- Last production deploy: `main@7716a38`, Nov 25.
+- Builds run automatically: a production build on every push or merge to `main`, and a deploy preview on every pull request. Each build can use credits.
+- Auto publishing is locked, so production builds do not go live until Nick publishes them.
+- Last published production deploy: `main@7716a38`, Nov 25.
 - Deploy steps (from CLAUDE.md): in the Netlify project, go to Deploys, Trigger deploy, Deploy project. When the build finishes, Nick clicks Publish deploy himself. Batch approved changes into one deploy, since each production deploy costs credits.
 - Environment variables are set in Netlify only. Their names are listed in CLAUDE.md; their values never go in the repo.
 
