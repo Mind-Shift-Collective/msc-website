@@ -9,6 +9,19 @@ Read this before any change. It is the standing brief for every session and agen
 - Netlify forms: join-request, newsletter, deadline-reminder, presenter-pitch, company-consent, advisory-brief. Join-request goes through the `sheet-relay` function to the Applications sheet. Newsletter syncs to MSC Kit.
 - JOIN_ONLY in src/layouts/Base.astro hides the site menu and links outside /join. Full launch means setting it to false, removing the soft-launch redirects in netlify.toml, and setting PUBLIC_SITE_LIVE.
 
+## Platforms
+- Netlify: project mind-shift-collective. Hosting, forms and functions. Secrets live only in Netlify environment variables, never in this repo:
+  - `SHEET_WEBHOOK_URL`: the Google Apps Script web app URL (with its token) that writes the Applications sheet.
+  - `KIT_API_KEY`: the MSC Kit v4 API key.
+  - `PUBLIC_SITE_LIVE`: set at full launch.
+- Netlify functions: `sheet-relay` (target of the forms webhook; sends join-request to the sheet and opt-ins to Kit) and `submission-created` (runs on every verified submission; also sends join-request to the sheet). Both can forward the same join request; the Apps Script de-duplicates. Confirm with Nick which should stay active before changing either.
+- Google Apps Script: sits between the join form and the Applications sheet. Do not change it without Nick.
+- Kit: the MSC Kit account. Tags are grouped as Status, Persona, Audience, Interest, Source and Event. Structure is in docs/kit-structure.md and netlify/lib/kit.js.
+- Stripe: one payment link (buy.stripe.com) for contributions, used in src/layouts/Base.astro and both Presenter Series pages. Leave it as is unless Nick gives a new link. Nick does all Stripe account steps.
+- Notion: the join form mirrors the original MSC Notion intake form. Use only the MSC Notion workspace; ask Nick which one if unsure.
+- GitHub: Mind-Shift-Collective/msc-website.
+- Google Fonts: loads Fira Sans and DM Sans.
+
 ## Brand
 - Palette (set in src/styles/global.css :root and in the Presenter Series pages): ground #E0E2D8, tint #EAEBE4, ink #231F20, ink-2 #4A4546, muted #6B6767, orange #FF4930, red #D74339, maroon #752A32, blue #62A1F8.
 - Type: Fira Sans (display) and DM Sans (text). Loaded in src/layouts/Base.astro and in the Presenter Series pages.
