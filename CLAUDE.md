@@ -43,7 +43,7 @@ Read this before any change. It is the standing brief for every session and agen
 - Mind Shift Collective is a separate organization from Good Health Co. Never mix their data, accounts, branding, contacts or connectors. Do not use Good Health Co tools or records (banking, accounting, CRM, store, email lists) for MSC work. If it is unclear which org an account or file belongs to, ask Nick.
 - MSC accounts (use only these for MSC work):
   - Email: the MSC Gmail account signed in on this Mac mini.
-  - Applications sheet: ID 1FZP1bhanFs2Oa1NoOiU_fw5tMHx8BtvO_6oA7klJnWQ.
+  - Applications sheet: the Google Sheet "MSC Member Applications", owned by the MSC Google account. Its ID stays out of this public repo.
   - Newsletter: the MSC Kit account.
   - Hosting: the Netlify project mind-shift-collective.
   - Code: the GitHub repo Mind-Shift-Collective/msc-website.
@@ -51,8 +51,9 @@ Read this before any change. It is the standing brief for every session and agen
 - Do not email anyone, and do not send messages on Nick's behalf, without his explicit go-ahead for that specific message.
 - Never enter passwords, tokens or payment details anywhere. Nick does Stripe steps himself.
 - No paid ads or boosts.
-- The Applications sheet (ID 1FZP1bhanFs2Oa1NoOiU_fw5tMHx8BtvO_6oA7klJnWQ) is the primary record. Newest rows go at the top. Never delete rows.
-- Automated new-invite notices should CC renee@mindshiftcollective.net and the applicant's referrer, once that is configured.
+- The Applications sheet ("MSC Member Applications") is the primary record. Newest rows go at the top. Never delete rows.
+- Automated new-invite notices should CC the co-founder who receives new-invite notices and the applicant's referrer, once that is configured.
+- This repo is public. Keep sheet IDs, script IDs, personal email addresses and other private details out of it.
 
 ## Branches and agents
 - Work on a branch named for the task (for example `web/presenter-series-copy`). Never commit straight to main.
