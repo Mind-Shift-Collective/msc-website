@@ -2,6 +2,15 @@
 
 Each founder's talk goes on YouTube, then onto the Presenter Series page with one small edit. The video plays right on the page.
 
+## 0. How talks come in
+- Presenters submit through the "Presenter Series: talk submissions" Google Form, owned by the MSC Google account. They sign in to Google to upload and get a copy of their answers by email.
+- The team folder is in the Mind Shift Collective shared drive: 3. Members/Community, then Presenter Series. It holds the "Presenter Series talks" sheet, a "Final videos" folder, and shortcuts to the form and the uploads.
+- The form itself and its uploads folder stay in the owner's My Drive, in "Presenter Series form and uploads (keep in My Drive)". Google Forms turns off file uploads for forms in a shared drive, so do not move them.
+- MSC gets an email for every new submission.
+- Each submission is a row in the sheet. Track it in the Status column: New, In review, Approved, Live or Declined. Paste the YouTube link and the publish date once it is up. Tick Featured for the talk to show large.
+- Video files can be up to 10 GB each. Uploads count against the MSC Google storage, so delete a video from Drive once it is on YouTube.
+- The form and sheet links stay in the MSC account, not in this public repo.
+
 ## 1. Upload to YouTube
 - Upload to the MSC YouTube channel.
 - Set visibility to **Public** or **Unlisted**. Private videos will not play on the site.

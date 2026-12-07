@@ -38,6 +38,18 @@ const acts = [
   ['Close', 'Slide 10 · 4:30–5:00', 'End with a door, not a wall.', C.k],
 ];
 const isPreview = import.meta.env.PUBLIC_SITE_LIVE !== 'true';
+// Presenter kit links (Google Drive files owned by the MSC account; shared as "anyone with the link").
+const SLIDES_ID = '1cQXZB470PzuknQk7kjpSZ8QrkSExAiPFyiSVhG1X5XM';
+const TEMPLATE = {
+  slides: `https://docs.google.com/presentation/d/${SLIDES_ID}/copy`,
+  pptx: `https://docs.google.com/presentation/d/${SLIDES_ID}/export/pptx`,
+  keynote: 'https://drive.google.com/file/d/1XQO7ZKj8bQC3EicIuFS-pu4-a8E9X5Qs/view?usp=sharing',
+};
+const GUIDE_URL = 'https://docs.google.com/document/d/1d_CptIz1Ia5DbPPLwATFYVqhOKMmO3XhtSmdgLiFRH8/view';
+const slugOf = (t) => t.slug || String(t.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const helpMail = (t) => `mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent(`Offer to help: ${t.title}`)}&body=${encodeURIComponent(`I watched "${t.title}" by ${t.person} and I can help with:\n\n`)}`;
+const PERSONAS = ['Founders', 'Researchers', 'Clinicians', 'Funders', 'Policymakers', 'Educators', 'Consultants'];
+const SUBMIT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdEk2lWRkL2iRVsQu1Y5cxB_qmrS7uSp2rOFt3nJp7nuZNUDw/viewform';
 ---
 <!doctype html>
 <html lang="en" class={JOIN_ONLY ? 'soft-launch' : undefined}>
@@ -95,7 +107,7 @@ p{margin:0}
 .link{font-weight:600;align-self:center}
 
 /* header */
-header .wrap{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
 header .logo{width:200px;color:var(--ink)}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;font-size:15px}
 nav a{text-decoration:none}nav a:hover{text-decoration:underline}
@@ -104,11 +116,11 @@ nav .btn{min-height:44px;padding:10px 20px;font-size:15px;background:transparent
 nav .btn:hover{background:var(--ink);color:var(--bg)}
 
 /* hero */
-.hero{position:relative;overflow:hidden;padding:clamp(48px,7vw,100px) 0 clamp(56px,7vw,96px)}
+.hero{position:relative;overflow:hidden;padding:clamp(28px,4vw,60px) 0 clamp(36px,4.5vw,64px)}
 .hero .sun{position:absolute;right:-14vw;top:50%;width:min(980px,82vw);translate:0 -50%;color:var(--ghost);animation:spin 240s linear infinite}
 @keyframes spin{to{rotate:360deg}}
-.hero .wrap{position:relative;display:flex;flex-wrap:wrap;gap:48px 56px;align-items:center}
-.hero-copy{flex:999 1 560px;display:flex;flex-direction:column;gap:22px}
+.hero .wrap{position:relative;display:flex;flex-wrap:wrap;gap:32px 48px;align-items:center}
+.hero-copy{flex:999 1 560px;display:flex;flex-direction:column;gap:16px}
 .hero h1{font-size:clamp(46px,6.6vw,88px);line-height:1}
 .hero h1 em{font-style:normal;color:var(--orange);font-weight:400}
 .hero .tagline{font-family:var(--display);font-size:clamp(20px,2vw,26px);font-weight:300;color:var(--ink)}
@@ -126,11 +138,11 @@ nav .btn:hover{background:var(--ink);color:var(--bg)}
 .clock p{font-size:14px;line-height:1.5;color:var(--ink-2)}
 
 /* talks */
-.band{padding:clamp(56px,7vw,96px) 0}
+.band{padding:clamp(36px,4.5vw,64px) 0}
 .band.tint{background:var(--tint)}
-.head-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px;margin-bottom:32px}
+.head-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px;margin-bottom:22px}
 .note{font-size:14px;color:var(--muted);max-width:340px;font-style:italic}
-.feature{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);border:1.5px solid var(--ink);text-decoration:none;color:var(--on-dark);background:var(--ink);margin-bottom:28px}
+.feature{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);border:1.5px solid var(--ink);text-decoration:none;color:var(--on-dark);background:var(--ink);margin-bottom:20px}
 .media{position:relative;overflow:hidden;display:grid;place-items:center;min-height:320px;background:var(--maroon)}
 .media .mark{position:absolute;width:150%;max-width:none;color:var(--on-dark);opacity:.14;left:50%;top:50%;translate:-50% -50%}
 .word{position:relative;font-family:var(--display);font-weight:300;color:var(--on-dark);line-height:1}
@@ -147,7 +159,7 @@ nav .btn:hover{background:var(--ink);color:var(--bg)}
 .media.video,.thumb.video{display:flex;align-items:center;min-height:0;height:auto;background:var(--ink)}
 .media.video .yt,.thumb.video .yt{border-radius:0;width:100%}
 .feature:hover .ft{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
 .card{border:1.5px solid var(--ink);background:var(--bg);display:flex;flex-direction:column}
 .thumb{position:relative;overflow:hidden;height:180px;display:grid;place-items:center;border-bottom:1.5px solid var(--ink)}
 .thumb .mark{position:absolute;width:120%;max-width:none;color:var(--on-dark);opacity:.14;left:50%;top:50%;translate:-50% -50%}
@@ -164,22 +176,36 @@ nav .btn:hover{background:var(--ink);color:var(--bg)}
 .cfoot{margin-top:auto;padding-top:14px;border-top:1px solid var(--ghost);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .cfoot .bars{height:26px;width:120px;gap:3px}.cfoot .bars span{animation:none}
 .contact{font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.cfoot{flex-wrap:wrap}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.rec{font:600 15px/1 var(--sans);min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.rec:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.feature .rec:hover{background:var(--on-dark);color:var(--ink);border-color:var(--on-dark)}
+.feature .contact{color:var(--on-dark)}
+.nom{display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}
+.nom-form{flex:1 1 420px;border:1.5px solid var(--ink);background:var(--tint)}
+select{font:16px/1.4 var(--sans);color:var(--ink);background:var(--tint);border:1.5px solid var(--ink);border-radius:8px;padding:11px 12px;min-height:46px;width:100%}
+.pick{background:transparent;color:var(--ink);font:500 14px var(--sans);cursor:pointer;min-height:36px}
+.pick[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rec-dlg{max-width:520px;width:calc(100% - 32px);border:1.5px solid var(--ink);border-radius:var(--r);background:var(--bg);color:var(--ink);padding:28px}
+.rec-dlg::backdrop{background:rgba(35,31,32,.55)}
+.rec-dlg .x{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;background:transparent;font-size:28px;cursor:pointer;color:var(--ink)}
 
 /* format */
-.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:20px;margin-top:36px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px;margin-top:24px}
 .act{border:1.5px solid var(--ink);border-top-width:16px;padding:18px 20px 22px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
 .act b{font-family:var(--display);font-weight:300;font-size:30px;line-height:1.1}
 .act span{font-size:15px;color:var(--ink-2)}
 
 /* beliefs */
-.beliefs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:36px 40px}
+.beliefs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:24px 32px}
 .belief{border-top:1px solid var(--ink);padding-top:18px}
 .belief h3{margin-bottom:8px}
 .belief p{color:var(--ink-2)}
-.manifesto{font-family:var(--display);font-weight:500;font-size:clamp(32px,4vw,48px);line-height:1.08;text-align:center;margin-bottom:44px}
+.manifesto{font-family:var(--display);font-weight:500;font-size:clamp(32px,4vw,48px);line-height:1.08;text-align:center;margin-bottom:28px}
 
 /* apply */
-.apply{position:relative;overflow:hidden;background:var(--ink);color:var(--on-dark);padding:clamp(32px,5vw,64px);display:flex;flex-wrap:wrap;gap:40px 56px}
+.apply{position:relative;overflow:hidden;background:var(--ink);color:var(--on-dark);padding:clamp(26px,4vw,48px);display:flex;flex-wrap:wrap;gap:28px 44px}
 .apply>.mark{position:absolute;width:640px;left:-200px;bottom:-300px;color:var(--on-dark);opacity:.08}
 .apply h2{color:var(--on-dark)}
 .apply .eyebrow{color:var(--orange)}
@@ -188,6 +214,9 @@ nav .btn:hover{background:var(--ink);color:var(--bg)}
 .num{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--orange);color:var(--orange);display:grid;place-items:center;font-weight:600;font-size:15px}
 .steps small{display:block;font-size:14px;color:var(--on-dark-2)}
 .apply a.more{color:var(--orange);font-weight:600}
+.kit{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:14px}
+.kit a{color:var(--on-dark);font-weight:600}
+.steps>li>span:last-child{display:flex;flex-direction:column;align-items:flex-start}
 .panel{position:relative;flex:1 1 380px;background:var(--bg);color:var(--ink);border-radius:4px;padding:clamp(22px,3vw,32px);display:flex;flex-direction:column;gap:16px}
 .field{display:flex;flex-direction:column;gap:6px;flex:none}
 .row>.field,footer form>.field{flex:1 1 180px}
@@ -200,12 +229,12 @@ input::placeholder{color:var(--muted)}
 .sent{font-size:14px;color:var(--maroon);font-weight:600}
 
 /* footer */
-footer{margin-top:clamp(56px,7vw,96px);border-top:1px solid var(--ink)}
-footer .blk{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;padding-top:36px;padding-bottom:30px;border-bottom:1px solid var(--ghost)}
+footer{margin-top:clamp(36px,4.5vw,64px);border-top:1px solid var(--ink)}
+footer .blk{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;padding-top:26px;padding-bottom:22px;border-bottom:1px solid var(--ghost)}
 footer .big{font-family:var(--display);font-size:26px;font-weight:300}
 footer .sub{font-size:14px;color:var(--muted);margin-top:4px}
 footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 380px;max-width:560px}
-.base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 32px;padding-top:30px;padding-bottom:44px;font-size:14px;color:var(--muted)}
+.base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 32px;padding-top:22px;padding-bottom:30px;font-size:14px;color:var(--muted)}
 .base .logo{width:180px;color:var(--ink);margin-bottom:10px}
 .base .links{display:flex;flex-wrap:wrap;gap:8px 18px}
 
@@ -238,12 +267,12 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
   <div class="wrap">
     <div class="hero-copy">
       <p class="eyebrow" style="margin:0">Presenter Series / Ten slides / Five minutes</p>
-      <h1>Five minutes. One idea. See who <em>leans in.</em></h1>
+      <h1>Five minutes. One idea. <em>Who leans in?</em></h1>
       <p class="tagline">Not to finish the conversation. To start it.</p>
-      <p class="lede">Our field’s best ideas are buried in journals, dockets and sixty-slide decks. Each talk here is one member, one idea, ten slides that advance on their own.</p>
+      <p class="lede">Our field’s best ideas are buried in journals, dockets and sixty-slide decks. Here, members share one idea each in ten slides that advance on their own. If you can help, tell them.</p>
       <div class="row">
         <a class="btn" href="#watch">Watch the talks</a>
-        <a class="btn ghost" href="#present">Apply to present</a>
+        <a class="btn ghost" href="#present">How to present</a>
         <a class="link" href="/presenter-series/why">Why present?</a>
       </div>
     </div>
@@ -267,22 +296,23 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
 <section id="watch" class="band">
   <div class="wrap">
     <div class="head-row">
-      <div><p class="eyebrow">Talk of the month</p><h2>Start here</h2></div>
+      <div><p class="eyebrow">Latest talk</p><h2>Start here</h2></div>
       {!showTalks && <p class="note">Example talks: these show the format. Our first sessions are being recorded now.</p>}
     </div>
     {featured && hasVideo(featured) && (
-      <div class="feature">
+      <div class="feature" id={slugOf(featured)}>
         <span class="media video"><YouTube video={featured.youtube} title={`${featured.title}, ${featured.person}`} /></span>
         <span class="fbody">
           {(featured.lens || featured.month) && <span class="kick">{[featured.lens && `${featured.lens} lens`, featured.month].filter(Boolean).join(' · ')}</span>}
           <span class="ft">{featured.title}</span>
           <span class="by">{featured.person}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
           {featured.ask && <span class="ask"><strong>The ask:</strong> {featured.ask}</span>}
+          <span class="actions"><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person} data-slug={slugOf(featured)}>Recommend</button><a class="contact" href={helpMail(featured)}>Offer to help →</a></span>
         </span>
       </div>
     )}
     {featured && !hasVideo(featured) && (
-      <a class="feature" href="#present" aria-label={`${showTalks ? 'Talk' : 'Example talk'}: ${featured.title}`}>
+      <div class="feature" id={slugOf(featured)}>
         <span class="media">
           <span class="mark" aria-hidden="true"></span>
           <span class="word" style="font-size:clamp(52px,7vw,88px)">{featured.hero}</span>
@@ -293,12 +323,13 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
           <span class="ft">{featured.title}</span>
           <span class="by">{featured.person}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
           {featured.ask && <span class="ask"><strong>The ask:</strong> {featured.ask}</span>}
+          <span class="actions"><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person} data-slug={slugOf(featured)}>Recommend</button><a class="contact" href={helpMail(featured)}>Offer to help →</a></span>
         </span>
-      </a>
+      </div>
     )}
     <div class="grid" id="talks">
       {rest.map((t, i) => (
-        <article class="card">
+        <article class="card" id={slugOf(t)}>
           {hasVideo(t) ? (
             <span class="thumb video"><YouTube video={t.youtube} title={`${t.title}, ${t.person}`} /></span>
           ) : (
@@ -321,7 +352,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
             {t.asks.length > 0 && <div class="stack" style="gap:6px"><span class="mini">Looking for</span><div class="pills">{t.asks.map((x) => <span class="pill">{x}</span>)}</div></div>}
             <div class="cfoot">
               <span class="bars" aria-hidden="true">{clockBars.map((b) => <span style={`height:${b.h}%;background:${b.bg}`}></span>)}</span>
-              <a class="contact" href="#present">Contact →</a>
+              <span class="actions"><button type="button" class="rec" data-rec data-title={t.title} data-person={t.person} data-slug={slugOf(t)}>Recommend</button><a class="contact" href={helpMail(t)}>Offer to help →</a></span>
             </div>
           </div>
         </article>
@@ -329,6 +360,49 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     </div>
   </div>
 </section>
+
+<section class="band" id="nominate">
+  <div class="wrap nom">
+    <div class="stack" style="gap:14px;flex:1 1 380px">
+      <p class="eyebrow" style="margin:0">Recommend a presenter</p>
+      <h2>Who should present next?</h2>
+      <p class="lede" style="font-size:18px">Know a founder, researcher, clinician, funder or policymaker with one idea the field needs to hear? Tell us and we will invite them, and mention that you suggested it.</p>
+      <div class="pills" aria-hidden="true">{PERSONAS.map((x) => <span class="pill">{x}</span>)}</div>
+    </div>
+    <form action="/thank-you?f=nomination" class="panel nom-form" method="POST" name="presenter-nomination" data-netlify="true" netlify-honeypot="company_website">
+      <input type="hidden" name="form-name" value="presenter-nomination" />
+      <input type="hidden" name="subject" value="[MSC Presenter] New presenter recommendation" />
+      <p class="hidden"><label>Leave this empty <input name="company_website" /></label></p>
+      <div class="row" style="align-items:flex-start">
+        <div class="field"><label for="n-name">Your name</label><input id="n-name" name="name" type="text" required autocomplete="name" /></div>
+        <div class="field"><label for="n-email">Your email</label><input id="n-email" name="email" type="email" required autocomplete="email" /></div>
+      </div>
+      <div class="row" style="align-items:flex-start">
+        <div class="field"><label for="n-who">Their name</label><input id="n-who" name="nominee" type="text" required /></div>
+        <div class="field"><label for="n-type">They are a</label><select id="n-type" name="nominee_type" required><option value="">Choose one</option>{PERSONAS.map((x) => <option>{x.replace(/s$/, '')}</option>)}<option>Other</option></select></div>
+      </div>
+      <div class="field"><label for="n-contact">Their email or LinkedIn</label><input id="n-contact" name="nominee_contact" type="text" required /></div>
+      <div class="field"><label for="n-why">The idea you want them to share</label><textarea id="n-why" name="why" rows="3" required></textarea></div>
+      <button class="btn" type="submit" style="align-self:flex-start">Send recommendation</button>
+    </form>
+  </div>
+</section>
+
+<dialog id="rec-dialog" class="rec-dlg" aria-labelledby="rec-h">
+  <form method="dialog" style="margin:0"><button class="x" aria-label="Close">×</button></form>
+  <p class="eyebrow" style="margin:0 0 6px">Recommend this talk</p>
+  <h3 id="rec-h"></h3>
+  <p class="muted" style="margin:14px 0 8px;font-size:15px">Who should see it?</p>
+  <div class="pills" role="group" aria-label="Recommend to">{PERSONAS.map((x) => <button type="button" class="pill pick" aria-pressed="false" data-persona={x}>{x}</button>)}</div>
+  <div class="field" style="margin-top:14px"><label for="rec-note">Add a note (optional)</label><textarea id="rec-note" rows="2" placeholder="Thought of you when I saw this."></textarea></div>
+  <div class="row" style="margin-top:16px;gap:10px">
+    <button type="button" class="btn" data-share="native" hidden>Share</button>
+    <a class="btn ghost" data-share="email" href="#">Email</a>
+    <a class="btn ghost" data-share="linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
+    <button type="button" class="btn ghost" data-share="copy">Copy message</button>
+  </div>
+  <p class="muted" id="rec-status" role="status" style="font-size:13px;margin-top:12px">Shares go from your own device. We do not see or store them.</p>
+</dialog>
 
 <section class="band tint">
   <div class="wrap">
@@ -366,26 +440,35 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
         <h2>Bring the thing you can’t stop thinking about.</h2>
         <p style="font-size:17px;line-height:1.6;color:var(--on-dark-2);max-width:540px">The result that surprised you. The policy question nobody is asking. The bet you would make if you could. Say it in five minutes. Open to members of the collective, free.</p>
         <ol class="steps">
-          <li><span class="num">1</span><span><strong>Pitch your idea</strong><small>A paragraph and the ask you want to make.</small></span></li>
-          <li><span class="num">2</span><span><strong>Shape it with us</strong><small>Our template walks you through the five acts.</small></span></li>
-          <li><span class="num">3</span><span><strong>Record</strong><small>Ten slides advance on their own; you’re on camera in the corner.</small></span></li>
-          <li><span class="num">4</span><span><strong>Premiere and lean-ins</strong><small>Members watch, and we introduce you to the ones who lean in.</small></span></li>
+          <li><span class="num">1</span><span><strong>Pitch your idea (optional)</strong><small>Not sure it fits? Send a few lines or a short video link with the form here. Ready to go? Skip to step 2.</small></span></li>
+          <li><span class="num">2</span><span><strong>Get the kit</strong><small>The one-page guide and the ten-slide template.</small>
+            <span class="kit">
+              <a href={GUIDE_URL} target="_blank" rel="noopener">One-page guide</a>
+              <a href={TEMPLATE.keynote} target="_blank" rel="noopener">Keynote (preferred)</a>
+              <a href={TEMPLATE.pptx}>PowerPoint</a>
+              <a href={TEMPLATE.slides} target="_blank" rel="noopener">Google Slides copy</a>
+            </span></span></li>
+          <li><span class="num">3</span><span><strong>Build your ten slides</strong><small>Hook, Context, Evidence, Opportunity, Close. Six words or fewer per slide, and keep the camera corner clear.</small></span></li>
+          <li><span class="num">4</span><span><strong>Record</strong><small>Slides advance every 30 seconds with your camera in the corner. Export a 1080p MP4, about five minutes long.</small></span></li>
+          <li><span class="num">5</span><span><strong>Submit your talk</strong><small>Upload your video with a few details. Sign in with Google; files up to 10 GB.</small>
+            <a class="btn light" style="margin-top:10px;min-height:42px;padding:8px 18px;font-size:15px" href={SUBMIT_URL} target="_blank" rel="noopener">Submit your talk</a></span></li>
+          <li><span class="num">6</span><span><strong>Go live and connect</strong><small>We review it, publish it here and on YouTube, and introduce you to members who can help.</small></span></li>
         </ol>
         <a class="more" href="/presenter-series/why">What presenters get →</a>
       </div>
-      <form action="/thank-you?f=pitch" class="panel" enctype="multipart/form-data" method="POST" name="presenter-pitch" data-netlify="true" netlify-honeypot="company_website">
+      <form action="/thank-you?f=pitch" class="panel" method="POST" name="presenter-pitch" data-netlify="true" netlify-honeypot="company_website" data-pitch>
         <input type="hidden" name="form-name" value="presenter-pitch" />
         <input type="hidden" name="subject" value="[MSC Pitch] New Presenter Series pitch" />
         <p class="hidden"><label>Leave this empty <input name="company_website" /></label></p>
-        <h3>Pitch your talk</h3>
+        <h3>Pitch your talk <span class="muted" style="font-size:15px;font-weight:400">(optional)</span></h3>
         <div class="row" style="align-items:flex-start">
           <div class="field"><label for="p-name">Your name</label><input id="p-name" name="name" type="text" required autocomplete="name" /></div>
           <div class="field"><label for="p-email">Email</label><input id="p-email" name="email" type="email" required autocomplete="email" /></div>
         </div>
         <div class="field"><label for="p-title">Working title</label><input id="p-title" name="title" type="text" required /></div>
-        <div class="field"><label for="p-idea">The one idea, in a sentence</label><textarea id="p-idea" name="idea" rows="3" required></textarea></div>
-        <div class="field"><label for="p-ask">Your ask at the end</label><input id="p-ask" name="ask" type="text" placeholder="A question, a next study, a person to call, a funding need" /></div>
-        <div class="field"><label for="p-file">Video or slides (optional now)</label><input id="p-file" name="attachment" type="file" /></div>
+        <div class="field"><label for="p-idea">Your one idea and your ask, in a few lines</label><textarea id="p-idea" name="idea" rows="4"></textarea></div>
+        <div class="field"><label for="p-video">Or a short video pitch link</label><input id="p-video" name="video_link" type="url" inputmode="url" placeholder="Loom, unlisted YouTube or Google Drive link" /></div>
+        <p class="muted" style="font-size:13px;margin-top:-6px">Text, a video link, or both. A minute is plenty.</p>
         <button class="btn" type="submit" style="align-self:flex-start">Send pitch</button>
       </form>
     </div>
@@ -419,10 +502,51 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
       <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>
     </div>
   </div>
-  <div class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--muted)">© 2026 Mind Shift Collective. All rights reserved.</div>
+  <div class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px"><span>© 2026 Mind Shift Collective, operated by Mind Shift Health, Inc. Legal, above-ground work only. Not medical advice.</span><span style="display:flex;flex-wrap:wrap;gap:6px 16px"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/cookies">Cookies</a><a href="/community-guidelines">Community guidelines</a><a href="/accessibility">Accessibility</a><a href="https://www.outerpsychcreative.com/" target="_blank" rel="noopener">Design by Outer Psych Creative</a></span></div>
 </footer>
 
 <script is:inline>
+  /* Recommend: share a talk with a founder, researcher, clinician and so on, from the viewer's own device. */
+  (() => {
+    const dlg = document.getElementById('rec-dialog'); if (!dlg) return;
+    const note = dlg.querySelector('#rec-note'), status = dlg.querySelector('#rec-status');
+    let talk = {}, persona = '';
+    const url = () => `${location.origin}${location.pathname}#${talk.slug}`;
+    const msg = () => `${note.value.trim() ? note.value.trim() + '\n\n' : ''}A five-minute talk${persona ? ` for ${persona.toLowerCase()}` : ''}: "${talk.title}" by ${talk.person}, from the Mind Shift Collective Presenter Series. ${url()}`;
+    const refresh = () => {
+      dlg.querySelector('[data-share=email]').href = `mailto:?subject=${encodeURIComponent(`Worth five minutes: ${talk.title}`)}&body=${encodeURIComponent(msg())}`;
+      dlg.querySelector('[data-share=linkedin]').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url())}`;
+    };
+    if (navigator.share) dlg.querySelector('[data-share=native]').hidden = false;
+    document.querySelectorAll('[data-rec]').forEach((b) => b.addEventListener('click', (e) => {
+      e.preventDefault();
+      talk = { title: b.dataset.title, person: b.dataset.person, slug: b.dataset.slug };
+      persona = ''; note.value = '';
+      dlg.querySelectorAll('.pick').forEach((p) => p.setAttribute('aria-pressed', 'false'));
+      dlg.querySelector('#rec-h').textContent = talk.title;
+      status.textContent = 'Shares go from your own device. We do not see or store them.';
+      refresh(); dlg.showModal();
+    }));
+    dlg.querySelectorAll('.pick').forEach((p) => p.addEventListener('click', () => {
+      const on = p.getAttribute('aria-pressed') !== 'true';
+      dlg.querySelectorAll('.pick').forEach((q) => q.setAttribute('aria-pressed', 'false'));
+      p.setAttribute('aria-pressed', String(on)); persona = on ? p.dataset.persona : ''; refresh();
+    }));
+    note.addEventListener('input', refresh);
+    dlg.querySelector('[data-share=native]').addEventListener('click', () => navigator.share({ title: talk.title, text: msg(), url: url() }).catch(() => {}));
+    dlg.querySelector('[data-share=copy]').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(msg()); status.textContent = 'Copied. Paste it into a message, Slack or LinkedIn.'; }
+      catch { status.textContent = 'Copy did not work here. Use Email or LinkedIn instead.'; }
+    });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  })();
+  /* Pitch form: ask for text, a video link, or both. */
+  document.querySelectorAll('form[data-pitch]').forEach((f) => f.addEventListener('submit', (e) => {
+    const idea = f.querySelector('[name=idea]'), video = f.querySelector('[name=video_link]');
+    idea.setCustomValidity(idea.value.trim() || video.value.trim() ? '' : 'Add a few lines or a video link.');
+    if (!f.reportValidity()) e.preventDefault();
+  }, true));
+  document.querySelectorAll('form[data-pitch] [name=idea], form[data-pitch] [name=video_link]').forEach((el) => el.addEventListener('input', () => el.form.querySelector('[name=idea]').setCustomValidity('')));
   /* Forms post to Netlify when deployed; inside a preview frame they show a note instead. */
   if (window.self !== window.top) {
     document.querySelectorAll('form').forEach((f) => f.addEventListener('submit', (e) => {

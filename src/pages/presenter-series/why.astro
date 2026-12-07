@@ -7,18 +7,18 @@ const groups = [
     ['SEO backlink', 'A followed link from mindshiftcollective.net to your site, on your talk page and your member card.'],
     ['Searchable transcript', 'The full text of your talk is on the page, so people searching your topic or company land on it.'],
     ['YouTube reach', 'Published on the Mind Shift Collective channel with your links in the description.'],
-    ['An evergreen page', 'Your talk stays in the library after the premiere, filed by sector and stage.'],
+    ['An evergreen page', 'Your talk stays in the library after it goes live, filed by sector and stage.'],
     ['Rank for your own name', 'A trusted page about you and your company, which helps your name search show your work.'],
   ] },
   { title: 'Get seen', sub: 'In front of the people building this field', color: 'var(--blue)', items: [
-    ['Visibility', 'Premiered to about 300 builders: founders, funders, clinicians, researchers and policy people.'],
+    ['Visibility', 'Shared with our community of builders: founders, funders, clinicians, researchers and policy people.'],
     ['Newsletter feature', 'Each new talk goes out to our newsletter and industry update readers.'],
     ['Presented at MSC badge', 'A mark for your website, deck and LinkedIn that signals a vetted talk.'],
-    ['Credibility by association', 'Listed beside peers who signed the North Star Ethics Pledge. No pay-to-play.'],
-    ['Social posts', 'We post your talk on our channels and tag you, so your network sees it too.'],
+    ['Credibility by association', 'Presented by a community that signed the North Star Ethics Pledge. No pay-to-play.'],
+    ['Recommended by members', 'Members recommend your talk to the founders, researchers, clinicians and funders who should see it, and we post it on our channels and tag you.'],
   ] },
   { title: 'Get connected', sub: 'Inbound that is already warm', color: 'var(--maroon)', items: [
-    ['Inbound leads', 'Viewers press Contact on your card. We screen every message, so only real ones reach you.'],
+    ['Inbound leads', 'Viewers press Offer to help on your talk. We read every message, so only real ones reach you.'],
     ['Warm introductions', 'Each lead arrives as one email from hello@ to both of you, with context on who they are.'],
     ['Funders and partners', 'Investors, funders and payers browse by sector and by your Looking for list.'],
     ['Hiring', 'Mission-aligned people see what you are building and why, before they ever see a job post.'],
@@ -27,7 +27,7 @@ const groups = [
   { title: 'Get sharper', sub: 'Better at telling your story', color: 'var(--orange)', items: [
     ['Sharing collateral', 'A full kit of video, clips, slides and copy, ready to send. See below.'],
     ['A tighter story', 'Ten slides in five minutes forces the one idea. Reuse it in your pitch and on your homepage.'],
-    ['Coaching', 'Our five-act template and a review from the team before you record.'],
+    ['Coaching', 'Our five-act template, a one-page guide, and feedback on your pitch if you want it.'],
     ['Peer feedback', 'Questions from clinical, policy and capital people you rarely get in one room.'],
     ['Low lift', 'Recorded once from your desk. No travel, no stage, no fee.'],
   ] },
@@ -40,7 +40,7 @@ const kit = [
   ['Transcript', 'Clean text you can quote in posts, blogs and grant reports.'],
   ['Presented at MSC badge', 'For your site footer, deck and email signature.'],
   ['Share copy', 'A ready LinkedIn post and a two-line email blurb.'],
-  ['Your talk page link', 'One link with the video, your company, your ask and a Contact button.'],
+  ['Your talk page link', 'One link with the video, your company, your ask and an Offer to help button.'],
 ];
 const people = [
   ['Founders', 'Investor and payer interest, pilot sites, customers and hires.', 'var(--orange)'],
@@ -253,7 +253,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
       <h1>Five minutes of your time. <em>A year of being found.</em></h1>
       <p class="lede">One recorded talk becomes a page, a link, a video, a stack of shareable assets and a steady line of screened introductions. Here is what presenters get.</p>
       <div class="row">
-        <a class="btn" href="/presenter-series/#present">Pitch your talk</a>
+        <a class="btn" href="/presenter-series/#present">How to present</a>
         <a class="link" href="/presenter-series">Back to the series</a>
       </div>
     </div>
@@ -292,9 +292,9 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     <div class="apply">
       <span class="mark" aria-hidden="true"></span>
       <div class="stack" style="position:relative;flex:999 1 420px;gap:14px">
-        <p class="eyebrow" style="margin:0">The presenter kit</p>
+        <p class="eyebrow" style="margin:0">Your sharing kit</p>
         <h2>Everything you need to share it.</h2>
-        <p style="font-size:16px;line-height:1.55;color:var(--on-dark-2);max-width:460px">Sent to you the day your talk premieres. Use it in investor updates, sales emails, grant applications, your website and LinkedIn.</p>
+        <p style="font-size:16px;line-height:1.55;color:var(--on-dark-2);max-width:460px">Sent to you the day your talk goes live. Use it in investor updates, sales emails, grant applications, your website and LinkedIn.</p>
       </div>
       <div style="position:relative;flex:1 1 420px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
         {kit.map(([t, b]) => (
@@ -331,7 +331,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
           <span style="display:flex;flex-direction:column"><b style="font-family:var(--display);font-weight:300;font-size:56px;line-height:1">{big}</b><span style="font-size:14px;color:var(--muted)">{small}</span></span>
         ))}
       </div>
-      <a class="btn" href="/presenter-series/#present">Pitch your talk</a>
+      <a class="btn" href="/presenter-series/#present">How to present</a>
     </div>
   </div>
 </section>
@@ -363,7 +363,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
       <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>
     </div>
   </div>
-  <div class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--muted)">© 2026 Mind Shift Collective. All rights reserved.</div>
+  <div class="wrap" style="padding-bottom:28px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px"><span>© 2026 Mind Shift Collective, operated by Mind Shift Health, Inc. Legal, above-ground work only. Not medical advice.</span><span style="display:flex;flex-wrap:wrap;gap:6px 16px"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/cookies">Cookies</a><a href="/community-guidelines">Community guidelines</a><a href="/accessibility">Accessibility</a><a href="https://www.outerpsychcreative.com/" target="_blank" rel="noopener">Design by Outer Psych Creative</a></span></div>
 </footer>
 
 <script is:inline>
