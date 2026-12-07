@@ -43,7 +43,7 @@ const SLIDES_ID = '1cQXZB470PzuknQk7kjpSZ8QrkSExAiPFyiSVhG1X5XM';
 const TEMPLATE = {
   slides: `https://docs.google.com/presentation/d/${SLIDES_ID}/copy`,
   pptx: `https://docs.google.com/presentation/d/${SLIDES_ID}/export/pptx`,
-  keynote: 'https://drive.google.com/file/d/1XQO7ZKj8bQC3EicIuFS-pu4-a8E9X5Qs/view?usp=sharing',
+  keynote: 'https://drive.google.com/uc?export=download&id=1XQO7ZKj8bQC3EicIuFS-pu4-a8E9X5Qs',
 };
 const GUIDE_URL = 'https://docs.google.com/document/d/1d_CptIz1Ia5DbPPLwATFYVqhOKMmO3XhtSmdgLiFRH8/view';
 const slugOf = (t) => t.slug || String(t.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -444,7 +444,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
           <li><span class="num">2</span><span><strong>Get the kit</strong><small>The one-page guide and the ten-slide template.</small>
             <span class="kit">
               <a href={GUIDE_URL} target="_blank" rel="noopener">One-page guide</a>
-              <a href={TEMPLATE.keynote} target="_blank" rel="noopener">Keynote (preferred)</a>
+              <a href={TEMPLATE.keynote} download>Keynote (preferred)</a>
               <a href={TEMPLATE.pptx}>PowerPoint</a>
               <a href={TEMPLATE.slides} target="_blank" rel="noopener">Google Slides copy</a>
             </span></span></li>
