@@ -1,0 +1,50 @@
+---
+// Shared layout for the policy pages linked in the footer (terms, privacy, cookies,
+// accessibility, community guidelines). The working copy of each text is a Google Doc in the
+// Mind Shift Collective shared drive (1. Legal/Finance > Website policies). Edit there first.
+import Base from '../layouts/Base.astro';
+
+interface Props { title: string; eyebrow?: string; description: string; path: string; updated: string; draft?: boolean }
+const { title, eyebrow = 'Policies', description, path, updated, draft = true } = Astro.props;
+const pages = [
+  ['/terms', 'Terms of use'],
+  ['/privacy', 'Privacy policy'],
+  ['/cookies', 'Cookies'],
+  ['/community-guidelines', 'Community guidelines'],
+  ['/accessibility', 'Accessibility'],
+];
+---
+<Base title={title} current={path} description={description} canonical={`https://www.mindshiftcollective.net${path}`}>
+  {draft && <div class="notice">Draft for review. Not yet in effect.</div>}
+  <section class="lp">
+    <div class="wrap lp-in">
+      <nav class="lp-nav" aria-label="Policies">
+        {pages.map(([href, label]) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <article class="lp-body">
+        <p class="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        <p class="lp-date">Last updated {updated}</p>
+        <slot />
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lp { padding: 48px 0 72px; }
+  .lp-in { display: grid; grid-template-columns: 200px minmax(0, 760px); gap: 48px; }
+  .lp-nav { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 24px; align-self: start; font-size: 15px; }
+  .lp-nav a { color: var(--ink-2); text-decoration: none; padding: 8px 0 8px 12px; border-left: 2px solid var(--line); min-height: 44px; display: flex; align-items: center; }
+  .lp-nav a[aria-current="page"] { color: var(--ink); border-left-color: var(--gold); font-weight: 600; }
+  .lp-body h1 { font-size: clamp(36px, 5vw, 52px); font-weight: 300; }
+  .lp-date { color: var(--muted); font-size: 14px; margin: 8px 0 28px; }
+  .lp-body :global(h2) { font-size: 24px; margin: 32px 0 8px; }
+  .lp-body :global(p), .lp-body :global(li) { color: var(--ink-2); }
+  .lp-body :global(ul) { padding-left: 22px; }
+  .lp-body :global(table) { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 16px; }
+  .lp-body :global(th), .lp-body :global(td) { text-align: left; vertical-align: top; border-top: 1px solid var(--line); padding: 10px 12px 10px 0; color: var(--ink-2); }
+  .lp-body :global(th) { color: var(--ink); font-weight: 600; }
+  .lp-body :global(.ph) { background: #F3E7C2; color: #3E2F05; padding: 0 4px; border-radius: 3px; }
+  @media (max-width: 800px) { .lp-in { grid-template-columns: 1fr; gap: 20px; } .lp-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px 16px; } .lp-nav a { border-left: 0; padding-left: 0; } }
+</style>

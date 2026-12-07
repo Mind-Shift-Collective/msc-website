@@ -1,0 +1,246 @@
+---
+// Preview of the new member directory, built alongside /directory so the two can be compared.
+// Members load in the browser from the live feed, so adding or editing someone in the
+// Directory sheet never needs a site rebuild. Only public fields are shown here.
+//
+// Live feed: a Google Apps Script web app that returns approved, consenting members
+// (public columns only) as JSON. The browser calls it directly, so it uses no Netlify credits.
+// Its URL is set in Netlify as PUBLIC_DIRECTORY_FEED_URL, not in this public repo.
+import Base from '../layouts/Base.astro';
+const feedUrl = import.meta.env.PUBLIC_DIRECTORY_FEED_URL || '';
+---
+<Base title="Member directory (preview)" current="/directory" description="Find members of Mind Shift Collective: founders, clinicians, researchers, educators, regulators and funders in mental health and psychedelic medicine.">
+  <section class="dx-hero">
+    <div class="wrap dx-hero-in">
+      <div class="dx-hero-copy">
+        <p class="eyebrow">The directory</p>
+        <h1>Find the people building <em>this field.</em></h1>
+        <p class="lede">Every member here was referred, reviewed and chose to be listed. Search by name, organization or topic, then ask us for an introduction.</p>
+      </div>
+      <dl class="dx-stats" aria-live="polite">
+        <div><dt>Members listed</dt><dd id="stat-members">…</dd></div>
+        <div><dt>Organizations</dt><dd id="stat-orgs">…</dd></div>
+        <div><dt>Cities</dt><dd id="stat-cities">…</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <p id="sample-note" class="notice hidden">Preview: these are sample and draft members, not the live directory.</p>
+
+  <section class="dx-tools">
+    <div class="wrap">
+      <div class="dx-search">
+        <label for="dx-q">Search</label>
+        <input id="dx-q" type="search" placeholder="Name, organization, city or topic" autocomplete="off" />
+      </div>
+      <div class="dx-filter"><span>Role</span><div class="pills" id="dx-roles" data-group="role"></div></div>
+      <div class="dx-filter"><span>Focus</span><div class="pills" id="dx-focus" data-group="focus"></div></div>
+      <div class="dx-bar">
+        <span id="dx-count" class="muted" aria-live="polite">Loading members…</span>
+        <button type="button" id="dx-clear" class="dx-link">Clear filters</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="dx-results">
+    <div class="wrap">
+      <p id="dx-empty" class="dx-empty hidden">No members match those filters yet.</p>
+      <p id="dx-error" class="dx-empty hidden">The directory could not load just now. Please try again in a minute.</p>
+      <ul class="dx-grid" id="dx-grid" aria-label="Members"></ul>
+      <p class="dx-legal"><strong>Legal, above-ground work only.</strong> Mind Shift Collective focuses on lawful work in psychedelic medicine, including ketamine. Do not use the directory or our introductions to offer, request or arrange illegal substances, underground services or unlicensed treatment. Laws differ by country and state, and members are responsible for following the laws where they work. A listing is not an endorsement and is not a referral for medical or therapeutic care.</p>
+    </div>
+  </section>
+
+  <section class="dx-gate">
+    <div class="wrap dx-gate-in">
+      <div>
+        <p class="eyebrow">Members only, coming next</p>
+        <h2>More for signed-in members.</h2>
+        <p>Members will see what each person can help with, what they are looking for, and how to reach them. Until then, ask us and we will make the introduction.</p>
+      </div>
+      <div class="dx-gate-actions">
+        <a class="btn" href="/join">Request to join</a>
+        <a class="dx-link" href="mailto:hello@mindshiftcollective.net?subject=Update%20my%20directory%20listing">Members: update or remove your listing</a>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="dx-dialog" class="dx-dialog" aria-labelledby="dx-d-name">
+    <form method="dialog"><button class="dx-x" aria-label="Close">×</button></form>
+    <div id="dx-d-body"></div>
+  </dialog>
+
+  <!-- Global (not scoped) because the cards and dialog are built in the browser; every class is dx- prefixed. -->
+  <style is:global>
+    .dx-hero { padding: 56px 0 28px; }
+    .dx-hero-in { display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: flex-end; justify-content: space-between; }
+    .dx-hero-copy { flex: 1 1 520px; display: flex; flex-direction: column; gap: 14px; }
+    .dx-hero h1 { font-size: clamp(40px, 6vw, 64px); font-weight: 300; line-height: 1.02; }
+    .dx-hero h1 em { font-style: normal; color: var(--gold); }
+    .dx-stats { display: flex; gap: 0; margin: 0; border: 1.5px solid var(--ink); }
+    .dx-stats div { padding: 14px 20px; border-left: 1px solid var(--line); min-width: 120px; }
+    .dx-stats div:first-child { border-left: 0; }
+    .dx-stats dt { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+    .dx-stats dd { margin: 2px 0 0; font-family: var(--serif); font-weight: 300; font-size: 36px; line-height: 1; }
+
+    .dx-tools { padding: 8px 0 18px; }
+    .dx-tools .wrap { display: flex; flex-direction: column; gap: 14px; }
+    .dx-search { display: flex; flex-direction: column; gap: 6px; max-width: 560px; }
+    .dx-search label, .dx-filter > span { font-size: 14px; font-weight: 600; }
+    .dx-search input { font: inherit; font-size: 16px; padding: 12px 14px; min-height: 48px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--ground-2); color: var(--ink); }
+    .dx-filter { display: flex; flex-direction: column; gap: 6px; }
+    .dx-bar { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; }
+    .dx-link { font: inherit; font-size: 15px; background: none; border: 0; padding: 0; color: var(--forest); text-decoration: underline; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
+
+    .dx-results { padding: 0 0 48px; }
+    .dx-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+    .dx-card { height: 100%; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--ground-2); border: 1.5px solid var(--ink); border-top: 6px solid var(--forest); border-radius: 4px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .dx-card:hover { background: #F1F2EC; }
+    .dx-card[data-tone="1"] { border-top-color: var(--gold); }
+    .dx-card[data-tone="2"] { border-top-color: var(--blue); }
+    .dx-who { display: flex; gap: 12px; align-items: center; }
+    .dx-who .avatar { width: 48px; height: 48px; font-size: 17px; }
+    .dx-name { font-weight: 600; font-size: 18px; line-height: 1.2; }
+    .dx-sub { font-size: 14px; color: var(--ink-2); }
+    .dx-head { font-size: 15px; color: var(--ink-2); line-height: 1.45; margin: 0; }
+    .dx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+    .dx-legal { margin: 28px 0 0; max-width: 820px; font-size: 14px; line-height: 1.55; color: var(--ink-2); border-left: 3px solid var(--gold); padding-left: 14px; }
+    .dx-empty { text-align: center; padding: 28px; border: 1px dashed var(--line-2); border-radius: 4px; }
+
+    .dx-gate { background: var(--deep); color: var(--ground); padding: 44px 0; }
+    .dx-gate-in { display: flex; flex-wrap: wrap; gap: 20px 48px; align-items: center; justify-content: space-between; }
+    .dx-gate h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 300; margin: 6px 0 10px; }
+    .dx-gate p { color: #D9DED9; max-width: 560px; margin: 0; }
+    .dx-gate .eyebrow { color: var(--gold-light); margin: 0; }
+    .dx-gate-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+    .dx-gate .dx-link { color: var(--gold-light); }
+
+    .dx-dialog { width: min(640px, calc(100vw - 32px)); border: 1.5px solid var(--ink); border-top: 8px solid var(--forest); border-radius: 4px; padding: 28px; background: var(--ground); color: var(--ink); }
+    .dx-dialog::backdrop { background: rgba(35, 31, 32, .55); }
+    .dx-x { float: right; font-size: 28px; line-height: 1; background: none; border: 0; cursor: pointer; min-width: 44px; min-height: 44px; color: var(--ink); }
+    .dx-d { display: flex; flex-direction: column; gap: 14px; }
+    .dx-d h2 { font-size: 32px; font-weight: 300; }
+    .dx-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+    .dx-lock { font-size: 14px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 12px; }
+    @media (max-width: 600px) { .dx-stats { width: 100%; } .dx-stats div { flex: 1; min-width: 0; padding: 12px; } .dx-stats dd { font-size: 28px; } }
+  </style>
+
+  <script is:inline define:vars={{ feedUrl }}>window.__DX_FEED = feedUrl;</script>
+  <script>
+    type Member = { name: string; title: string; org: string; city: string; headline: string; roles: string[]; focus: string[]; website: string; linkedin: string; memberSince: string };
+
+    const LIVE: string = (window as any).__DX_FEED || '';
+    const SAMPLE = '/directory-sample.json';
+    const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname) || location.hostname.endsWith('.netlify.app') || new URLSearchParams(location.search).has('sample');
+
+    const $ = (id: string) => document.getElementById(id)!;
+    const state = { role: 'All', focus: 'All', q: '' };
+    let members: Member[] = [];
+
+    function el(tag: string, props: Record<string, string> = {}, ...kids: (Node | string)[]) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) k === 'class' ? (n.className = v) : n.setAttribute(k, v);
+      for (const c of kids) n.append(c);
+      return n;
+    }
+    const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+    const lastName = (name: string) => name.trim().split(/\s+/).pop()!.toLowerCase();
+    const haystack = (m: Member) => [m.name, m.title, m.org, m.city, m.headline, ...m.roles, ...m.focus].join(' ').toLowerCase();
+
+    // The feed comes from a sheet, so tidy every field and only allow http(s) links.
+    const list = (v: unknown) => (Array.isArray(v) ? v : String(v ?? '').split(/[,;|]/)).map((s) => String(s).trim()).filter(Boolean);
+    const text = (v: unknown) => String(v ?? '').trim().slice(0, 400);
+    const link = (v: unknown) => (/^https?:\/\//i.test(text(v)) ? text(v) : '');
+    const normalize = (m: any): Member => ({
+      name: text(m.name), title: text(m.title), org: text(m.org), city: text(m.city), headline: text(m.headline),
+      roles: list(m.roles), focus: list(m.focus), website: link(m.website), linkedin: link(m.linkedin), memberSince: text(m.memberSince),
+    });
+
+    async function load(): Promise<{ members: Member[]; sample: boolean }> {
+      const sources = [LIVE, ...(isLocal ? [SAMPLE] : [])].filter(Boolean);
+      for (const src of sources) {
+        try {
+          const r = await fetch(src);
+          if (!r.ok) continue;
+          const d = await r.json();
+          const rows = Array.isArray(d) ? d : d.members;
+          if (Array.isArray(rows)) return { members: rows.filter((m: any) => m && m.name).map(normalize), sample: src === SAMPLE || !!d.sample };
+        } catch { /* try the next source */ }
+      }
+      throw new Error('no feed');
+    }
+
+    function pills(container: HTMLElement, values: string[], group: 'role' | 'focus') {
+      container.replaceChildren(...['All', ...values].map((v) => el('button', { type: 'button', class: 'filter-btn', 'data-value': v, 'aria-pressed': String(v === 'All') }, v)));
+      container.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest('button');
+        if (!b) return;
+        state[group] = b.dataset.value!;
+        for (const x of container.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+        render();
+      });
+    }
+
+    function card(m: Member, i: number) {
+      const sub = [m.title, m.org].filter(Boolean).join(' · ');
+      const btn = el('button', { type: 'button', class: 'dx-card', 'data-tone': String(i % 3), 'aria-haspopup': 'dialog' },
+        el('div', { class: 'dx-who' },
+          el('div', { class: 'avatar', 'aria-hidden': 'true' }, initials(m.name)),
+          el('div', {}, el('div', { class: 'dx-name' }, m.name), el('div', { class: 'dx-sub' }, [sub, m.city].filter(Boolean).join(' · ')))),
+        el('p', { class: 'dx-head' }, m.headline),
+        el('div', { class: 'dx-chips' }, ...m.roles.map((r) => el('span', { class: 'chip solid' }, r)), ...m.focus.map((f) => el('span', { class: 'chip' }, f))));
+      btn.addEventListener('click', () => open(m));
+      return el('li', {}, btn);
+    }
+
+    function open(m: Member) {
+      const links = el('div', { class: 'dx-links' });
+      if (m.website) links.append(el('a', { href: m.website, target: '_blank', rel: 'noopener' }, 'Website'));
+      if (m.linkedin) links.append(el('a', { href: m.linkedin, target: '_blank', rel: 'noopener' }, 'LinkedIn'));
+      const intro = `mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + m.name)}`;
+      links.append(el('a', { href: intro }, 'Ask MSC for an introduction'));
+      $('dx-d-body').replaceChildren(el('div', { class: 'dx-d' },
+        el('div', { class: 'dx-who' }, el('div', { class: 'avatar', 'aria-hidden': 'true' }, initials(m.name)),
+          el('div', {}, el('h2', { id: 'dx-d-name' }, m.name), el('div', { class: 'dx-sub' }, [m.title, m.org, m.city].filter(Boolean).join(' · ')))),
+        el('p', {}, m.headline),
+        el('div', { class: 'dx-chips' }, ...m.roles.map((r) => el('span', { class: 'chip solid' }, r)), ...m.focus.map((f) => el('span', { class: 'chip' }, f))),
+        links,
+        el('p', { class: 'dx-lock' }, m.memberSince ? `Member since ${m.memberSince}. ` : '', 'Contact details and asks will be visible to signed-in members.')));
+      ($('dx-dialog') as HTMLDialogElement).showModal();
+    }
+
+    function render() {
+      const hits = members.filter((m) =>
+        (state.role === 'All' || m.roles.includes(state.role)) &&
+        (state.focus === 'All' || m.focus.includes(state.focus)) &&
+        (!state.q || haystack(m).includes(state.q)));
+      $('dx-grid').replaceChildren(...hits.map(card));
+      $('dx-count').textContent = `${hits.length} ${hits.length === 1 ? 'member' : 'members'}`;
+      $('dx-empty').classList.toggle('hidden', hits.length !== 0);
+    }
+
+    load().then(({ members: list, sample }) => {
+      members = list.sort((a, b) => lastName(a.name).localeCompare(lastName(b.name)));
+      $('sample-note').classList.toggle('hidden', !sample);
+      const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort();
+      $('stat-members').textContent = String(members.length);
+      $('stat-orgs').textContent = String(uniq(members.map((m) => m.org)).length);
+      $('stat-cities').textContent = String(uniq(members.map((m) => m.city)).length);
+      pills($('dx-roles'), uniq(members.flatMap((m) => m.roles)), 'role');
+      pills($('dx-focus'), uniq(members.flatMap((m) => m.focus)), 'focus');
+      render();
+    }).catch(() => {
+      $('dx-count').textContent = '';
+      $('dx-error').classList.remove('hidden');
+    });
+
+    $('dx-q').addEventListener('input', (e) => { state.q = (e.target as HTMLInputElement).value.trim().toLowerCase(); render(); });
+    $('dx-clear').addEventListener('click', () => {
+      state.role = 'All'; state.focus = 'All'; state.q = '';
+      ($('dx-q') as HTMLInputElement).value = '';
+      for (const x of document.querySelectorAll('[data-group] button')) x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.value === 'All'));
+      render();
+    });
+    $('dx-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) ($('dx-dialog') as HTMLDialogElement).close(); });
+  </script>
+</Base>

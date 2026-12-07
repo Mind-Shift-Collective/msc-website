@@ -1,45 +1,101 @@
 ---
-import Base from '../layouts/Base.astro';
-// Text copied from the "Privacy, Use and Disposal Statement" Google Doc. Edit there first, then here.
+import LegalPage from '../components/LegalPage.astro';
+// Draft update of the "Privacy, Use and Disposal Statement" to meet GDPR and UK GDPR as well as US
+// state laws. Working copy: "Privacy policy (DRAFT)" in the shared drive, 1. Legal/Finance > Website policies.
 ---
-<Base title="Privacy, Use, and Disposal Statement" current="/privacy" index canonical="https://www.mindshiftcollective.net/privacy" description="How Mind Shift Collective handles the information you share with us.">
-  <section style="padding-top:88px;padding-bottom:88px;">
-    <div class="wrap" style="max-width:760px;">
-      <p class="eyebrow">Privacy</p>
-      <h1 style="font-size:clamp(36px,5vw,52px);">Privacy, Use, and Disposal Statement</h1>
-      <div class="stack" style="gap:18px;color:var(--ink-2);margin-top:24px;">
-        <p>At Mind Shift Health, Inc., we are committed to protecting the trust you place in us. We recognize that the information you share, whether personal experiences, mental health details, or other sensitive materials, is deeply personal, and we handle it with care, respect, and confidentiality.</p>
-        <h2>Privacy</h2>
-        <p>All information you provide is treated as confidential. We collect and use information only as necessary to support our community and the programs we provide. Personal details will not be shared with third parties without your explicit consent, except where required by law. You have the right to access, correct, or request the removal of your information, and we will make every reasonable effort to honor your requests promptly.</p>
-        <h2>Community Directory</h2>
-        <p>Our community directory is designed to help members connect, share resources, and support one another. Participation is entirely voluntary. You control what information is included and who can access it. Directory information will never be shared publicly without your consent, and you may update or remove your details at any time.</p>
-        <h2>Company Listings</h2>
-        <p>We list an organization on our site only after a person authorized to act for it gives written consent through our <a href="/companies/consent">Company Listing Consent</a> form. Consent can be withdrawn at any time by emailing us, and the listing will be removed promptly.</p>
-        <h2>Use of Contributions</h2>
-        <p>The insights, stories, and materials you share may be used to improve programs, share educational content, or strengthen the community. Any such use will be conducted thoughtfully and in accordance with your stated permissions.</p>
-        <h2>Slack Group, known as Mind Shift Collective</h2>
-        <p>The Mind Shift Collective Slack group is intended solely for community members to discuss, interact, and support each other in a respectful and confidential environment. Participation is voluntary, and conversations within the group should align with our privacy and community guidelines.</p>
-        <h2>Information We Collect</h2>
-        <p>We collect personal information that you provide directly to us as well as information collected automatically through cookies or similar technologies as needed to support our services.</p>
-        <h2>How We Use Your Information</h2>
-        <p>Your personal data is used to:</p>
-        <ul><li>Provide, operate, and maintain our community and programs</li><li>Personalize your experience and improve our services</li><li>Communicate relevant updates and program information</li><li>Comply with legal obligations</li></ul>
-        <h2>Data Sharing and Disclosure</h2>
-        <p>We do not sell your information. Data may only be shared with trusted service providers who support our operations under strict confidentiality or as required by law.</p>
-        <h2>CCPA Rights (for California residents)</h2>
-        <p>If you reside in California, you have the right to:</p>
-        <ul><li>Access and know what personal information we collect, use, share, or sell</li><li>Request deletion of your personal information, subject to legal exceptions</li><li>Opt-out of the sale or sharing of your personal information</li><li>Not be discriminated against for exercising your privacy rights</li></ul>
-        <p>We provide at least two methods for submitting privacy requests, including phone, email, or web form.</p>
-        <h2>Data Retention and Disposal</h2>
-        <p>We retain your information only as long as necessary to fulfill the purposes described or as required by law. When no longer needed, information is disposed of securely through:</p>
-        <ul><li>Permanent deletion of digital records</li><li>Destruction of physical materials</li></ul>
-        <h2>Security</h2>
-        <p>We implement reasonable administrative, technical, and physical safeguards to protect your information from unauthorized access or disclosure.</p>
-        <h2>Contact Us</h2>
-        <p>For questions, privacy requests, or more information, please contact us at <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
-        <h2>Updates to This Policy</h2>
-        <p>Mind Shift Health, Inc. may update this statement as needed to reflect changes in practices or legal requirements. Updated versions will be posted with an effective date.</p>
-      </div>
-    </div>
-  </section>
-</Base>
+<LegalPage title="Privacy policy" path="/privacy" updated="[date]" description="How Mind Shift Collective collects, uses, shares, keeps and deletes your information, and your rights.">
+  <p>The information people share with us, including professional details and sometimes personal experiences, deserves care. This policy explains what we collect, why, who helps us process it, how long we keep it, and the rights you have. It is written to meet the EU General Data Protection Regulation (GDPR), the UK GDPR and US state privacy laws such as the California Consumer Privacy Act.</p>
+
+  <h2>Who is responsible</h2>
+  <p>Mind Shift Health, Inc. operates Mind Shift Collective and is the data controller for the information described here. Email: <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
+  <p><span class="ph">[If we appoint an EU or UK representative under Article 27, add their name and contact here.]</span></p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>When you request to join:</strong> name, email, phone, organization, role, LinkedIn, location, who referred you and your answers to our questions.</li>
+    <li><strong>When you sign up for updates or event reminders:</strong> name, email and the topics or events you choose.</li>
+    <li><strong>When you pitch a Presenter Series talk:</strong> name, email, working title, your idea and any video link you send.</li>
+    <li><strong>When someone recommends you to present:</strong> your name, role, contact details and why they suggested you. We use this only to invite you, we tell you who suggested you when we reach out, and we delete it if you decline. When you recommend a talk to someone, the message goes from your own device and we do not see it.</li>
+    <li><strong>When you submit a Presenter Series talk:</strong> the name, email and photo on your Google account (Google records these when you upload), name, organization, role, location, website, LinkedIn, phone, talk details, your video and slides.</li>
+    <li><strong>When you create a directory listing:</strong> the details you choose to show, plus your consent and the date you gave it.</li>
+    <li><strong>When you consent to a company listing or send an advisory brief:</strong> the details in that form.</li>
+    <li><strong>When you contribute:</strong> Stripe processes your payment. We receive your name, email, the amount and the date. We never see your full card details.</li>
+    <li><strong>When you email us or take part in community spaces</strong> such as Slack or calls: what you send or say there.</li>
+    <li><strong>When you visit the site:</strong> our host, Netlify, records basic technical data such as IP address, browser and pages requested, to deliver and protect the site. Our fonts load from Google Fonts, which receives your IP address. We do not use advertising or analytics cookies (see <a href="/cookies">Cookies</a>).</li>
+  </ul>
+
+  <h2>Sensitive information</h2>
+  <p>We do not ask for health information. Because of the field we work in, you may choose to share something about your health, mental health or lived experience. If you do, we use it only for the purpose you shared it for, keep it confidential, and rely on your explicit consent, which you can withdraw at any time. Please do not put sensitive personal details in your directory listing.</p>
+
+  <h2>Why we use it and our legal basis</h2>
+  <table>
+    <thead><tr><th>Purpose</th><th>Legal basis under GDPR</th></tr></thead>
+    <tbody>
+      <tr><td>Reviewing requests to join and running membership</td><td>Steps you ask us to take, and our legitimate interest in running a trusted community</td></tr>
+      <tr><td>Running events, calls, Slack and programs</td><td>Our legitimate interest in running the community you joined</td></tr>
+      <tr><td>Sending newsletters and event reminders</td><td>Your consent (unsubscribe any time)</td></tr>
+      <tr><td>Showing your directory listing</td><td>Your consent</td></tr>
+      <tr><td>Publishing your Presenter Series talk</td><td>Your consent</td></tr>
+      <tr><td>Listing a company</td><td>Written consent from someone authorized to act for it</td></tr>
+      <tr><td>Recording contributions</td><td>Legal obligations for financial records</td></tr>
+      <tr><td>Keeping the site and forms secure, and preventing spam</td><td>Our legitimate interest in protecting the services</td></tr>
+      <tr><td>Meeting legal requirements</td><td>Legal obligation</td></tr>
+    </tbody>
+  </table>
+  <p>Where we rely on legitimate interests, we have weighed them against your rights, and you can object at any time. We do not make decisions about you by automated means alone.</p>
+
+  <h2>Who we share it with</h2>
+  <p>We do not sell or rent your information, and we do not share it for advertising. We use trusted service providers who process it for us under contract:</p>
+  <ul>
+    <li><strong>Netlify:</strong> website hosting and form submissions.</li>
+    <li><strong>Google Workspace:</strong> email, documents, spreadsheets, forms and file storage.</li>
+    <li><strong>Kit:</strong> newsletter and event emails.</li>
+    <li><strong>Stripe:</strong> contribution payments.</li>
+    <li><strong>Slack:</strong> member community space.</li>
+    <li><strong>YouTube:</strong> hosting Presenter Series videos.</li>
+    <li><span class="ph">[Any other tool that holds member data, for example Notion]</span></li>
+  </ul>
+  <p>Your directory listing and any talk you choose to publish are visible to the public or to members, as you agreed. We may also share information if the law requires it, or to protect someone's safety.</p>
+
+  <h2>International transfers</h2>
+  <p>We are based in the United States, and most of our providers store data there. When we transfer personal data from the EU, EEA or UK, we rely on the EU-US Data Privacy Framework (and its UK extension) where the provider is certified, or on the European Commission's Standard Contractual Clauses.</p>
+
+  <h2>How long we keep it</h2>
+  <ul>
+    <li>Membership and application records: while you are a member, and for <span class="ph">[24 months]</span> after membership ends or an application is declined.</li>
+    <li>Newsletter and reminder details: until you unsubscribe.</li>
+    <li>Directory listings: until you remove your listing or leave.</li>
+    <li>Presenter Series talks: while published. Original uploads are deleted from our storage once the talk is on YouTube or declined.</li>
+    <li>Contribution records: as long as tax and accounting law requires, typically <span class="ph">[7 years]</span>.</li>
+  </ul>
+  <p>When information is no longer needed, we delete digital records permanently and destroy any physical copies.</p>
+
+  <h2>Your rights</h2>
+  <p>Wherever you live, you can ask us to:</p>
+  <ul>
+    <li>tell you what we hold about you and give you a copy;</li>
+    <li>correct anything that is wrong;</li>
+    <li>delete your information;</li>
+    <li>limit how we use it, or object to our using it;</li>
+    <li>send it to you or another organization in a common format;</li>
+    <li>withdraw consent you have given, at any time. This does not affect what we did before.</li>
+  </ul>
+  <p>Email <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>. We will reply within one month. We may need to confirm your identity first.</p>
+  <p>If you are in the EU, EEA or UK, you can also complain to your local data protection authority, or in the UK to the Information Commissioner's Office. We would appreciate the chance to help first.</p>
+  <p><strong>California and other US states:</strong> you have the right to know, access, correct and delete your personal information, and not to be treated differently for using these rights. We do not sell or share personal information for cross-context behavioral advertising. You can make a request by email or <span class="ph">[second method, for example a web form or phone number]</span>.</p>
+
+  <h2>Community spaces</h2>
+  <p>Conversations in Slack, calls and other member spaces are for members only and are confidential. Please follow our <a href="/community-guidelines">community guidelines</a>, which ask members not to share what others said outside those spaces.</p>
+
+  <h2>Security</h2>
+  <p>We use reasonable administrative, technical and physical safeguards, such as limiting access to the people who need it. No system is perfectly secure. If a breach puts you at risk, we will tell you and the authorities as the law requires.</p>
+
+  <h2>Children</h2>
+  <p>The services are for adults. We do not knowingly collect information from anyone under 18.</p>
+
+  <h2>Changes</h2>
+  <p>We may update this policy. We will post changes here with a new date and tell members about significant changes.</p>
+
+  <h2>Contact</h2>
+  <p>Questions or requests: <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
+</LegalPage>
