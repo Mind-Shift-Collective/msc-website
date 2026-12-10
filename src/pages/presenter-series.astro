@@ -125,6 +125,11 @@ nav .btn:hover{background:var(--ink);color:var(--bg)}
 .hero-copy{flex:999 1 560px;display:flex;flex-direction:column;gap:16px}
 .hero h1{font-size:clamp(46px,6.6vw,88px);line-height:1}
 .hero h1 em{font-style:normal;color:var(--orange);font-weight:400}
+.purpose{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 22px;margin:4px 0 0;max-width:780px}
+.purpose div{border-top:2px solid var(--ink);padding-top:10px}
+.purpose div:nth-child(1){border-color:var(--orange)}.purpose div:nth-child(2){border-color:var(--maroon)}.purpose div:nth-child(3){border-color:var(--blue)}
+.purpose dt{font-family:var(--display);font-weight:600;font-size:16px;margin:0 0 4px}
+.purpose dd{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink-2)}
 .hero .tagline{font-family:var(--display);font-size:clamp(20px,2vw,26px);font-weight:300;color:var(--ink)}
 
 /* clock */
@@ -270,8 +275,13 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     <div class="hero-copy">
       <p class="eyebrow" style="margin:0">Presenter Series / Ten slides / Five minutes</p>
       <h1>Five minutes. One idea. <em>Who leans in?</em></h1>
+      <p class="lede">Short recorded talks from members of Mind Shift Collective, people building the future of mental health and psychedelic medicine. Each talk shares one idea and asks for help moving it forward.</p>
+      <dl class="purpose">
+        <div><dt>Why it exists</dt><dd>Good work in our field gets buried in journals, dockets and sixty-slide decks. Five minutes makes it easy to see.</dd></div>
+        <div><dt>How it works</dt><dd>A member records one idea: ten slides, thirty seconds each, on camera. We share it here and on YouTube.</dd></div>
+        <div><dt>What you can do</dt><dd>Watch, recommend a talk to someone who should see it, or offer to help the presenter.</dd></div>
+      </dl>
       <p class="tagline">Not to finish the conversation. To start it.</p>
-      <p class="lede">Our field’s best ideas are buried in journals, dockets and sixty-slide decks. Here, members share one idea each in ten slides that advance on their own. If you can help, tell them.</p>
       <div class="row">
         <a class="btn" href="#watch">Watch the talks</a>
         <a class="btn ghost" href="#present">How to present</a>
