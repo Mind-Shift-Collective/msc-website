@@ -275,11 +275,11 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     <div class="hero-copy">
       <p class="eyebrow" style="margin:0">Presenter Series / Ten slides / Five minutes</p>
       <h1>Five minutes. One idea. <em>Who leans in?</em></h1>
-      <p class="lede">Short recorded talks from members of Mind Shift Collective, people building the future of mental health and psychedelic medicine. Each talk shares one idea and asks for help moving it forward.</p>
+      <p class="lede">A growing library of the people and companies building the future of mental health and psychedelic medicine. Each one records a single five-minute talk: one idea, and the help they need to move it forward.</p>
       <dl class="purpose">
         <div><dt>Why it exists</dt><dd>Good work in our field gets buried in journals, dockets and sixty-slide decks. Five minutes makes it easy to see.</dd></div>
-        <div><dt>How it works</dt><dd>A member records one idea: ten slides, thirty seconds each, on camera. We share it here and on YouTube.</dd></div>
-        <div><dt>What you can do</dt><dd>Watch, recommend a talk to someone who should see it, or offer to help the presenter.</dd></div>
+        <div><dt>How it works</dt><dd>Each person or company records one talk: ten slides, thirty seconds each, on camera. It lives here and on YouTube.</dd></div>
+        <div><dt>What you can do</dt><dd>Find who is working on what, recommend a talk to someone who should see it, or offer to help.</dd></div>
       </dl>
       <p class="tagline">Not to finish the conversation. To start it.</p>
       <div class="row">
@@ -308,8 +308,8 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
 <section id="watch" class="band">
   <div class="wrap">
     <div class="head-row">
-      <div><p class="eyebrow">Latest talk</p><h2>Start here</h2></div>
-      {!showTalks && <p class="note">Example talks: these show the format. Our first sessions are being recorded now.</p>}
+      <div><p class="eyebrow">Featured talk</p><h2>Start here</h2></div>
+      {!showTalks && <p class="note">Example talks: these show the format. The first talks are being recorded now.</p>}
     </div>
     {featured && hasVideo(featured) && (
       <div class="feature" id={slugOf(featured)}>
@@ -377,7 +377,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
   <div class="wrap nom">
     <div class="stack" style="gap:14px;flex:1 1 380px">
       <p class="eyebrow" style="margin:0">Recommend a presenter</p>
-      <h2>Who should present next?</h2>
+      <h2>Who should be in the library?</h2>
       <p class="lede" style="font-size:18px">Know a founder, researcher, clinician, funder or policymaker with one idea the field needs to hear? Tell us and we will invite them, and mention that you suggested it.</p>
       <div class="pills" aria-hidden="true">{PERSONAS.map((x) => <span class="pill">{x}</span>)}</div>
     </div>
@@ -448,7 +448,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     <div class="apply">
       <span class="mark" aria-hidden="true"></span>
       <div class="stack" style="position:relative;flex:999 1 460px;gap:16px">
-        <p class="eyebrow" style="margin:0">Present at a session</p>
+        <p class="eyebrow" style="margin:0">Add your talk</p>
         <h2>Bring the thing you can’t stop thinking about.</h2>
         <p style="font-size:17px;line-height:1.6;color:var(--on-dark-2);max-width:540px">The result that surprised you. The policy question nobody is asking. The bet you would make if you could. Say it in five minutes. Open to members of the collective, free.</p>
         <ol class="steps">
@@ -524,7 +524,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     const note = dlg.querySelector('#rec-note'), status = dlg.querySelector('#rec-status');
     let talk = {}, persona = '';
     const url = () => `${location.origin}${location.pathname}#${talk.slug}`;
-    const msg = () => `${note.value.trim() ? note.value.trim() + '\n\n' : ''}A five-minute talk${persona ? ` for ${persona.toLowerCase()}` : ''}: "${talk.title}" by ${talk.person}, from the Mind Shift Collective Presenter Series. ${url()}`;
+    const msg = () => `${note.value.trim() ? note.value.trim() + '\n\n' : ''}A five-minute talk${persona ? ` for ${persona.toLowerCase()}` : ''}: "${talk.title}" by ${talk.person}, from Mind Shift Collective. ${url()}`;
     const refresh = () => {
       dlg.querySelector('[data-share=email]').href = `mailto:?subject=${encodeURIComponent(`Worth five minutes: ${talk.title}`)}&body=${encodeURIComponent(msg())}`;
       dlg.querySelector('[data-share=linkedin]').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url())}`;
