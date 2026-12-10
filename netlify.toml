@@ -89,8 +89,8 @@
 
 [[redirects]]
   from = "https://www.mindshiftcollective.net/favicon.svg"
-  to = "/favicon.svg"
-  status = 200
+  to = "/favicon-64.png"
+  status = 301
   force = true
 
 [[redirects]]
@@ -161,8 +161,8 @@
 
 [[redirects]]
   from = "https://mindshiftcollective.net/favicon.svg"
-  to = "/favicon.svg"
-  status = 200
+  to = "/favicon-64.png"
+  status = 301
   force = true
 
 [[redirects]]

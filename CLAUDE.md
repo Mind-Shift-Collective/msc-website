@@ -43,7 +43,7 @@ Read this before any change. It is the standing brief for every session and agen
 ## Standing constraints
 - Mind Shift Collective is a separate organization from Good Health Co. Never mix their data, accounts, branding, contacts or connectors. Do not use Good Health Co tools or records (banking, accounting, CRM, store, email lists) for MSC work. If it is unclear which org an account or file belongs to, ask Nick.
 - MSC accounts (use only these for MSC work):
-  - Email: the MSC Gmail account signed in on this Mac mini.
+  - Email: the MSC Gmail account signed in on this Mac mini. Only review emails from or to addresses ending in @mindshiftcollective.net or @mindshifthealth.net. Skip every other domain, including other organizations' mail that lands in the same inbox.
   - Applications sheet: the Google Sheet "MSC Member Applications", owned by the MSC Google account. Its ID stays out of this public repo.
   - Newsletter: the MSC Kit account.
   - Hosting: the Netlify project mind-shift-collective.
