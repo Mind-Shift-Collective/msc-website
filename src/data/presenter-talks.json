@@ -14,10 +14,10 @@
     "month": "Jan 2027",
     "season": "S01",
     "tagline": "One sentence on the idea",
-    "ask": "Who you want to hear from after watching",
-    "asks": [
-      "Short ask",
-      "Another ask"
+    "offer": "What you bring to the field: data, tools, expertise or services",
+    "offers": [
+      "Short offer",
+      "Another offer"
     ],
     "lens": "Clinical",
     "stage": "Seed",
@@ -40,10 +40,10 @@
       "stage": "Nonprofit",
       "month": "Nov 2026",
       "tagline": "Lessons from the first year of state psilocybin programs",
-      "ask": "County health officers and clinic operators who want to compare year-one data.",
-      "asks": [
-        "Health officers",
-        "Clinic operators"
+      "offer": "Year-one data from state programs, open to county health officers and clinic operators who want to compare notes.",
+      "offers": [
+        "Program data",
+        "Policy briefings"
       ],
       "bg": "#24453A",
       "accent": "#C8754A"
@@ -61,9 +61,9 @@
       "lens": "Clinical",
       "stage": "Clinic",
       "tagline": "Ibogaine treatment with cardiac monitoring built in",
-      "asks": [
-        "Clinical sites",
-        "Safety registry partners"
+      "offers": [
+        "Cardiac safety protocol",
+        "Clinician training"
       ],
       "bg": "#24453A",
       "accent": "#C9A227"
@@ -81,9 +81,9 @@
       "lens": "Payers",
       "stage": "Seed",
       "tagline": "Billing codes and payer pilots for psychedelic care",
-      "asks": [
-        "Payer contacts",
-        "Pilot clinics"
+      "offers": [
+        "Billing code guide",
+        "Payer pilot playbook"
       ],
       "bg": "#2E5E4E",
       "accent": "#8E7CC3"
@@ -101,9 +101,9 @@
       "lens": "Clinical",
       "stage": "Pre-seed",
       "tagline": "Thirty days of integration support after every session",
-      "asks": [
-        "Clinician testers",
-        "Research partner"
+      "offers": [
+        "Integration program",
+        "Outcomes data"
       ],
       "bg": "#3B2F4F",
       "accent": "#C9A227"

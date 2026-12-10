@@ -16,7 +16,7 @@ const fill = (t) => ({
   hero: t.hero || (t.org || '').split(/\s+/)[0],
   initials: t.initials || initialsOf(t.person),
   mono: t.mono || (t.org || '?')[0].toUpperCase(),
-  asks: t.asks || [],
+  offers: t.offers || [],
   season: t.season || 'S01',
 });
 const items = (showTalks ? talks : (data.examples || [])).map(fill);
@@ -47,7 +47,7 @@ const TEMPLATE = {
 };
 const GUIDE_URL = 'https://docs.google.com/document/d/1d_CptIz1Ia5DbPPLwATFYVqhOKMmO3XhtSmdgLiFRH8/view';
 const slugOf = (t) => t.slug || String(t.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const helpMail = (t) => `mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent(`Offer to help: ${t.title}`)}&body=${encodeURIComponent(`I watched "${t.title}" by ${t.person} and I can help with:\n\n`)}`;
+const helpMail = (t) => `mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent(`Connect: ${t.title}`)}&body=${encodeURIComponent(`I watched "${t.title}" by ${t.person} and I'd like to connect about:\n\n`)}`;
 const PERSONAS = ['Founders', 'Researchers', 'Clinicians', 'Funders', 'Policymakers', 'Educators', 'Consultants'];
 const SUBMIT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdEk2lWRkL2iRVsQu1Y5cxB_qmrS7uSp2rOFt3nJp7nuZNUDw/viewform';
 ---
@@ -275,11 +275,11 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     <div class="hero-copy">
       <p class="eyebrow" style="margin:0">Presenter Series / Ten slides / Five minutes</p>
       <h1>Five minutes. One idea. <em>Who leans in?</em></h1>
-      <p class="lede">A growing library of the people and companies building the future of mental health and psychedelic medicine. Each one records a single five-minute talk: one idea, and the help they need to move it forward.</p>
+      <p class="lede">A growing library of the people and companies building the future of mental health and psychedelic medicine. Each one records a single five-minute talk: one idea, and what they offer the field.</p>
       <dl class="purpose">
         <div><dt>Why it exists</dt><dd>Good work in our field gets buried in journals, dockets and sixty-slide decks. Five minutes makes it easy to see.</dd></div>
         <div><dt>How it works</dt><dd>Each person or company records one talk: ten slides, thirty seconds each, on camera. It lives here and on YouTube.</dd></div>
-        <div><dt>What you can do</dt><dd>Find who is working on what, recommend a talk to someone who should see it, or offer to help.</dd></div>
+        <div><dt>What you can do</dt><dd>Find who offers what, recommend a talk to someone who should see it, or connect with the people behind it.</dd></div>
       </dl>
       <p class="tagline">Not to finish the conversation. To start it.</p>
       <div class="row">
@@ -318,8 +318,8 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
           {(featured.lens || featured.month) && <span class="kick">{[featured.lens && `${featured.lens} lens`, featured.month].filter(Boolean).join(' · ')}</span>}
           <span class="ft">{featured.title}</span>
           <span class="by">{featured.person}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
-          {featured.ask && <span class="ask"><strong>The ask:</strong> {featured.ask}</span>}
-          <span class="actions"><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person} data-slug={slugOf(featured)}>Recommend</button><a class="contact" href={helpMail(featured)}>Offer to help →</a></span>
+          {featured.offer && <span class="ask"><strong>Offering:</strong> {featured.offer}</span>}
+          <span class="actions"><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person} data-slug={slugOf(featured)}>Recommend</button><a class="contact" href={helpMail(featured)}>Connect →</a></span>
         </span>
       </div>
     )}
@@ -334,8 +334,8 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
           {(featured.lens || featured.month) && <span class="kick">{[featured.lens && `${featured.lens} lens`, featured.month].filter(Boolean).join(' · ')}</span>}
           <span class="ft">{featured.title}</span>
           <span class="by">{featured.person}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
-          {featured.ask && <span class="ask"><strong>The ask:</strong> {featured.ask}</span>}
-          <span class="actions"><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person} data-slug={slugOf(featured)}>Recommend</button><a class="contact" href={helpMail(featured)}>Offer to help →</a></span>
+          {featured.offer && <span class="ask"><strong>Offering:</strong> {featured.offer}</span>}
+          <span class="actions"><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person} data-slug={slugOf(featured)}>Recommend</button><a class="contact" href={helpMail(featured)}>Connect →</a></span>
         </span>
       </div>
     )}
@@ -361,10 +361,10 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
             {t.tagline && <p style="font-size:16px;line-height:1.45">{t.tagline}</p>}
             <div class="tags"><span class="tag s">{t.season}</span>{t.lens && <span class="tag c">{t.lens}</span>}{t.stage && <span class="tag g">{t.stage}</span>}</div>
             <div style="font-size:14px;color:var(--ink-2)"><strong style="color:var(--ink);font-weight:600">{t.person}</strong>{t.role && ` · ${t.role}`}</div>
-            {t.asks.length > 0 && <div class="stack" style="gap:6px"><span class="mini">Looking for</span><div class="pills">{t.asks.map((x) => <span class="pill">{x}</span>)}</div></div>}
+            {t.offers.length > 0 && <div class="stack" style="gap:6px"><span class="mini">Offers</span><div class="pills">{t.offers.map((x) => <span class="pill">{x}</span>)}</div></div>}
             <div class="cfoot">
               <span class="bars" aria-hidden="true">{clockBars.map((b) => <span style={`height:${b.h}%;background:${b.bg}`}></span>)}</span>
-              <span class="actions"><button type="button" class="rec" data-rec data-title={t.title} data-person={t.person} data-slug={slugOf(t)}>Recommend</button><a class="contact" href={helpMail(t)}>Offer to help →</a></span>
+              <span class="actions"><button type="button" class="rec" data-rec data-title={t.title} data-person={t.person} data-slug={slugOf(t)}>Recommend</button><a class="contact" href={helpMail(t)}>Connect →</a></span>
             </div>
           </div>
         </article>
@@ -464,7 +464,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
           <li><span class="num">4</span><span><strong>Record</strong><small>Slides advance every 30 seconds with your camera in the corner. Export a 1080p MP4, about five minutes long.</small></span></li>
           <li><span class="num">5</span><span><strong>Submit your talk</strong><small>Upload your video with a few details. Sign in with Google; files up to 10 GB.</small>
             <a class="btn light" style="margin-top:10px;min-height:42px;padding:8px 18px;font-size:15px" href={SUBMIT_URL} target="_blank" rel="noopener">Submit your talk</a></span></li>
-          <li><span class="num">6</span><span><strong>Go live and connect</strong><small>We review it, publish it here and on YouTube, and introduce you to members who can help.</small></span></li>
+          <li><span class="num">6</span><span><strong>Go live and connect</strong><small>We review it, publish it here and on YouTube, and introduce you to members who can use what you offer.</small></span></li>
         </ol>
         <a class="more" href="/presenter-series/why">What presenters get →</a>
       </div>
@@ -478,7 +478,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
           <div class="field"><label for="p-email">Email</label><input id="p-email" name="email" type="email" required autocomplete="email" /></div>
         </div>
         <div class="field"><label for="p-title">Working title</label><input id="p-title" name="title" type="text" required /></div>
-        <div class="field"><label for="p-idea">Your one idea and your ask, in a few lines</label><textarea id="p-idea" name="idea" rows="4"></textarea></div>
+        <div class="field"><label for="p-idea">Your one idea and what you offer, in a few lines</label><textarea id="p-idea" name="idea" rows="4"></textarea></div>
         <div class="field"><label for="p-video">Or a short video pitch link</label><input id="p-video" name="video_link" type="url" inputmode="url" placeholder="Loom, unlisted YouTube or Google Drive link" /></div>
         <p class="muted" style="font-size:13px;margin-top:-6px">Text, a video link, or both. A minute is plenty.</p>
         <button class="btn" type="submit" style="align-self:flex-start">Send pitch</button>
