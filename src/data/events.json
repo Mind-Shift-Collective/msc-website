@@ -1707,5 +1707,29 @@
   "pick": false,
   "deadlines": [],
   "going": []
+ },
+ {
+  "id": "psychedelics-in-clinical-medicine-2027",
+  "name": "Psychedelics in Clinical Medicine 2027 (PCM2027)",
+  "category": "Psychedelic",
+  "topic": "Clinical Psychedelic Medicine (CME)",
+  "org": "eMedEd",
+  "start": "2027-05-01",
+  "end": "2027-05-02",
+  "dateNote": "",
+  "city": "Denver, CO",
+  "region": "United States",
+  "venue": "Venue to be announced",
+  "format": "Hybrid",
+  "group": "",
+  "focus": "Patient selection, safety and clinical decision-making with emerging psychedelic therapies",
+  "about": "Two-day accredited CME/CE conference on emerging psychedelic therapies. Up to 10 hours of CME and CE credit.",
+  "audience": "Psychiatry, primary care, addiction, neurology, pain, pharmacy, psychology and nursing clinicians",
+  "price": "See event site",
+  "free": false,
+  "website": "https://www.emedevents.com/cme/psychedelics-in-clinical-medicine-2027",
+  "pick": false,
+  "deadlines": [],
+  "going": []
  }
 ]
