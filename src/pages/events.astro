@@ -37,6 +37,19 @@ const shortDate = (e) => {
   if (sm === em) return `${MS[sm - 1]} ${sd}–${ed}`;
   return `${MS[sm - 1]} ${sd} – ${MS[em - 1]} ${ed}`;
 };
+// Date tile on each card: month(s), day(s), and length ("3 days") or weekday for one-day events.
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const dateTile = (e) => {
+  const [sy, sm, sd] = e.start.split('-').map(Number);
+  const [ey, em, ed] = (e.end || e.start).split('-').map(Number);
+  const days = Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 864e5) + 1;
+  return {
+    mon: sm === em ? MS[sm - 1] : `${MS[sm - 1]}–${MS[em - 1]}`,
+    day: days === 1 ? `${sd}` : `${sd}–${ed}`,
+    len: days === 1 ? WD[new Date(Date.UTC(sy, sm - 1, sd)).getUTCDay()] : `${days} days`,
+    yr: sy !== ey ? ey : null,
+  };
+};
 // Add to calendar links: all-day events, end date exclusive.
 const dayAfter = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 const calDetails = (e) => [e.focus, e.website].filter(Boolean).join('\n\n');
@@ -140,13 +153,41 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
             {mo.list.length === 0 && <p class="muted" style="margin:6px 0;">No conferences listed this month yet.</p>}
             {mo.list.map((e) => (
               <article class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end={e.end} data-month={mo.key} data-search={searchText(e)}>
-                <div class="ev-date"><span>{shortDate(e)}</span>{e.start.slice(0, 4) !== e.end.slice(0, 4) && <small>{e.end.slice(0, 4)}</small>}</div>
+                {(() => { const t = dateTile(e); return (
+                  <div class="ev-date" aria-label={fmtRange(e.start, e.end)}>
+                    <span class="ev-dmon">{t.mon}</span>
+                    <span class="ev-dday">{t.day}</span>
+                    <span class="ev-dlen">{t.len}{t.yr && <> · {t.yr}</>}</span>
+                  </div>
+                ); })()}
                 <div class="ev-body">
+                  <div class="ev-kicker">
+                    <span class="ev-cat"><i class="dot"></i>{catLabel(e.category)}</span>
+                    <span class="ev-fmt">{e.format}</span>
+                    {e.group && <span class="tag gold">{e.group}</span>}
+                    {e.free && <span class="tag plain">Free</span>}
+                    {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
+                    <span class="tag going-tag hidden" data-going={e.id}></span>
+                    <span class="tag past hidden">Past</span>
+                  </div>
                   <h3>{e.name}</h3>
                   <p class="ev-meta">{e.city}{e.org && <> · {e.org}</>}</p>
                   {e.focus && <p class="ev-focus">{e.focus}</p>}
-                  <details>
-                    <summary>Details, price and calendar</summary>
+                  <div class="ev-actions">
+                    {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website <span aria-hidden="true">↗</span></a>}
+                    <button type="button" class="btn going" data-id={e.id} data-name={e.name}>I'm going</button>
+                    <details class="calmenu">
+                      <summary class="btn ghost">Add to calendar</summary>
+                      <div class="calpop">
+                        <a href={gcal(e)} target="_blank" rel="noopener">Google Calendar</a>
+                        <a href={outlook(e)} target="_blank" rel="noopener">Outlook</a>
+                        <button type="button" class="ics" data-name={e.name} data-start={e.start} data-end={e.end} data-loc={e.city} data-url={e.website}>Apple or other (.ics file)</button>
+                      </div>
+                    </details>
+                    <button type="button" class="ev-more" aria-expanded="false">Details</button>
+                  </div>
+                  <div class="going-slot"></div>
+                  <div class="ev-panel" hidden>
                     <dl class="ev-dl">
                       <div><dt>When</dt><dd>{fmtRange(e.start, e.end)}</dd></div>
                       <div><dt>Where</dt><dd>{e.city}{e.venue && <>, {e.venue}</>}</dd></div>
@@ -158,30 +199,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
                       {e.discount && <div><dt>Member discount</dt><dd>{e.discount}</dd></div>}
                       {e.verified && <div><dt>Confirmed</dt><dd>By the organizer, {fmtDay(e.verified)}</dd></div>}
                     </dl>
-                    <div class="row" style="gap:10px;margin-top:6px;">
-                      {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website</a>}
-                      <details class="calmenu">
-                        <summary class="btn ghost">Add to calendar</summary>
-                        <div class="calpop">
-                          <a href={gcal(e)} target="_blank" rel="noopener">Google Calendar</a>
-                          <a href={outlook(e)} target="_blank" rel="noopener">Outlook</a>
-                          <button type="button" class="ics" data-name={e.name} data-start={e.start} data-end={e.end} data-loc={e.city} data-url={e.website}>Apple or other (.ics file)</button>
-                        </div>
-                      </details>
-                      <button type="button" class="btn going" data-id={e.id} data-name={e.name}>I'm going</button>
-                    </div>
-                    {e.affiliate && <p class="muted" style="font-size:13px;margin:8px 0 0;">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
-                    <div class="going-slot"></div>
-                  </details>
-                </div>
-                <div class="ev-tags">
-                  <span class={`tag ${catClass(e.category)}`}>{catLabel(e.category)}</span>
-                  <span class="tag plain">{e.format}</span>
-                  {e.group && <span class="tag gold">{e.group}</span>}
-                  {e.free && <span class="tag plain">Free</span>}
-                  {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
-                  <span class="tag going-tag hidden" data-going={e.id}></span>
-                  <span class="tag past hidden">Past</span>
+                    {e.affiliate && <p class="ev-note">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
+                  </div>
                 </div>
               </article>
             ))}
@@ -195,13 +214,25 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
           <div class="ev-list">
             {tba.map((e) => (
               <article class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end="" data-month="tba" data-search={searchText(e)}>
-                <div class="ev-date"><span>TBA</span></div>
+                <div class="ev-date tba">
+                  <span class="ev-dmon">Dates</span>
+                  <span class="ev-dday">TBA</span>
+                </div>
                 <div class="ev-body">
+                  <div class="ev-kicker">
+                    <span class="ev-cat"><i class="dot"></i>{catLabel(e.category)}</span>
+                    <span class="ev-fmt">{e.format}</span>
+                    {e.group && <span class="tag gold">{e.group}</span>}
+                    {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
+                  </div>
                   <h3>{e.name}</h3>
                   <p class="ev-meta">{e.city}{e.org && <> · {e.org}</>}</p>
                   <p class="ev-focus">{e.dateNote}{e.focus && <>. {e.focus}</>}</p>
-                  <details>
-                    <summary>Details and price</summary>
+                  <div class="ev-actions">
+                    {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website <span aria-hidden="true">↗</span></a>}
+                    <button type="button" class="ev-more" aria-expanded="false">Details</button>
+                  </div>
+                  <div class="ev-panel" hidden>
                     <dl class="ev-dl">
                       {e.topic && <div><dt>Topics</dt><dd>{e.topic}</dd></div>}
                       <div><dt>Who goes</dt><dd>{e.audience}</dd></div>
@@ -210,15 +241,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
                       {e.discount && <div><dt>Member discount</dt><dd>{e.discount}</dd></div>}
                       {e.verified && <div><dt>Confirmed</dt><dd>By the organizer, {fmtDay(e.verified)}</dd></div>}
                     </dl>
-                    {e.affiliate && <p class="muted" style="font-size:13px;margin:0 0 8px;">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
-                    {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website</a>}
-                  </details>
-                </div>
-                <div class="ev-tags">
-                  <span class={`tag ${catClass(e.category)}`}>{catLabel(e.category)}</span>
-                  <span class="tag plain">{e.format}</span>
-                  {e.group && <span class="tag gold">{e.group}</span>}
-                  {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
+                    {e.affiliate && <p class="ev-note">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
+                  </div>
                 </div>
               </article>
             ))}
@@ -341,22 +365,37 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     .ev-myear { color: var(--muted); font-size: 15px; }
     .ev-now { margin-top: 8px; align-self: flex-start; background: var(--gold); color: #3a2c05; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
     .ev-list { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-    .ev-card { display: grid; grid-template-columns: 112px 1fr auto; gap: 6px 20px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 14px; padding: 18px 20px; }
-    .ev-card:hover { border-color: var(--c); }
-    .ev-card.is-past { opacity: .62; }
-    .ev-date span { font-family: var(--serif); font-size: 19px; color: var(--ink); line-height: 1.2; }
-    .ev-date small { display: block; color: var(--muted); }
+    .ev-card { display: grid; grid-template-columns: 84px 1fr; gap: 0 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+    .ev-card:hover { border-color: color-mix(in srgb, var(--c) 45%, var(--line)); box-shadow: 0 10px 28px -12px rgba(35,31,32,.22); transform: translateY(-1px); }
+    .ev-card.is-past { opacity: .6; }
+    .ev-card.is-past:hover { transform: none; box-shadow: none; }
+    .ev-date { align-self: start; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px 11px; border-radius: 14px; background: var(--cbg); color: var(--cink); text-align: center; }
+    .ev-dmon { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .ev-dday { font-family: var(--serif); font-size: 26px; line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.01em; }
+    .ev-dlen { font-size: 12px; color: var(--muted); }
+    .ev-date.tba .ev-dday { font-size: 20px; letter-spacing: .04em; }
     .ev-body { min-width: 0; }
-    .ev-body h3 { font-family: var(--sans); font-size: 18px; font-weight: 600; line-height: 1.35; }
-    .ev-meta { color: var(--muted); font-size: 15px; margin: 2px 0 0; }
-    .ev-focus { font-size: 15px; color: var(--ink-2); margin: 6px 0 0; }
-    .ev-card details { margin-top: 8px; }
-    .ev-card summary { cursor: pointer; color: var(--forest); font-weight: 500; font-size: 15px; }
-    .ev-dl { margin: 10px 0; display: grid; gap: 8px; }
-    .ev-dl div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; font-size: 15px; }
+    .ev-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 6px; font-size: 13px; }
+    .ev-cat { color: var(--cink); font-weight: 600; display: inline-flex; align-items: center; }
+    .ev-fmt { color: var(--muted); }
+    .ev-body h3 { font-family: var(--serif); font-size: 21px; font-weight: 500; line-height: 1.25; letter-spacing: -.005em; margin: 0; text-wrap: balance; }
+    .ev-meta { color: var(--muted); font-size: 15px; margin: 4px 0 0; }
+    .ev-focus { font-size: 15px; color: var(--ink-2); margin: 8px 0 0; max-width: 62ch; }
+    .ev-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+    .ev-actions .btn { min-height: 38px; padding: 7px 16px; font-size: 14px; }
+    .ev-actions .btn.going, .ev-actions .btn.ghost { background: transparent; color: var(--ink); border-color: #C8C9C2; }
+    .ev-actions .btn.going:hover, .ev-actions .btn.ghost:hover { border-color: var(--ink); background: transparent; }
+    .ev-actions .btn.going.is-going { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .ev-more { margin-left: auto; background: none; border: 0; padding: 8px 4px; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .ev-more::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .18s ease; }
+    .ev-more[aria-expanded=true]::after { transform: translateY(2px) rotate(-135deg); }
+    .ev-more:hover { color: var(--ink); }
+    .ev-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .ev-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+    .ev-dl { margin: 0; display: grid; gap: 8px; }
+    .ev-dl div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; font-size: 15px; }
     .ev-dl dt { color: var(--muted); }
     .ev-dl dd { margin: 0; }
-    .ev-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
     .tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--cbg); color: var(--cink); white-space: nowrap; }
     .tag.plain { background: var(--ground-2); color: var(--ink-2); font-weight: 500; }
     .tag.gold { background: #F3E7C2; color: #5C4508; }
@@ -368,8 +407,15 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       .ev-mlabel { position: static; flex-direction: row; align-items: baseline; gap: 10px; }
       .ev-mname { font-size: 26px; }
       .ev-now { margin-top: 0; }
-      .ev-card { grid-template-columns: 1fr; padding: 16px; }
-      .ev-tags { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+      .ev-card { grid-template-columns: 1fr; padding: 16px; border-radius: 16px; }
+      .ev-date { flex-direction: row; align-items: baseline; justify-self: start; gap: 8px; padding: 6px 12px; border-radius: 10px; margin-bottom: 12px; }
+      .ev-dday { font-size: 18px; }
+      .ev-body h3 { font-size: 19px; }
+      .ev-actions .btn { flex: 1 1 auto; }
+      .ev-actions > .btn:first-child { flex-basis: 100%; }
+      .ev-actions .calmenu { flex: 1 1 auto; display: flex; }
+      .ev-actions .calmenu summary { flex: 1; }
+      .ev-more { margin: 0 auto; }
       .ev-bar select { flex: 1 1 140px; }
       .ev-filters { position: static; }
       .ev-dl div { grid-template-columns: 1fr; gap: 0; }
@@ -520,6 +566,16 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       });
     }
 
+    // Details toggle on each card.
+    for (const b of $$('.ev-more')) {
+      b.addEventListener('click', () => {
+        const panel = b.closest('.ev-body').querySelector('.ev-panel');
+        const open = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+      });
+    }
+
     // Close an open "Add to calendar" menu after a choice or a click elsewhere.
     document.addEventListener('click', (ev) => {
       for (const m of document.querySelectorAll('.calmenu[open]')) if (!m.contains(ev.target) || ev.target.closest('.calpop')) m.open = false;
@@ -533,7 +589,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       if (localStorage.getItem(goingKey(b.dataset.id))) markGoing(b);
       b.addEventListener('click', () => {
         if (b.classList.contains('is-going')) return;
-        const slot = b.closest('details').querySelector('.going-slot');
+        const slot = b.closest('.ev-card').querySelector('.going-slot');
         gForm.elements.event_id.value = b.dataset.id;
         gForm.elements.event_name.value = b.dataset.name;
         slot.append(gForm);
