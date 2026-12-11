@@ -99,8 +99,7 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
-  // Emails go out after the row is safe; a mail problem never loses a submission.
-  try { notifyTeam_(sub.form_name, d, links); } catch (err) { Logger.log('Team alert failed: ' + err.message); }
+  // The confirmation goes out after the row is safe; a mail problem never loses a submission.
   if (sub.form_name === 'event-update') {
     try { confirmOrganizer_(d); } catch (err) { Logger.log('Confirmation failed: ' + err.message); }
   }
@@ -109,14 +108,14 @@ function doPost(e) {
 
 // ---------- Emails ----------
 // Sent from hello@ when the script's account can send as it; otherwise from the script's account
-// with hello@ as the reply-to. TEAM_EMAIL (script property) overrides where team alerts go.
+// with hello@ as the reply-to. Team alerts come from Netlify (Forms > notifications email hello@ on every submission).
 var HELLO = 'hello@mindshiftcollective.net';
 var ORGANIZER_PAGE = 'https://www.mindshiftcollective.net/events/organizers/';
 
 function sendOpts_(extra) {
   var opts = { name: 'Mind Shift Collective', replyTo: HELLO };
-  var me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
-  if (me !== HELLO && GmailApp.getAliases().map(function (a) { return a.toLowerCase(); }).indexOf(HELLO) >= 0) opts.from = HELLO;
+  // If the script's account has hello@ as a send-as alias, use it. (If the account is hello@ itself, mail is from hello@ anyway.)
+  if (GmailApp.getAliases().map(function (a) { return a.toLowerCase(); }).indexOf(HELLO) >= 0) opts.from = HELLO;
   for (var k in extra) opts[k] = extra[k];
   return opts;
 }
@@ -151,26 +150,9 @@ function confirmOrganizer_(d) {
     'Mind Shift Collective',
     HELLO
   ].join('\n');
-  GmailApp.sendEmail(to, 'We got your ' + (d['Event'] === '__webinar' ? 'webinar' : 'event') + ': ' + what, body, sendOpts_({}));
-}
-
-function notifyTeam_(form, d, links) {
-  var to = PropertiesService.getScriptProperties().getProperty('TEAM_EMAIL') || HELLO;
-  var isSuggestion = form === 'event-suggestion';
-  var what = isSuggestion ? 'Suggested link' : (d['Event'] === '__webinar' ? 'New webinar' : d['Event'] === '__new' ? 'New event' : 'Listing update') + ': ' + eventLabel_(d);
-  var lines = isSuggestion
-    ? ['Link: ' + clean_(d['New event website']), 'Note: ' + clean_(d['Other'])]
-    : [
-        'From: ' + clean_(d['Name']) + (d['Role'] ? ', ' + clean_(d['Role']) : '') + ' <' + clean_(d['Email']) + '>',
-        'Link: ' + clean_(d['New event website'] || d['Webinar link'] || d['Registration link']),
-        'Listing correct: ' + clean_(d['Listing correct']),
-        'Note: ' + clean_(d['Other']),
-        'Organizer notes opt-in: ' + (d['Organizer updates'] ? 'yes' : 'no'),
-        'Files: ' + (links.length ? links.join(' ') : 'none')
-      ];
-  var body = lines.filter(function (l) { return !/: $/.test(l); }).join('\n') +
-    '\n\nReview it in the Submissions tab:\n' + SpreadsheetApp.getActive().getUrl();
-  GmailApp.sendEmail(to, '[MSC Events] ' + what, body, sendOpts_(isSuggestion ? {} : { replyTo: clean_(d['Email']) || HELLO }));
+  var kind = d['Event'] === '__webinar' ? 'webinar' : 'event';
+  var subject = /^your /.test(what) ? 'We got your ' + kind : 'We got your ' + kind + ': ' + what;
+  GmailApp.sendEmail(to, subject, body, sendOpts_({}));
 }
 
 // Netlify sends each file field as { url, filename, type, size } (or a bare URL).
