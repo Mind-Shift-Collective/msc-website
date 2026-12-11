@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+import events from '../../data/events.json';
+
+// Every listed event, A to Z, so an organizer can find theirs. Emails link here with ?event=<id>.
+// Past events drop off at the next build.
+const today = new Date().toISOString().slice(0, 10);
+const list = events.filter((e) => !e.end || e.end >= today).sort((a, b) => a.name.localeCompare(b.name));
+const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e.start.slice(0, 4)})` : '');
+---
+<Base title="For event organizers" current="/events" description="Event organizers: check your free listing on the Mind Shift Collective events calendar, send corrections, and tell us about affiliate links or member discounts.">
+  <section style="padding-top:40px;padding-bottom:56px;">
+    <div class="wrap row" style="gap:40px;align-items:flex-start;">
+      <div class="stack" style="flex:1 1 320px;min-width:0;gap:12px;font-size:15px;">
+        <p class="eyebrow" style="margin:0;">For event organizers</p>
+        <h1 style="font-size:clamp(34px,4.5vw,46px);">Check your listing</h1>
+        <p style="color:var(--ink-2);">Our <a href="/events">events calendar</a> helps founders, clinicians, researchers and funders in psychedelic medicine and mental health plan their year. Listings are free. Please tell us if anything about your event is out of date.</p>
+        <div class="panel stack" style="gap:8px;font-size:14px;padding:20px;">
+          <h2 style="font-size:20px;margin:0;">How listings work</h2>
+          <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--ink-2);">
+            <li><strong>Free and neutral.</strong> We list events that serve the field. No one pays to be listed, and nothing paid changes the order.</li>
+            <li><strong>Confirmed by organizer.</strong> When you confirm your details, your listing shows a "Confirmed by organizer" label with the date.</li>
+            <li><strong>Affiliate links and discounts.</strong> If you have an affiliate or referral program, or can offer MSC members a discount, we may use it on your listing and in our newsletter. Affiliate links are always labeled.</li>
+            <li><strong>Lawful events only.</strong> We list legal, above-ground work. We do not list events that offer or arrange illegal substances or underground services.</li>
+          </ul>
+        </div>
+        <p class="muted" style="margin:0;">Questions? Email <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
+      </div>
+
+      <form class="panel compact" style="flex:999 1 520px;min-width:0;" name="event-update" method="POST" action="/thank-you?f=organizer" data-netlify="true" netlify-honeypot="org_website">
+        <input type="hidden" name="form-name" value="event-update" />
+        <input type="hidden" name="subject" value="[MSC Events] Organizer update" />
+        <p class="hidden"><label>Leave this empty <input name="org_website" /></label></p>
+
+        <h2 style="font-size:20px;margin:0;">Your event</h2>
+        <div class="field"><label for="o-event">Event</label>
+          <select id="o-event" name="Event" required>
+            <option value="">Choose your event…</option>
+            {list.map((e) => <option value={e.name} data-id={e.id}>{e.name}{yearOf(e)}</option>)}
+            <option value="__new">Add a new event (not listed yet)</option>
+          </select>
+        </div>
+        <div id="o-new" style="display:none;">
+          <div class="row" style="gap:12px;align-items:flex-start;">
+            <div class="field"><label for="o-newname">Event name</label><input id="o-newname" name="New event name" type="text" /></div>
+            <div class="field"><label for="o-newsite">Event website</label><input id="o-newsite" name="New event website" type="url" placeholder="https://" /></div>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Is our listing correct?</legend>
+          <label class="check"><input type="radio" name="Listing correct" value="Yes, all correct" required /> Yes, everything is correct</label>
+          <label class="check"><input type="radio" name="Listing correct" value="Needs changes" /> Some details need changes (below)</label>
+        </fieldset>
+
+        <div class="row" style="gap:12px;align-items:flex-start;">
+          <div class="field"><label for="o-dates">Dates</label><input id="o-dates" name="Dates" type="text" placeholder="e.g. Jul 29 – Aug 1, 2027" /></div>
+          <div class="field"><label for="o-where">City and venue</label><input id="o-where" name="City and venue" type="text" /></div>
+        </div>
+        <div class="row" style="gap:12px;align-items:flex-start;">
+          <div class="field"><label for="o-format">Format</label><input id="o-format" name="Format" type="text" placeholder="In person, online or hybrid" /></div>
+          <div class="field"><label for="o-price">Price</label><input id="o-price" name="Price" type="text" placeholder="e.g. $595 early, $795 standard" /></div>
+        </div>
+        <div class="row" style="gap:12px;align-items:flex-start;">
+          <div class="field"><label for="o-reg">Registration link</label><input id="o-reg" name="Registration link" type="url" placeholder="https://" /></div>
+          <div class="field"><label for="o-cme">CME or CE credit</label><input id="o-cme" name="CME or CE credit" type="text" placeholder="e.g. Up to 18 AMA PRA Category 1" /></div>
+        </div>
+        <div class="field"><label for="o-dl">Key deadlines</label><input id="o-dl" name="Deadlines" type="text" placeholder="Early rate ends, call for abstracts, scholarships" /></div>
+        <div class="field"><label for="o-about">A line in your own words <small>(one or two sentences for your listing)</small></label><textarea id="o-about" name="About" rows="2"></textarea></div>
+        <div class="field"><label for="o-other">Anything else, or a correction</label><textarea id="o-other" name="Other" rows="2"></textarea></div>
+
+        <h2 style="font-size:20px;margin:8px 0 0;">Affiliate links and member discounts</h2>
+        <fieldset>
+          <legend>Do you have an affiliate or referral program?</legend>
+          <label class="check"><input type="radio" name="Affiliate program" value="Yes" /> Yes</label>
+          <label class="check"><input type="radio" name="Affiliate program" value="No" /> No</label>
+          <label class="check"><input type="radio" name="Affiliate program" value="Not yet, open to it" /> Not yet, but we're open to one</label>
+        </fieldset>
+        <div class="field"><label for="o-aff">Affiliate link or sign-up page</label><input id="o-aff" name="Affiliate link" type="text" placeholder="https://" /></div>
+        <div class="field"><label for="o-disc">Discount for MSC members <small>(code and terms, if you can offer one)</small></label><input id="o-disc" name="Member discount" type="text" placeholder="e.g. MSC15 for 15% off through May 1" /></div>
+        <label class="check"><input type="checkbox" name="Newsletter feature interest" value="yes" /> We'd like to hear about being featured in the MSC newsletter. Any paid feature is clearly labeled.</label>
+
+        <h2 style="font-size:20px;margin:8px 0 0;">You</h2>
+        <div class="row" style="gap:12px;align-items:flex-start;">
+          <div class="field"><label for="o-name">Full name</label><input id="o-name" name="Name" type="text" required autocomplete="name" /></div>
+          <div class="field"><label for="o-role">Role</label><input id="o-role" name="Role" type="text" placeholder="Organizer, marketing, partnerships…" autocomplete="organization-title" /></div>
+        </div>
+        <div class="field"><label for="o-email">Work email <small>(not published)</small></label><input id="o-email" name="Email" type="email" required autocomplete="email" /></div>
+
+        <div class="stack" style="gap:6px;border-top:1px solid #EDE8DD;padding-top:10px;">
+          <label class="check"><input type="checkbox" name="Works for event" value="yes" required /> I organize or work for this event.</label>
+          <label class="check"><input type="checkbox" name="Lawful event" value="yes" required /> This event involves only legal, above-ground activity.</label>
+          <label class="check"><input type="checkbox" name="Organizer updates" value="yes" /> Send me occasional MSC notes for organizers, such as reminders to update our listing. Unsubscribe anytime.</label>
+        </div>
+        <button class="btn" type="submit" style="align-self:flex-start;">Send update</button>
+      </form>
+    </div>
+  </section>
+  <script>
+    const sel = document.getElementById('o-event') as HTMLSelectElement;
+    const box = document.getElementById('o-new') as HTMLElement;
+    const toggle = () => { box.style.display = sel.value === '__new' ? '' : 'none'; };
+    sel.addEventListener('change', toggle);
+    // Outreach emails link here with ?event=<id> to preselect the event.
+    const id = new URLSearchParams(location.search).get('event');
+    if (id) {
+      const opt = [...sel.options].find((o) => o.dataset.id === id);
+      if (opt) sel.value = opt.value;
+    }
+    toggle();
+  </script>
+</Base>
