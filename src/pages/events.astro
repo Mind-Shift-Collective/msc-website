@@ -60,7 +60,7 @@ const searchText = (e) => [e.name, e.org, e.city, e.region, e.topic, e.focus, e.
 const updated = 'Dec 10, 2026';
 const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${MS[m - 1]} ${dd}, ${y}`; };
 ---
-<Base title="Events" current="/events" description="Psychedelic and mental health conferences, month by month. Filter by type, format and region, search, and add any event to your calendar.">
+<Base title="Events" current="/events" index canonical="https://www.mindshiftcollective.net/events/" description="Psychedelic and mental health conferences, month by month. Filter by type, format and region, search, and add any event to your calendar.">
   <section class="ev-hero has-sun">
     <Sunburst />
     <div class="wrap stack">
