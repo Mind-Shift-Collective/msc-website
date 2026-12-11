@@ -319,8 +319,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     .mtile.pastall { background: var(--ground-2); }
     .mtile.pastall .m { font-size: 20px; color: var(--ink-2); }
     .mtile.pastall[aria-pressed=true] .m { color: #fff; }
-    .strip-div { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 2px; }
-    .strip-div i { width: 2px; height: 46px; background: var(--gold); border-radius: 2px; }
+    :global(.strip-div) { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 2px; }
+    :global(.strip-div i) { width: 2px; height: 46px; background: var(--gold); border-radius: 2px; }
     .mtile.now::after { content: 'Now'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #3a2c05; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
     .ev-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
 
@@ -542,7 +542,10 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     if (firstUpcoming) firstUpcoming.insertAdjacentHTML('beforebegin', '<span class="strip-div" aria-hidden="true"><span>Past</span><i></i><span>Upcoming</span></span>');
     render();
     const strip = $('#strip'); const nowTile = $('.mtile.now');
-    if (nowTile) strip.scrollLeft = nowTile.offsetLeft - strip.offsetLeft - 104;
+    // Open the strip at this month, with the Past/Upcoming divider just in view.
+    const toNow = () => { if (nowTile) strip.scrollLeft += nowTile.getBoundingClientRect().left - strip.getBoundingClientRect().left - 104; };
+    toNow();
+    document.fonts?.ready.then(toNow);
     // The Webinars page links to /events#suggest; jump there once the list has rendered.
     if (location.hash === '#suggest') requestAnimationFrame(() => document.getElementById('suggest')?.scrollIntoView({ block: 'center' }));
 
