@@ -13,6 +13,7 @@ const addHref = kind === 'webinar' ? '/events/organizers?type=webinar' : '/event
   </p>
   <form id="ld-form" class="ld-form" name="event-suggestion" method="POST" action="/thank-you?f=suggest" data-netlify="true" netlify-honeypot="sg_website" hidden>
     <input type="hidden" name="form-name" value="event-suggestion" />
+    <input type="hidden" name="subject" value="[MSC Events] Suggested link" />
     <p class="hidden"><label>Leave this empty <input name="sg_website" /></label></p>
     <div class="ld-row">
       <input name="Link" type="url" required placeholder="Paste the event or webinar link (https://…)" aria-label="Event or webinar link" />

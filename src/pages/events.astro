@@ -266,6 +266,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
   <!-- "I'm going": one form, moved under whichever event's button was tapped. -->
   <form id="going-form" class="going-form hidden" name="event-going" method="POST" action="/thank-you?f=going" data-netlify="true" netlify-honeypot="going_website">
     <input type="hidden" name="form-name" value="event-going" />
+          <input type="hidden" name="subject" value="[MSC Events] Someone is going" />
     <input type="hidden" name="event_id" />
     <input type="hidden" name="event_name" />
     <p class="hidden"><label>Leave this empty <input name="going_website" /></label></p>
