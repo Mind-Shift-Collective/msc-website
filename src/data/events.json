@@ -1731,5 +1731,29 @@
   "pick": false,
   "deadlines": [],
   "going": []
+ },
+ {
+  "id": "psych-congress-psychedelics-summit-2027",
+  "name": "Psych Congress Psychedelics Summit",
+  "category": "Psychedelic",
+  "topic": "Delivering Psychedelic Therapies in Practice",
+  "org": "Psych Congress (HMP Global)",
+  "start": "2027-07-29",
+  "end": "2027-08-01",
+  "dateNote": "Location subject to confirmation",
+  "city": "Nashville, TN",
+  "region": "United States",
+  "venue": "Venue to be announced",
+  "format": "In person",
+  "group": "",
+  "focus": "Protocols, psychotherapy techniques, clinic operations and care-team development",
+  "about": "A new four-day event for clinicians actively exploring delivering psychedelic therapies. It focuses on the \"how\": protocols, psychotherapy techniques, clinic operations and care-team development.",
+  "audience": "Clinicians actively exploring delivering psychedelic therapies",
+  "price": "See event site",
+  "free": false,
+  "website": "https://www.hmpglobalevents.com/portfolio/psych-congress-portfolio",
+  "pick": false,
+  "deadlines": [],
+  "going": []
  }
 ]
