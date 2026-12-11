@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Sunburst from '../components/Sunburst.astro';
+import LinkDrop from '../components/LinkDrop.astro';
 import events from '../data/events.json';
 import { fmtRange } from '../lib/dates.js';
 import { AUDIENCES, audiencesFor } from '../lib/audiences.js';
@@ -68,7 +69,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       <p class="lede">Psychedelic science, clinical and industry conferences, plus the mental and behavioral health meetings our members show up to. One place to plan the year instead of twenty browser tabs.</p>
       <p class="muted" style="margin:0;font-size:15px;"><strong style="color:var(--ink);">{events.length} events</strong> across {REGIONS.length} regions · Updated {updated} · <a href="/archive">MSC Live Events Archive</a> for past Builder Series and Community Calls</p>
       <nav class="ev-tabs" aria-label="Events views"><a href="/events" aria-current="page">Conferences</a><a href="/events/webinars">Webinars</a></nav>
-      <p class="muted" style="margin:0;font-size:14px;">Listings are free and neutral. Affiliate links are labeled. Organizers: <a href="/events/organizers">check or update your listing</a>.</p>
+      <LinkDrop kind="conference" />
     </div>
   </section>
 
@@ -257,18 +258,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       </div>
 
       <div class="ev-foot">
-        <form class="suggest" id="suggest" name="event-suggestion" method="POST" action="/thank-you?f=suggest" data-netlify="true" netlify-honeypot="sg_website">
-          <input type="hidden" name="form-name" value="event-suggestion" />
-          <p class="hidden"><label>Leave this empty <input name="sg_website" /></label></p>
-          <label for="sg-link"><strong>Know an event or webinar that belongs here?</strong> Drop the link and we'll take a look.</label>
-          <div class="suggest-row">
-            <input id="sg-link" name="Link" type="url" required placeholder="https://" />
-            <input name="Note" type="text" placeholder="Note (optional)" aria-label="Note (optional)" />
-            <button class="btn" type="submit">Send</button>
-          </div>
-        </form>
-        <p>Run one of these events? <a href="/events/organizers">Check or update your listing</a>.</p>
-        <p class="muted">Details come from event organizers. Always confirm dates and prices on the event website before booking.</p>
+        <p class="muted">Listings are free and neutral, and affiliate links are labeled. Details come from event organizers. Always confirm dates and prices on the event website before booking.</p>
       </div>
     </div>
   </section>
@@ -276,6 +266,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
   <!-- "I'm going": one form, moved under whichever event's button was tapped. -->
   <form id="going-form" class="going-form hidden" name="event-going" method="POST" action="/thank-you?f=going" data-netlify="true" netlify-honeypot="going_website">
     <input type="hidden" name="form-name" value="event-going" />
+    <input type="hidden" name="subject" value="[MSC Events] Someone is going" />
     <input type="hidden" name="event_id" />
     <input type="hidden" name="event_name" />
     <p class="hidden"><label>Leave this empty <input name="going_website" /></label></p>
@@ -285,12 +276,11 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       <input name="name" type="text" placeholder="Name" aria-label="Name" autocomplete="name" />
       <input name="org" type="text" placeholder="Organization and role (optional)" aria-label="Organization and role (optional)" />
     </div>
-    <label class="check" style="font-size:14px;"><input type="checkbox" name="reminders" value="yes" /> Also email me this event's deadlines</label>
     <div class="going-row" style="align-items:center;">
       <button class="btn" type="submit">Connect me</button>
       <button class="btn ghost" type="button" data-going-cancel>Cancel</button>
     </div>
-    <p class="muted" style="font-size:13px;margin:0;">We share your name, email and organization only with others going to this event who also signed up. One intro email, no list.</p>
+    <p class="muted" style="font-size:13px;margin:0;">We'll email you about this event only: an intro to others going, and key dates like early-rate deadlines. We share your name, email and organization only with others going who also signed up. Unsubscribe anytime.</p>
   </form>
 
   <style>
@@ -319,8 +309,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     .mtile.pastall { background: var(--ground-2); }
     .mtile.pastall .m { font-size: 20px; color: var(--ink-2); }
     .mtile.pastall[aria-pressed=true] .m { color: #fff; }
-    .strip-div { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 2px; }
-    .strip-div i { width: 2px; height: 46px; background: var(--gold); border-radius: 2px; }
+    :global(.strip-div) { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 2px; }
+    :global(.strip-div i) { width: 2px; height: 46px; background: var(--gold); border-radius: 2px; }
     .mtile.now::after { content: 'Now'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #3a2c05; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
     .ev-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
 
@@ -542,9 +532,10 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     if (firstUpcoming) firstUpcoming.insertAdjacentHTML('beforebegin', '<span class="strip-div" aria-hidden="true"><span>Past</span><i></i><span>Upcoming</span></span>');
     render();
     const strip = $('#strip'); const nowTile = $('.mtile.now');
-    if (nowTile) strip.scrollLeft = nowTile.offsetLeft - strip.offsetLeft - 104;
-    // The Webinars page links to /events#suggest; jump there once the list has rendered.
-    if (location.hash === '#suggest') requestAnimationFrame(() => document.getElementById('suggest')?.scrollIntoView({ block: 'center' }));
+    // Open the strip at this month, with the Past/Upcoming divider just in view.
+    const toNow = () => { if (nowTile) strip.scrollLeft += nowTile.getBoundingClientRect().left - strip.getBoundingClientRect().left - 104; };
+    toNow();
+    document.fonts?.ready.then(toNow);
 
     // Add to calendar: build an .ics file in the browser
     const pad = (s) => s.replaceAll('-', '');

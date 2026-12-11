@@ -86,6 +86,7 @@ function doPost(e) {
     FIELDS.forEach(function (f) {
       var v = d[f];
       if (isWebinar && f === 'Event') v = 'New webinar: ' + (d['Webinar title'] || '');
+      if (f === 'Event' && v === '__new') v = 'New event';
       if (isWebinar && f === 'Other') v = [webinarSummary_(d), d['Other']].filter(String).join('\n');
       row.push(clean_(v));
     });
@@ -95,10 +96,63 @@ function doPost(e) {
     sheet.insertRowBefore(2);
     sheet.getRange(2, 1, 1, row.length).setValues([row]);
     if (isWebinar) addWebinarDraft_(d);
-    return out_({ ok: true });
   } finally {
     lock.releaseLock();
   }
+  // The confirmation goes out after the row is safe; a mail problem never loses a submission.
+  if (sub.form_name === 'event-update') {
+    try { confirmOrganizer_(d); } catch (err) { Logger.log('Confirmation failed: ' + err.message); }
+  }
+  return out_({ ok: true });
+}
+
+// ---------- Emails ----------
+// Sent from hello@ when the script's account can send as it; otherwise from the script's account
+// with hello@ as the reply-to. Team alerts come from Netlify (Forms > notifications email hello@ on every submission).
+var HELLO = 'hello@mindshiftcollective.net';
+var ORGANIZER_PAGE = 'https://www.mindshiftcollective.net/events/organizers/';
+
+function sendOpts_(extra) {
+  var opts = { name: 'Mind Shift Collective', replyTo: HELLO };
+  // If the script's account has hello@ as a send-as alias, use it. (If the account is hello@ itself, mail is from hello@ anyway.)
+  if (GmailApp.getAliases().map(function (a) { return a.toLowerCase(); }).indexOf(HELLO) >= 0) opts.from = HELLO;
+  for (var k in extra) opts[k] = extra[k];
+  return opts;
+}
+
+function eventLabel_(d) {
+  if (d['Event'] === '__webinar') return clean_(d['Webinar title']) || 'your webinar';
+  if (d['Event'] === '__new') return clean_(d['New event name']) || 'your event';
+  return clean_(d['Event']) || 'your event';
+}
+
+function confirmOrganizer_(d) {
+  var to = clean_(d['Email']);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to) || /@example\.(com|org|net)$/i.test(to)) return;
+  var first = clean_(d['Name']).split(' ')[0] || 'there';
+  var what = eventLabel_(d);
+  var isUpdate = d['Event'] !== '__new' && d['Event'] !== '__webinar';
+  var body = [
+    'Hi ' + first + ',',
+    '',
+    isUpdate
+      ? 'Thanks for checking the listing for ' + what + ' on the Mind Shift Collective events calendar.'
+      : 'Thanks for sending ' + what + ' to the Mind Shift Collective events calendar.',
+    '',
+    isUpdate
+      ? "We'll update the listing and mark it as confirmed. If we have a question, we'll reply here."
+      : "We'll review it and draft the listing, then check the details with you before it goes live.",
+    'Listings are free, and nothing paid changes the order.',
+    '',
+    'If anything changes, reply to this email or send an update any time:',
+    ORGANIZER_PAGE,
+    '',
+    'Mind Shift Collective',
+    HELLO
+  ].join('\n');
+  var kind = d['Event'] === '__webinar' ? 'webinar' : 'event';
+  var subject = /^your /.test(what) ? 'We got your ' + kind : 'We got your ' + kind + ': ' + what;
+  GmailApp.sendEmail(to, subject, body, sendOpts_({}));
 }
 
 // Netlify sends each file field as { url, filename, type, size } (or a bare URL).
