@@ -153,6 +153,7 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
           <label class="check"><input type="checkbox" name="Lawful event" value="yes" required /> This involves only legal, above-ground activity.</label>
           <label class="check"><input type="checkbox" name="Organizer updates" value="yes" /> Send me occasional MSC notes for organizers, such as reminders to update our listing. Unsubscribe anytime.</label>
         </div>
+        <div class="o-errors" id="o-errors" role="alert" hidden></div>
         <button class="btn" type="submit" style="align-self:flex-start;" id="o-submit">Send update</button>
         </div>
       </form>
@@ -274,19 +275,44 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
     else if (params.get('type') === 'new') setMode('new');
     // Netlify Forms takes up to 8 MB per submission.
     const form = sel.form as HTMLFormElement;
+    // Our own check, so a missed field is spelled out next to the button instead of a small browser bubble.
+    form.noValidate = true;
+    const errBox = document.getElementById('o-errors') as HTMLElement;
+    const labelFor = (el: HTMLElement) => {
+      if (el.id === 'o-find') return 'Find your event: choose it from the list';
+      if (el.id === 'q-link') return 'Add a link or upload a flyer';
+      const box = el.closest('label.check');
+      if (box) return 'Tick: ' + (box.textContent || '').trim();
+      if (el.closest('fieldset')) return (el.closest('fieldset')?.querySelector('legend')?.textContent || '').trim();
+      const l = form.querySelector(`label[for="${el.id}"]`);
+      return (l?.firstChild?.textContent || el.getAttribute('name') || 'A required field').trim();
+    };
+    const clearBad = () => { form.querySelectorAll('.is-bad').forEach((x) => x.classList.remove('is-bad')); };
+    form.addEventListener('input', () => { if (!errBox.hidden) { clearBad(); errBox.hidden = true; } });
+    form.addEventListener('change', () => { if (!errBox.hidden) { clearBad(); errBox.hidden = true; } });
     form.addEventListener('submit', (ev) => {
-      if (pick.style.display !== 'none' && !sel.value) {
-        ev.preventDefault();
-        find.setCustomValidity('Choose your event from the list.');
-        find.reportValidity();
-        find.addEventListener('input', () => find.setCustomValidity(''), { once: true });
-        return;
+      clearBad();
+      const bad: HTMLElement[] = [];
+      if (pick.style.display !== 'none' && !sel.value) bad.push(find);
+      if (!qLink.disabled && !qLink.value && !(qFile.files || []).length) bad.push(qLink);
+      for (const el of [...form.elements] as HTMLInputElement[]) {
+        if (!el.willValidate || el.disabled || !el.offsetParent || el.checkValidity()) continue;
+        if (el.type === 'radio' && bad.some((b) => (b as HTMLInputElement).name === el.name)) continue;
+        bad.push(el);
       }
-      if (!qLink.disabled && !qLink.value && !(qFile.files || []).length) {
+      if (bad.length) {
         ev.preventDefault();
-        qLink.setCustomValidity('Add a link or upload a file.');
-        qLink.reportValidity();
-        qLink.addEventListener('input', () => qLink.setCustomValidity(''), { once: true });
+        bad.forEach((el) => (el.closest('label.check, fieldset, .field') || el).classList.add('is-bad'));
+        const msgs = [...new Set(bad.map(labelFor))];
+        errBox.replaceChildren(
+          Object.assign(document.createElement('strong'), { textContent: msgs.length === 1 ? 'One thing to fix before sending:' : `${msgs.length} things to fix before sending:` }),
+          Object.assign(document.createElement('ul'), { innerHTML: '' }),
+        );
+        const ul = errBox.querySelector('ul') as HTMLUListElement;
+        msgs.forEach((m) => { const li = document.createElement('li'); li.textContent = m; ul.append(li); });
+        errBox.hidden = false;
+        bad[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+        (bad[0] as HTMLInputElement).focus({ preventScroll: true });
         return;
       }
       const files = [...form.querySelectorAll('input[type=file]')].flatMap((i) => [...((i as HTMLInputElement).files || [])]);
@@ -299,6 +325,11 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
     });
   </script>
   <style>
+    .o-errors { padding: 12px 16px; border-radius: 12px; background: #FDE4DF; border: 1px solid #F2A193; color: #7A1E10; font-size: 14px; }
+    .o-errors ul { margin: 6px 0 0; padding-left: 18px; }
+    .is-bad input:not([type=checkbox]):not([type=radio]), .is-bad textarea, .is-bad select, input.is-bad { border-color: #D74339 !important; box-shadow: 0 0 0 1px #D74339; }
+    label.check.is-bad, fieldset.is-bad legend { color: #B3261E; }
+    label.check.is-bad input { outline: 2px solid #D74339; outline-offset: 1px; }
     .o-manual { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
     .o-manual::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
     .o-manual[aria-expanded=true]::after { transform: translateY(2px) rotate(-135deg); }
