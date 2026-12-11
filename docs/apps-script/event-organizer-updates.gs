@@ -43,6 +43,7 @@ var FIELDS = [
 var FILE_FIELDS = ['Brochure', 'Image'];
 var MAX_BYTES = 10 * 1024 * 1024;
 var ALLOWED_TYPES = /^(application\/pdf|image\/(png|jpeg|webp|svg\+xml))$/;
+var ALLOWED_EXT = /\.(pdf|png|jpe?g|webp|svg)$/i;
 
 function doPost(e) {
   var props = PropertiesService.getScriptProperties();
@@ -96,8 +97,12 @@ function saveFiles_(d, folderId) {
       var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
       if (res.getResponseCode() !== 200) { links.push('Could not fetch ' + (f.filename || 'file')); return; }
       var blob = res.getBlob();
-      var type = (f.type || blob.getContentType() || '').toLowerCase();
-      if (!ALLOWED_TYPES.test(type) || blob.getBytes().length > MAX_BYTES) {
+      // Netlify's type and the download's type vary, so accept a match on either or on the file extension.
+      var fname = String(f.filename || blob.getName() || '');
+      var typeOk = ALLOWED_TYPES.test(String(f.type || '').toLowerCase()) ||
+        ALLOWED_TYPES.test(String(blob.getContentType() || '').toLowerCase()) ||
+        ALLOWED_EXT.test(fname);
+      if (!typeOk || blob.getBytes().length > MAX_BYTES) {
         links.push('Skipped ' + (f.filename || 'file') + ' (type or size)');
         return;
       }
