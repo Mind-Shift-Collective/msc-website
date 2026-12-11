@@ -200,8 +200,8 @@ export function fromSubmission(sub) {
     };
   }
   if (form === 'event-going') {
-    // Only people who ticked "Also email me this event's deadlines" go to Kit.
-    if (!d.reminders) return null;
+    // Everyone who says they're going: the form says we'll email them about this event (intro + key dates).
+    // No newsletter tag, so general broadcasts should exclude "Source: Event going" unless they also signed up for the newsletter.
     return {
       email: d.email, firstName: (d.name || '').split(' ')[0],
       fields: { 'Company': d.org, 'First source': 'Event going', 'Signup date': today() },

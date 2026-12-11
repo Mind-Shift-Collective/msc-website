@@ -25,7 +25,7 @@ Last name, Company, Job title, City, LinkedIn, Member status, Primary persona, F
 | Form | Goes to Kit? | Tags |
 |---|---|---|
 | Join form | Only if "Send me MSC news and event updates" is ticked | Status: Applicant, Source: Join form, Interest: Newsletter, all matching Persona tags |
-| Events: I'm going (deadlines box ticked) | Yes (they asked) | Status: Follower, Source: Event going, Interest: Event deadlines, Event: name |
+| Events: I'm going (everyone; the form says we'll email about that event) | Yes, event emails only (exclude from general broadcasts) | Status: Follower, Source: Event going, Interest: Event deadlines, Event: name |
 | Organizer form ("notes for organizers" box ticked) | Yes (they asked) | Status: Follower, Source: Organizer form, Role: Event organizer or Role: Webinar host, Event: name (when given) |
 | Events: Email me reminders (retired Dec 2026) | Yes (they asked) | Status: Follower, Source: Event reminder, Interest: Event deadlines, Event: name, chosen category interests, Persona |
 | Newsletter | Yes (they asked) | Status: Follower, Source: Newsletter form, chosen Interest tags, Persona |
