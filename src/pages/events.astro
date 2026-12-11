@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Sunburst from '../components/Sunburst.astro';
 import events from '../data/events.json';
 import { fmtRange } from '../lib/dates.js';
 import { AUDIENCES, audiencesFor } from '../lib/audiences.js';
@@ -7,7 +8,7 @@ import { AUDIENCES, audiencesFor } from '../lib/audiences.js';
 const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const dated = events.filter((e) => e.start);
+const dated = events.filter((e) => e.start).sort((a, b) => a.start.localeCompare(b.start) || (a.end || a.start).localeCompare(b.end || b.start) || a.name.localeCompare(b.name));
 const tba = events.filter((e) => !e.start);
 
 // Every month between the first and last event, so gaps in the year show.
@@ -36,17 +37,37 @@ const shortDate = (e) => {
   if (sm === em) return `${MS[sm - 1]} ${sd}–${ed}`;
   return `${MS[sm - 1]} ${sd} – ${MS[em - 1]} ${ed}`;
 };
+// Date tile on each card: month(s), day(s), and length ("3 days") or weekday for one-day events.
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const dateTile = (e) => {
+  const [sy, sm, sd] = e.start.split('-').map(Number);
+  const [ey, em, ed] = (e.end || e.start).split('-').map(Number);
+  const days = Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 864e5) + 1;
+  return {
+    mon: sm === em ? MS[sm - 1] : `${MS[sm - 1]}–${MS[em - 1]}`,
+    day: days === 1 ? `${sd}` : `${sd}–${ed}`,
+    len: days === 1 ? WD[new Date(Date.UTC(sy, sm - 1, sd)).getUTCDay()] : `${days} days`,
+    yr: sy !== ey ? ey : null,
+  };
+};
+// Add to calendar links: all-day events, end date exclusive.
+const dayAfter = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+const calDetails = (e) => [e.focus, e.website].filter(Boolean).join('\n\n');
+const gcal = (e) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: e.name, dates: `${e.start.replaceAll('-', '')}/${dayAfter(e.end || e.start).replaceAll('-', '')}`, details: calDetails(e), location: e.city || '' }).toString().replace('%2F', '/');
+const outlook = (e) => 'https://outlook.live.com/calendar/0/action/compose?' + new URLSearchParams({ subject: e.name, startdt: e.start, enddt: dayAfter(e.end || e.start), allday: 'true', body: calDetails(e), location: e.city || '' });
 const searchText = (e) => [e.name, e.org, e.city, e.region, e.topic, e.focus, e.audience, e.category, e.group, e.format].join(' ').toLowerCase();
 const updated = 'Dec 10, 2026';
 const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${MS[m - 1]} ${dd}, ${y}`; };
 ---
 <Base title="Events" current="/events" description="Psychedelic and mental health conferences, month by month. Filter by type, format and region, search, and add any event to your calendar.">
-  <section class="ev-hero">
+  <section class="ev-hero has-sun">
+    <Sunburst />
     <div class="wrap stack">
       <p class="eyebrow">Events calendar</p>
       <h1 style="font-size:clamp(40px,6vw,58px);">Where the field gathers, <em style="color:var(--forest);">month by month.</em></h1>
       <p class="lede">Psychedelic science, clinical and industry conferences, plus the mental and behavioral health meetings our members show up to. One place to plan the year instead of twenty browser tabs.</p>
       <p class="muted" style="margin:0;font-size:15px;"><strong style="color:var(--ink);">{events.length} events</strong> across {REGIONS.length} regions · Updated {updated} · <a href="/archive">MSC Live Events Archive</a> for past Builder Series and Community Calls</p>
+      <nav class="ev-tabs" aria-label="Events views"><a href="/events" aria-current="page">Conferences</a><a href="/events/webinars">Webinars</a></nav>
       <p class="muted" style="margin:0;font-size:14px;">Listings are free and neutral. Affiliate links are labeled. Organizers: <a href="/events/organizers">check or update your listing</a>.</p>
     </div>
   </section>
@@ -132,13 +153,41 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
             {mo.list.length === 0 && <p class="muted" style="margin:6px 0;">No conferences listed this month yet.</p>}
             {mo.list.map((e) => (
               <article class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end={e.end} data-month={mo.key} data-search={searchText(e)}>
-                <div class="ev-date"><span>{shortDate(e)}</span>{e.start.slice(0, 4) !== e.end.slice(0, 4) && <small>{e.end.slice(0, 4)}</small>}</div>
+                {(() => { const t = dateTile(e); return (
+                  <div class="ev-date" aria-label={fmtRange(e.start, e.end)}>
+                    <span class="ev-dmon">{t.mon}</span>
+                    <span class="ev-dday">{t.day}</span>
+                    <span class="ev-dlen">{t.len}{t.yr && <> · {t.yr}</>}</span>
+                  </div>
+                ); })()}
                 <div class="ev-body">
+                  <div class="ev-kicker">
+                    <span class="ev-cat"><i class="dot"></i>{catLabel(e.category)}</span>
+                    <span class="ev-fmt">{e.format}</span>
+                    {e.group && <span class="tag gold">{e.group}</span>}
+                    {e.free && <span class="tag plain">Free</span>}
+                    {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
+                    <span class="tag going-tag hidden" data-going={e.id}></span>
+                    <span class="tag past hidden">Past</span>
+                  </div>
                   <h3>{e.name}</h3>
                   <p class="ev-meta">{e.city}{e.org && <> · {e.org}</>}</p>
                   {e.focus && <p class="ev-focus">{e.focus}</p>}
-                  <details>
-                    <summary>Details, price and calendar</summary>
+                  <div class="ev-actions">
+                    {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website <span aria-hidden="true">↗</span></a>}
+                    <button type="button" class="btn going" data-id={e.id} data-name={e.name}>I'm going</button>
+                    <details class="calmenu">
+                      <summary class="btn ghost">Add to calendar</summary>
+                      <div class="calpop">
+                        <a href={gcal(e)} target="_blank" rel="noopener">Google Calendar</a>
+                        <a href={outlook(e)} target="_blank" rel="noopener">Outlook</a>
+                        <button type="button" class="ics" data-name={e.name} data-start={e.start} data-end={e.end} data-loc={e.city} data-url={e.website}>Apple or other (.ics file)</button>
+                      </div>
+                    </details>
+                    <button type="button" class="ev-more" aria-expanded="false">Details</button>
+                  </div>
+                  <div class="going-slot"></div>
+                  <div class="ev-panel" hidden>
                     <dl class="ev-dl">
                       <div><dt>When</dt><dd>{fmtRange(e.start, e.end)}</dd></div>
                       <div><dt>Where</dt><dd>{e.city}{e.venue && <>, {e.venue}</>}</dd></div>
@@ -150,22 +199,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
                       {e.discount && <div><dt>Member discount</dt><dd>{e.discount}</dd></div>}
                       {e.verified && <div><dt>Confirmed</dt><dd>By the organizer, {fmtDay(e.verified)}</dd></div>}
                     </dl>
-                    <div class="row" style="gap:10px;margin-top:6px;">
-                      {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website</a>}
-                      <button type="button" class="btn ghost ics" data-name={e.name} data-start={e.start} data-end={e.end} data-loc={e.city} data-url={e.website}>Add to calendar</button>
-                      <button type="button" class="btn ghost remind" data-id={e.id} data-name={e.name}>Email me reminders</button>
-                    </div>
-                    {e.affiliate && <p class="muted" style="font-size:13px;margin:8px 0 0;">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
-                    <p class="muted" style="font-size:14px;margin:8px 0 0;">Going? Tell us in Slack and we'll connect you with other members attending.</p>
-                  </details>
-                </div>
-                <div class="ev-tags">
-                  <span class={`tag ${catClass(e.category)}`}>{catLabel(e.category)}</span>
-                  <span class="tag plain">{e.format}</span>
-                  {e.group && <span class="tag gold">{e.group}</span>}
-                  {e.free && <span class="tag plain">Free</span>}
-                  {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
-                  <span class="tag past hidden">Past</span>
+                    {e.affiliate && <p class="ev-note">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
+                  </div>
                 </div>
               </article>
             ))}
@@ -179,13 +214,25 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
           <div class="ev-list">
             {tba.map((e) => (
               <article class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end="" data-month="tba" data-search={searchText(e)}>
-                <div class="ev-date"><span>TBA</span></div>
+                <div class="ev-date tba">
+                  <span class="ev-dmon">Dates</span>
+                  <span class="ev-dday">TBA</span>
+                </div>
                 <div class="ev-body">
+                  <div class="ev-kicker">
+                    <span class="ev-cat"><i class="dot"></i>{catLabel(e.category)}</span>
+                    <span class="ev-fmt">{e.format}</span>
+                    {e.group && <span class="tag gold">{e.group}</span>}
+                    {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
+                  </div>
                   <h3>{e.name}</h3>
                   <p class="ev-meta">{e.city}{e.org && <> · {e.org}</>}</p>
                   <p class="ev-focus">{e.dateNote}{e.focus && <>. {e.focus}</>}</p>
-                  <details>
-                    <summary>Details and price</summary>
+                  <div class="ev-actions">
+                    {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website <span aria-hidden="true">↗</span></a>}
+                    <button type="button" class="ev-more" aria-expanded="false">Details</button>
+                  </div>
+                  <div class="ev-panel" hidden>
                     <dl class="ev-dl">
                       {e.topic && <div><dt>Topics</dt><dd>{e.topic}</dd></div>}
                       <div><dt>Who goes</dt><dd>{e.audience}</dd></div>
@@ -194,15 +241,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
                       {e.discount && <div><dt>Member discount</dt><dd>{e.discount}</dd></div>}
                       {e.verified && <div><dt>Confirmed</dt><dd>By the organizer, {fmtDay(e.verified)}</dd></div>}
                     </dl>
-                    {e.affiliate && <p class="muted" style="font-size:13px;margin:0 0 8px;">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
-                    {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website</a>}
-                  </details>
-                </div>
-                <div class="ev-tags">
-                  <span class={`tag ${catClass(e.category)}`}>{catLabel(e.category)}</span>
-                  <span class="tag plain">{e.format}</span>
-                  {e.group && <span class="tag gold">{e.group}</span>}
-                  {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
+                    {e.affiliate && <p class="ev-note">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
+                  </div>
                 </div>
               </article>
             ))}
@@ -217,39 +257,41 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       </div>
 
       <div class="ev-foot">
-        <p><strong>Know an event that belongs here?</strong> <a href="mailto:hello@mindshiftcollective.net?subject=Event%20for%20the%20MSC%20calendar">Send it to hello@mindshiftcollective.net</a> and we'll add it. Run one of these events? <a href="/events/organizers">Check or update your listing</a>.</p>
+        <form class="suggest" id="suggest" name="event-suggestion" method="POST" action="/thank-you?f=suggest" data-netlify="true" netlify-honeypot="sg_website">
+          <input type="hidden" name="form-name" value="event-suggestion" />
+          <p class="hidden"><label>Leave this empty <input name="sg_website" /></label></p>
+          <label for="sg-link"><strong>Know an event or webinar that belongs here?</strong> Drop the link and we'll take a look.</label>
+          <div class="suggest-row">
+            <input id="sg-link" name="Link" type="url" required placeholder="https://" />
+            <input name="Note" type="text" placeholder="Note (optional)" aria-label="Note (optional)" />
+            <button class="btn" type="submit">Send</button>
+          </div>
+        </form>
+        <p>Run one of these events? <a href="/events/organizers">Check or update your listing</a>.</p>
         <p class="muted">Details come from event organizers. Always confirm dates and prices on the event website before booking.</p>
       </div>
     </div>
   </section>
 
-  <dialog id="remind-dialog" style="border:0;border-radius:20px;padding:0;max-width:480px;width:calc(100% - 32px);">
-    <form class="panel" name="deadline-reminder" method="POST" action="/thank-you?f=reminder" data-netlify="true" netlify-honeypot="company_website" style="border:0;">
-      <input type="hidden" name="form-name" value="deadline-reminder" />
-      <input type="hidden" name="subject" value="[MSC Reminder] Event reminder request" />
-      <input type="hidden" name="event_id" id="r-id" />
-      <p class="hidden"><label>Leave this empty <input name="company_website" /></label></p>
-      <h2 style="font-size:28px;" id="r-title">Reminders</h2>
-      <p class="muted">We'll email you before registration and submission deadlines for this event.</p>
-      <div class="row" style="gap:12px;align-items:flex-start;">
-        <div class="field" style="flex:1 1 140px;"><label for="r-first">First name</label><input id="r-first" name="first_name" type="text" autocomplete="given-name" /></div>
-        <div class="field" style="flex:2 1 200px;"><label for="r-email">Email</label><input id="r-email" name="email" type="email" required autocomplete="email" /></div>
-      </div>
-      <div class="field"><label for="r-persona">I am a <small class="muted">(optional)</small></label><select id="r-persona" name="persona"><option value="">Choose one</option>{AUDIENCES.map(([a]) => <option>{a}</option>)}</select></div>
-      <fieldset style="border:0;padding:0;margin:0;">
-        <legend style="font-weight:500;margin-bottom:6px;">Also send me a monthly roundup of <small class="muted">(optional)</small></legend>
-        <label class="check"><input type="checkbox" name="categories[]" value="Psychedelic" /> Psychedelic events</label>
-        <label class="check"><input type="checkbox" name="categories[]" value="Psychedelic + mental health" /> Psychedelic &amp; Mental Health events</label>
-        <label class="check"><input type="checkbox" name="categories[]" value="Mental &amp; behavioral health" /> Mental &amp; Behavioral Health events</label>
-      </fieldset>
-      <p class="muted" style="font-size:13px;margin:0;">Unsubscribe anytime. We never share your email.</p>
-      <input type="hidden" name="event_name" id="r-name" />
-      <div class="row">
-        <button class="btn" type="submit">Remind me</button>
-        <button class="btn ghost" type="button" id="r-cancel">Cancel</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- "I'm going": one form, moved under whichever event's button was tapped. -->
+  <form id="going-form" class="going-form hidden" name="event-going" method="POST" action="/thank-you?f=going" data-netlify="true" netlify-honeypot="going_website">
+    <input type="hidden" name="form-name" value="event-going" />
+    <input type="hidden" name="event_id" />
+    <input type="hidden" name="event_name" />
+    <p class="hidden"><label>Leave this empty <input name="going_website" /></label></p>
+    <p class="going-lede"><strong>Great, you're going.</strong> Add your email and we'll connect you with others attending before the event.</p>
+    <div class="going-row">
+      <input name="email" type="email" required placeholder="Email" aria-label="Email" autocomplete="email" />
+      <input name="name" type="text" placeholder="Name" aria-label="Name" autocomplete="name" />
+      <input name="org" type="text" placeholder="Organization and role (optional)" aria-label="Organization and role (optional)" />
+    </div>
+    <label class="check" style="font-size:14px;"><input type="checkbox" name="reminders" value="yes" /> Also email me this event's deadlines</label>
+    <div class="going-row" style="align-items:center;">
+      <button class="btn" type="submit">Connect me</button>
+      <button class="btn ghost" type="button" data-going-cancel>Cancel</button>
+    </div>
+    <p class="muted" style="font-size:13px;margin:0;">We share your name, email and organization only with others going to this event who also signed up. One intro email, no list.</p>
+  </form>
 
   <style>
     .ev-hero { padding-top: 64px; padding-bottom: 20px; }
@@ -282,6 +324,28 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     .mtile.now::after { content: 'Now'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #3a2c05; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
     .ev-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
 
+    .ev-tabs { display: flex; gap: 6px; margin-top: 4px; }
+    .ev-tabs a { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: 15px; }
+    .ev-tabs a[aria-current=page] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn.going { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+    .btn.going.is-going { background: var(--ink); color: #fff; }
+    .tag.going-tag { background: #FFE3DD; color: #7A1E10; font-weight: 600; }
+    .going-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground, #E0E2D8); }
+    .going-form.hidden { display: none; }
+    .going-lede { margin: 0; font-size: 15px; }
+    .going-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .going-row input { flex: 1 1 180px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface, #fff); }
+    .going-done { margin: 12px 0 0; font-size: 15px; }
+    .calmenu { position: relative; }
+    .calmenu summary { list-style: none; }
+    .calmenu summary::-webkit-details-marker { display: none; }
+    .calpop { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; min-width: 220px; display: flex; flex-direction: column; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(35,31,32,.12); padding: 6px; }
+    .calpop a, .calpop button { text-align: left; padding: 10px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font: inherit; font-size: 15px; background: none; border: 0; cursor: pointer; }
+    .calpop a:hover, .calpop button:hover { background: var(--ground-2, #EAEBE4); }
+    .suggest { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .suggest-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .suggest-row input { flex: 2 1 240px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface, #fff); }
+    .suggest-row input[name=Note] { flex: 1 1 180px; }
     .ev-filters { position: sticky; top: 0; z-index: 5; background: rgba(246,243,236,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 14px 0 6px; }
     .ev-bar { display: flex; flex-wrap: wrap; gap: 10px; }
     .ev-search { flex: 1 1 320px; position: relative; display: flex; align-items: center; }
@@ -301,22 +365,37 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     .ev-myear { color: var(--muted); font-size: 15px; }
     .ev-now { margin-top: 8px; align-self: flex-start; background: var(--gold); color: #3a2c05; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
     .ev-list { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-    .ev-card { display: grid; grid-template-columns: 112px 1fr auto; gap: 6px 20px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 14px; padding: 18px 20px; }
-    .ev-card:hover { border-color: var(--c); }
-    .ev-card.is-past { opacity: .62; }
-    .ev-date span { font-family: var(--serif); font-size: 19px; color: var(--ink); line-height: 1.2; }
-    .ev-date small { display: block; color: var(--muted); }
+    .ev-card { display: grid; grid-template-columns: 84px 1fr; gap: 0 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+    .ev-card:hover { border-color: color-mix(in srgb, var(--c) 45%, var(--line)); box-shadow: 0 10px 28px -12px rgba(35,31,32,.22); transform: translateY(-1px); }
+    .ev-card.is-past { opacity: .6; }
+    .ev-card.is-past:hover { transform: none; box-shadow: none; }
+    .ev-date { align-self: start; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px 11px; border-radius: 14px; background: var(--cbg); color: var(--cink); text-align: center; }
+    .ev-dmon { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .ev-dday { font-family: var(--serif); font-size: 26px; line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.01em; }
+    .ev-dlen { font-size: 12px; color: var(--muted); }
+    .ev-date.tba .ev-dday { font-size: 20px; letter-spacing: .04em; }
     .ev-body { min-width: 0; }
-    .ev-body h3 { font-family: var(--sans); font-size: 18px; font-weight: 600; line-height: 1.35; }
-    .ev-meta { color: var(--muted); font-size: 15px; margin: 2px 0 0; }
-    .ev-focus { font-size: 15px; color: var(--ink-2); margin: 6px 0 0; }
-    .ev-card details { margin-top: 8px; }
-    .ev-card summary { cursor: pointer; color: var(--forest); font-weight: 500; font-size: 15px; }
-    .ev-dl { margin: 10px 0; display: grid; gap: 8px; }
-    .ev-dl div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; font-size: 15px; }
+    .ev-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 6px; font-size: 13px; }
+    .ev-cat { color: var(--cink); font-weight: 600; display: inline-flex; align-items: center; }
+    .ev-fmt { color: var(--muted); }
+    .ev-body h3 { font-family: var(--serif); font-size: 21px; font-weight: 500; line-height: 1.25; letter-spacing: -.005em; margin: 0; text-wrap: balance; }
+    .ev-meta { color: var(--muted); font-size: 15px; margin: 4px 0 0; }
+    .ev-focus { font-size: 15px; color: var(--ink-2); margin: 8px 0 0; max-width: 62ch; }
+    .ev-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+    .ev-actions .btn { min-height: 38px; padding: 7px 16px; font-size: 14px; }
+    .ev-actions .btn.going, .ev-actions .btn.ghost { background: transparent; color: var(--ink); border-color: #C8C9C2; }
+    .ev-actions .btn.going:hover, .ev-actions .btn.ghost:hover { border-color: var(--ink); background: transparent; }
+    .ev-actions .btn.going.is-going { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .ev-more { margin-left: auto; background: none; border: 0; padding: 8px 4px; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .ev-more::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .18s ease; }
+    .ev-more[aria-expanded=true]::after { transform: translateY(2px) rotate(-135deg); }
+    .ev-more:hover { color: var(--ink); }
+    .ev-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .ev-note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+    .ev-dl { margin: 0; display: grid; gap: 8px; }
+    .ev-dl div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; font-size: 15px; }
     .ev-dl dt { color: var(--muted); }
     .ev-dl dd { margin: 0; }
-    .ev-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
     .tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--cbg); color: var(--cink); white-space: nowrap; }
     .tag.plain { background: var(--ground-2); color: var(--ink-2); font-weight: 500; }
     .tag.gold { background: #F3E7C2; color: #5C4508; }
@@ -328,8 +407,15 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       .ev-mlabel { position: static; flex-direction: row; align-items: baseline; gap: 10px; }
       .ev-mname { font-size: 26px; }
       .ev-now { margin-top: 0; }
-      .ev-card { grid-template-columns: 1fr; padding: 16px; }
-      .ev-tags { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+      .ev-card { grid-template-columns: 1fr; padding: 16px; border-radius: 16px; }
+      .ev-date { flex-direction: row; align-items: baseline; justify-self: start; gap: 8px; padding: 6px 12px; border-radius: 10px; margin-bottom: 12px; }
+      .ev-dday { font-size: 18px; }
+      .ev-body h3 { font-size: 19px; }
+      .ev-actions .btn { flex: 1 1 auto; }
+      .ev-actions > .btn:first-child { flex-basis: 100%; }
+      .ev-actions .calmenu { flex: 1 1 auto; display: flex; }
+      .ev-actions .calmenu summary { flex: 1; }
+      .ev-more { margin: 0 auto; }
       .ev-bar select { flex: 1 1 140px; }
       .ev-filters { position: static; }
       .ev-dl div { grid-template-columns: 1fr; gap: 0; }
@@ -457,6 +543,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     render();
     const strip = $('#strip'); const nowTile = $('.mtile.now');
     if (nowTile) strip.scrollLeft = nowTile.offsetLeft - strip.offsetLeft - 104;
+    // The Webinars page links to /events#suggest; jump there once the list has rendered.
+    if (location.hash === '#suggest') requestAnimationFrame(() => document.getElementById('suggest')?.scrollIntoView({ block: 'center' }));
 
     // Add to calendar: build an .ics file in the browser
     const pad = (s) => s.replaceAll('-', '');
@@ -478,16 +566,69 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       });
     }
 
-    // Reminder dialog
-    const dlg = document.getElementById('remind-dialog');
-    for (const b of $$('.remind')) {
+    // Details toggle on each card.
+    for (const b of $$('.ev-more')) {
       b.addEventListener('click', () => {
-        document.getElementById('r-id').value = b.dataset.id;
-        document.getElementById('r-name').value = b.dataset.name;
-        document.getElementById('r-title').textContent = `Reminders for ${b.dataset.name}`;
-        dlg.showModal();
+        const panel = b.closest('.ev-body').querySelector('.ev-panel');
+        const open = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
       });
     }
-    document.getElementById('r-cancel').addEventListener('click', () => dlg.close());
+
+    // Close an open "Add to calendar" menu after a choice or a click elsewhere.
+    document.addEventListener('click', (ev) => {
+      for (const m of document.querySelectorAll('.calmenu[open]')) if (!m.contains(ev.target) || ev.target.closest('.calpop')) m.open = false;
+    });
+
+    // "I'm going": tap the button, the email form opens under it, submit without leaving the page.
+    const gForm = document.getElementById('going-form');
+    const goingKey = (id) => `msc-going-${id}`;
+    const markGoing = (b) => { b.textContent = "✓ You're going"; b.classList.add('is-going'); };
+    for (const b of $$('.going')) {
+      if (localStorage.getItem(goingKey(b.dataset.id))) markGoing(b);
+      b.addEventListener('click', () => {
+        if (b.classList.contains('is-going')) return;
+        const slot = b.closest('.ev-card').querySelector('.going-slot');
+        gForm.elements.event_id.value = b.dataset.id;
+        gForm.elements.event_name.value = b.dataset.name;
+        slot.append(gForm);
+        gForm.classList.remove('hidden');
+        gForm.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        gForm.elements.email.focus({ preventScroll: true });
+      });
+    }
+    gForm.querySelector('[data-going-cancel]').addEventListener('click', () => gForm.classList.add('hidden'));
+    gForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const btn = gForm.querySelector('button[type=submit]');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const res = await fetch('/thank-you/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(gForm)).toString() });
+        if (!res.ok) throw new Error(String(res.status));
+        const id = gForm.elements.event_id.value;
+        localStorage.setItem(goingKey(id), '1');
+        for (const b of $$(`.going[data-id="${id}"]`)) markGoing(b);
+        const done = document.createElement('p');
+        done.className = 'going-done';
+        done.textContent = "You're on the list. Before the event, we'll email you an intro to others going.";
+        gForm.after(done);
+        gForm.classList.add('hidden');
+        gForm.reset();
+      } catch {
+        btn.textContent = 'Try again';
+      } finally {
+        btn.disabled = false;
+        if (btn.textContent === 'Sending…') btn.textContent = 'Connect me';
+      }
+    });
+
+    // How many are going (only shown at 3 or more). Loads live; no names.
+    fetch('/.netlify/functions/going').then((r) => r.json()).then((d) => {
+      if (!d.ok) return;
+      for (const [id, n] of Object.entries(d.counts)) {
+        for (const t of $$(`.going-tag[data-going="${id}"]`)) { t.textContent = `${n} going`; t.classList.remove('hidden'); }
+      }
+    }).catch(() => {});
   </script>
 </Base>

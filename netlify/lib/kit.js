@@ -60,6 +60,7 @@ export const INTERESTS = [
 export const SOURCES = [
   'Source: Join form',
   'Source: Event reminder',
+  'Source: Event going',
   'Source: Newsletter form',
   'Source: Presenter pitch',
   'Source: Advisory brief',
@@ -195,6 +196,15 @@ export function fromSubmission(sub) {
       email: d.email, firstName: d.first_name,
       fields: { 'Primary persona': d.persona, 'First source': 'Event reminder', 'Signup date': today() },
       tags: ['Status: Follower', 'Source: Event reminder', 'Interest: Event deadlines', d.event_name ? `Event: ${d.event_name}` : '', ...cats, persona],
+    };
+  }
+  if (form === 'event-going') {
+    // Only people who ticked "Also email me this event's deadlines" go to Kit.
+    if (!d.reminders) return null;
+    return {
+      email: d.email, firstName: (d.name || '').split(' ')[0],
+      fields: { 'Company': d.org, 'First source': 'Event going', 'Signup date': today() },
+      tags: ['Status: Follower', 'Source: Event going', 'Interest: Event deadlines', d.event_name ? `Event: ${d.event_name}` : ''],
     };
   }
   if (form === 'newsletter') {

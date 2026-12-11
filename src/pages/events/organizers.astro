@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Sunburst from '../../components/Sunburst.astro';
 import events from '../../data/events.json';
 
 // Every listed event, A to Z, so an organizer can find theirs. Emails link here with ?event=<id>.
@@ -9,20 +10,19 @@ const list = events.filter((e) => !e.end || e.end >= today).sort((a, b) => a.nam
 const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e.start.slice(0, 4)})` : '');
 ---
 <Base title="For event organizers" current="/events" description="Event organizers: check your free listing on the Mind Shift Collective events calendar, send corrections, and tell us about affiliate links or member discounts.">
-  <section style="padding-top:40px;padding-bottom:56px;">
+  <section class="has-sun" style="padding-top:40px;padding-bottom:56px;">
+    <Sunburst side="left" size="min(820px, 70vw)" top="300px" />
     <div class="wrap row" style="gap:40px;align-items:flex-start;">
       <div class="stack" style="flex:1 1 320px;min-width:0;gap:12px;font-size:15px;">
         <p class="eyebrow" style="margin:0;">For event organizers</p>
         <h1 style="font-size:clamp(34px,4.5vw,46px);">Check your listing</h1>
         <p style="color:var(--ink-2);">Our <a href="/events">events calendar</a> helps founders, clinicians, researchers and funders in psychedelic medicine and mental health plan their year. Listings are free. Please tell us if anything about your event is out of date.</p>
-        <div class="panel stack" style="gap:8px;font-size:14px;padding:20px;">
-          <h2 style="font-size:20px;margin:0;">How listings work</h2>
-          <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--ink-2);">
-            <li><strong>Free and neutral.</strong> We list events that serve the field. No one pays to be listed, and nothing paid changes the order.</li>
-            <li><strong>Confirmed by organizer.</strong> When you confirm your details, your listing shows a "Confirmed by organizer" label with the date.</li>
-            <li><strong>Affiliate links and discounts.</strong> If you have an affiliate or referral program, or can offer MSC members a discount, we may use it on your listing and in our newsletter. Affiliate links are always labeled.</li>
-            <li><strong>Lawful events only.</strong> We list legal, above-ground work. We do not list events that offer or arrange illegal substances or underground services.</li>
-          </ul>
+        <div class="howlist">
+          <h2>How listings work</h2>
+          <div><strong>Free and neutral</strong><span>No one pays to be listed, and nothing paid changes the order.</span></div>
+          <div><strong>Confirmed by organizer</strong><span>Confirm your details and your listing shows a dated "Confirmed" label.</span></div>
+          <div><strong>Affiliate links and discounts</strong><span>Share a referral program or member discount. Affiliate links are always labeled.</span></div>
+          <div><strong>Lawful events only</strong><span>Legal, above-ground work only. No illegal substances or underground services.</span></div>
         </div>
         <p class="muted" style="margin:0;">Questions? Email <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
       </div>
@@ -32,12 +32,29 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
         <input type="hidden" name="subject" value="[MSC Events] Organizer update" />
         <p class="hidden"><label>Leave this empty <input name="org_website" /></label></p>
 
-        <h2 style="font-size:20px;margin:0;">Your event</h2>
-        <div class="field"><label for="o-event">Event</label>
+        <h2 style="font-size:20px;margin:0;">What would you like to do?</h2>
+        <div class="modes" role="radiogroup" aria-label="What would you like to do?">
+          <label class="mode"><input type="radio" name="Request" value="Update a listing" data-mode="update" /><span class="mode-t">Update my listing</span><span class="mode-d">Check or correct an event already on our calendar</span></label>
+          <label class="mode"><input type="radio" name="Request" value="New event" data-mode="new" /><span class="mode-t">Add a new event</span><span class="mode-d">A conference or gathering we don't list yet</span></label>
+          <label class="mode"><input type="radio" name="Request" value="New webinar" data-mode="webinar" /><span class="mode-t">Add a webinar</span><span class="mode-d">An online talk, panel or training</span></label>
+        </div>
+
+        <div class="o-rest" id="o-rest" style="display:none;">
+        <div id="o-quick" class="stack">
+          <div class="field"><label for="q-link">Link to the event or registration page</label><input id="q-link" name="New event website" type="url" placeholder="https://" /></div>
+          <div class="field"><label for="q-file">Or upload a flyer, screenshot or program <small>(PDF or image)</small></label><input id="q-file" name="Brochure" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" /></div>
+          <div class="field"><label for="q-note">Anything we should know <small>(optional)</small></label><textarea id="q-note" name="Other" rows="2"></textarea></div>
+          <p class="muted" id="q-msg" style="margin:-4px 0 0;font-size:13px;">A link or a file is enough. We'll draft the listing and check it with you before it goes up.</p>
+          <p class="seo-note"><strong>Good for your search ranking too.</strong> Your listing links straight to your site from a calendar focused on mental health and psychedelic medicine. Links from relevant sites help search engines, and the people searching them, find your event.</p>
+        </div>
+        <button type="button" class="o-manual" id="o-howto" aria-expanded="false" aria-controls="o-full">Prefer to type in all the details? Enter them yourself</button>
+        <div id="o-full" class="stack">
+        <div class="field" id="o-pick"><label for="o-event">Your event</label>
           <select id="o-event" name="Event" required>
             <option value="">Choose your event…</option>
             {list.map((e) => <option value={e.name} data-id={e.id}>{e.name}{yearOf(e)}</option>)}
-            <option value="__new">Add a new event (not listed yet)</option>
+            <option value="__new" hidden>New event</option>
+            <option value="__webinar" hidden>New webinar</option>
           </select>
         </div>
         <div id="o-new" style="display:none;">
@@ -47,7 +64,39 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
           </div>
         </div>
 
-        <fieldset>
+        <div id="o-webinar" style="display:none;" class="stack">
+          <div class="field"><label for="w-title">Webinar title</label><input id="w-title" name="Webinar title" type="text" /></div>
+          <div class="row" style="gap:12px;align-items:flex-start;">
+            <div class="field"><label for="w-host">Host organization</label><input id="w-host" name="Webinar host" type="text" /></div>
+            <div class="field"><label for="w-speakers">Speakers</label><input id="w-speakers" name="Speakers" type="text" placeholder="Names and roles" /></div>
+          </div>
+          <div class="row" style="gap:12px;align-items:flex-start;">
+            <div class="field"><label for="w-date">Date</label><input id="w-date" name="Webinar date" type="date" /></div>
+            <div class="field"><label for="w-time">Start time</label><input id="w-time" name="Webinar time" type="time" /></div>
+          </div>
+          <div class="row" style="gap:12px;align-items:flex-start;">
+            <div class="field"><label for="w-tz">Time zone</label>
+              <select id="w-tz" name="Time zone">
+                <option value="America/New_York">Eastern (ET)</option><option value="America/Chicago">Central (CT)</option>
+                <option value="America/Denver">Mountain (MT)</option><option value="America/Phoenix">Arizona (MST)</option>
+                <option value="America/Los_Angeles">Pacific (PT)</option><option value="Europe/London">UK (London)</option>
+                <option value="Europe/Amsterdam">Central Europe (CET)</option><option value="Australia/Sydney">Australia East (Sydney)</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </div>
+            <div class="field"><label for="w-len">Length</label>
+              <select id="w-len" name="Length (minutes)"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">2 hours</option><option value="180">3 hours</option></select>
+            </div>
+          </div>
+          <div class="row" style="gap:12px;align-items:flex-start;">
+            <div class="field"><label for="w-link">Registration link</label><input id="w-link" name="Webinar link" type="url" placeholder="https://" /></div>
+            <div class="field"><label for="w-price">Price</label><input id="w-price" name="Webinar price" type="text" placeholder="Free, or e.g. $25" /></div>
+          </div>
+          <div class="field"><label for="w-rec">Recording link <small>(if there is or will be one)</small></label><input id="w-rec" name="Recording link" type="url" placeholder="https://" /></div>
+        </div>
+
+        <div id="o-conf" class="stack">
+        <fieldset id="o-correct">
           <legend>Is our listing correct?</legend>
           <label class="check"><input type="radio" name="Listing correct" value="Yes, all correct" required /> Yes, everything is correct</label>
           <label class="check"><input type="radio" name="Listing correct" value="Needs changes" /> Some details need changes (below)</label>
@@ -66,6 +115,7 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
           <div class="field"><label for="o-cme">CME or CE credit</label><input id="o-cme" name="CME or CE credit" type="text" placeholder="e.g. Up to 18 AMA PRA Category 1" /></div>
         </div>
         <div class="field"><label for="o-dl">Key deadlines</label><input id="o-dl" name="Deadlines" type="text" placeholder="Early rate ends, call for abstracts, scholarships" /></div>
+        </div>
         <div class="field"><label for="o-about">A line in your own words <small>(one or two sentences for your listing)</small></label><textarea id="o-about" name="About" rows="2"></textarea></div>
         <div class="field"><label for="o-other">Anything else, or a correction</label><textarea id="o-other" name="Other" rows="2"></textarea></div>
         <div class="row" style="gap:12px;align-items:flex-start;">
@@ -84,6 +134,7 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
         <div class="field"><label for="o-aff">Affiliate link or sign-up page</label><input id="o-aff" name="Affiliate link" type="text" placeholder="https://" /></div>
         <div class="field"><label for="o-disc">Discount for MSC members <small>(code and terms, if you can offer one)</small></label><input id="o-disc" name="Member discount" type="text" placeholder="e.g. MSC15 for 15% off through May 1" /></div>
         <label class="check"><input type="checkbox" name="Newsletter feature interest" value="yes" /> We'd like to hear about being featured in the MSC newsletter. Any paid feature is clearly labeled.</label>
+        </div>
 
         <h2 style="font-size:20px;margin:8px 0 0;">You</h2>
         <div class="row" style="gap:12px;align-items:flex-start;">
@@ -93,29 +144,92 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
         <div class="field"><label for="o-email">Work email <small>(not published)</small></label><input id="o-email" name="Email" type="email" required autocomplete="email" /></div>
 
         <div class="stack" style="gap:6px;border-top:1px solid #EDE8DD;padding-top:10px;">
-          <label class="check"><input type="checkbox" name="Works for event" value="yes" required /> I organize or work for this event.</label>
-          <label class="check"><input type="checkbox" name="Lawful event" value="yes" required /> This event involves only legal, above-ground activity.</label>
+          <label class="check"><input type="checkbox" name="Works for event" value="yes" required /> I organize or work for this event or webinar.</label>
+          <label class="check"><input type="checkbox" name="Lawful event" value="yes" required /> This involves only legal, above-ground activity.</label>
           <label class="check"><input type="checkbox" name="Organizer updates" value="yes" /> Send me occasional MSC notes for organizers, such as reminders to update our listing. Unsubscribe anytime.</label>
         </div>
-        <button class="btn" type="submit" style="align-self:flex-start;">Send update</button>
+        <button class="btn" type="submit" style="align-self:flex-start;" id="o-submit">Send update</button>
+        </div>
       </form>
     </div>
   </section>
   <script>
     const sel = document.getElementById('o-event') as HTMLSelectElement;
     const box = document.getElementById('o-new') as HTMLElement;
-    const toggle = () => { box.style.display = sel.value === '__new' ? '' : 'none'; };
+    const web = document.getElementById('o-webinar') as HTMLElement;
+    const conf = document.getElementById('o-conf') as HTMLElement;
+    const correct = document.getElementById('o-correct') as HTMLElement;
+    const radios = [...correct.querySelectorAll('input')] as HTMLInputElement[];
+    const wReq = ['w-title', 'w-date', 'w-time', 'w-link'].map((i) => document.getElementById(i) as HTMLInputElement);
+    // Three modes: check an existing listing, add a new event, or add a webinar.
+    const toggle = () => {
+      const v = sel.value, isWeb = v === '__webinar', isNew = v === '__new';
+      box.style.display = isNew ? '' : 'none';
+      web.style.display = isWeb ? '' : 'none';
+      conf.style.display = isWeb ? 'none' : '';
+      correct.style.display = isNew || isWeb ? 'none' : '';
+      radios.forEach((r) => { r.required = !(isNew || isWeb); });
+      wReq.forEach((i) => { i.required = isWeb; });
+    };
     sel.addEventListener('change', toggle);
-    // Outreach emails link here with ?event=<id> to preselect the event.
-    const id = new URLSearchParams(location.search).get('event');
+
+    // Step 1: pick what you're doing. The rest of the form appears after a choice.
+    const rest = document.getElementById('o-rest') as HTMLElement;
+    const pick = document.getElementById('o-pick') as HTMLElement;
+    const submit = document.getElementById('o-submit') as HTMLButtonElement;
+    const modes = [...document.querySelectorAll('.mode input')] as HTMLInputElement[];
+    const setMode = (m: string) => {
+      const r = modes.find((x) => x.dataset.mode === m);
+      if (r) r.checked = true;
+      if (m === 'update') { if (sel.value.startsWith('__')) sel.value = ''; }
+      else sel.value = m === 'new' ? '__new' : '__webinar';
+      pick.style.display = m === 'update' ? '' : 'none';
+      submit.textContent = m === 'update' ? 'Send update' : m === 'new' ? 'Send event' : 'Send webinar';
+      rest.style.display = '';
+      toggle();
+      setHow();
+    };
+    // New events and webinars: just a link or flyer, or the full form.
+    const howto = document.getElementById('o-howto') as HTMLElement;
+    const quick = document.getElementById('o-quick') as HTMLElement;
+    const full = document.getElementById('o-full') as HTMLElement;
+    const qLink = document.getElementById('q-link') as HTMLInputElement;
+    const qFile = document.getElementById('q-file') as HTMLInputElement;
+    let manual = false;
+    const setHow = () => {
+      const isUpdate = sel.value !== '__new' && sel.value !== '__webinar';
+      const isQuick = !isUpdate && !manual;
+      howto.setAttribute('aria-expanded', String(manual));
+      howto.textContent = manual ? 'Just send a link or flyer instead' : 'Prefer to type in all the details? Enter them yourself';
+      howto.style.display = isUpdate ? 'none' : '';
+      quick.style.display = isQuick ? '' : 'none';
+      full.style.display = isQuick ? 'none' : '';
+      quick.querySelectorAll('input,textarea').forEach((i) => { (i as HTMLInputElement).disabled = !isQuick; });
+      full.querySelectorAll('input,select,textarea').forEach((i) => { if ((i as HTMLElement).id !== 'o-event') (i as HTMLInputElement).disabled = isQuick; });
+      qLink.name = sel.value === '__webinar' ? 'Webinar link' : 'New event website';
+    };
+    howto.addEventListener('click', () => { manual = !manual; setHow(); });
+    modes.forEach((r) => r.addEventListener('change', () => setMode(r.dataset.mode as string)));
+
+    // Outreach emails link here with ?event=<id>; the Webinars page with ?type=webinar.
+    const params = new URLSearchParams(location.search);
+    const id = params.get('event');
     if (id) {
       const opt = [...sel.options].find((o) => o.dataset.id === id);
       if (opt) sel.value = opt.value;
-    }
-    toggle();
+      setMode('update');
+    } else if (params.get('type') === 'webinar') setMode('webinar');
+    else if (params.get('type') === 'new') setMode('new');
     // Netlify Forms takes up to 8 MB per submission.
     const form = sel.form as HTMLFormElement;
     form.addEventListener('submit', (ev) => {
+      if (!qLink.disabled && !qLink.value && !(qFile.files || []).length) {
+        ev.preventDefault();
+        qLink.setCustomValidity('Add a link or upload a file.');
+        qLink.reportValidity();
+        qLink.addEventListener('input', () => qLink.setCustomValidity(''), { once: true });
+        return;
+      }
       const files = [...form.querySelectorAll('input[type=file]')].flatMap((i) => [...((i as HTMLInputElement).files || [])]);
       if (files.reduce((n, f) => n + f.size, 0) > 8 * 1024 * 1024) {
         ev.preventDefault();
@@ -125,4 +239,27 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
       }
     });
   </script>
+  <style>
+    .o-manual { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .o-manual::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+    .o-manual[aria-expanded=true]::after { transform: translateY(2px) rotate(-135deg); }
+    .o-manual:hover { color: var(--ink); }
+    .seo-note { margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: #F3E7C2; color: #4A3A0A; font-size: 14px; line-height: 1.5; }
+    .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .mode { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid #C8C9C2; border-radius: 14px; background: var(--surface, #fff); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+    .mode:hover { border-color: var(--ink); }
+    .mode input { position: absolute; opacity: 0; pointer-events: none; }
+    .mode:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .mode:has(input:focus-visible) { outline: 2px solid var(--blue, #62A1F8); outline-offset: 2px; }
+    .mode-t { font-weight: 600; font-size: 15px; color: var(--ink); }
+    .mode-d { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .o-rest { flex-direction: column; gap: inherit; }
+    .o-rest:not([style*="none"]) { display: flex; }
+    @media (max-width: 640px) { .modes { grid-template-columns: 1fr; } }
+    .howlist { display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid var(--line, #D8D6CC); }
+    .howlist h2 { font-size: 18px; margin: 16px 0 4px; }
+    .howlist div { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line, #D8D6CC); }
+    .howlist strong { font-size: 15px; color: var(--ink); }
+    .howlist span { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+  </style>
 </Base>

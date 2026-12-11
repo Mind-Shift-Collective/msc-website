@@ -1,0 +1,208 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sunburst from '../../components/Sunburst.astro';
+// Listings load in the browser from /.netlify/functions/webinars, which reads the
+// "Webinars" tab of the MSC Event Organizer Updates sheet. Set a row to Published
+// and it appears here within about 10 minutes, with no site rebuild.
+---
+<Base title="Webinars" current="/events" description="Webinars and online talks in psychedelic medicine and mental health, shown in your time zone, with recordings when they're available.">
+  <section class="wb-hero has-sun">
+    <Sunburst />
+    <div class="wrap stack">
+      <p class="eyebrow">Events calendar</p>
+      <h1 style="font-size:clamp(38px,5.5vw,54px);">Webinars and online talks</h1>
+      <p class="lede">Online sessions from across the field, in your time zone. Register in a click, add it to your calendar, or catch the recording later.</p>
+      <nav class="wb-tabs" aria-label="Events views">
+        <a href="/events">Conferences</a>
+        <a href="/events/webinars" aria-current="page">Webinars</a>
+      </nav>
+    </div>
+  </section>
+
+  <section style="padding-top:8px;padding-bottom:56px;">
+    <div class="wrap stack" style="gap:20px;">
+      <div class="wb-bar">
+        <input id="wb-q" type="search" placeholder="Search by title, host, speaker or topic" aria-label="Search webinars" />
+        <label class="check" style="white-space:nowrap;"><input id="wb-free" type="checkbox" /> Free only</label>
+      </div>
+      <p class="muted" id="wb-tz" style="margin:-8px 0 0;font-size:14px;"></p>
+
+      <div id="wb-loading" class="muted">Loading webinars…</div>
+      <div id="wb-error" class="panel hidden">We couldn't load webinars just now. Please try again in a few minutes.</div>
+
+      <div id="wb-upcoming" class="stack" style="gap:24px;"></div>
+      <div id="wb-empty" class="panel stack hidden" style="gap:8px;">
+        <h2 style="font-size:22px;margin:0;" id="wb-empty-title">No upcoming webinars listed yet</h2>
+        <p style="margin:0;color:var(--ink-2);">Hosting one? <a href="/events/organizers?type=webinar">Add your webinar</a>. Know of one? <a href="/events#suggest">Drop us the link</a>.</p>
+      </div>
+
+      <div id="wb-rec-wrap" class="stack hidden" style="gap:12px;margin-top:16px;">
+        <h2 style="font-size:26px;">Recordings</h2>
+        <div id="wb-recordings" class="stack" style="gap:10px;"></div>
+      </div>
+
+      <div class="wb-foot">
+        <p><strong>Hosting a webinar?</strong> <a href="/events/organizers?type=webinar">Add it here</a>. Listings are free and neutral, and we list legal, above-ground work only.</p>
+        <p class="muted">Details come from hosts. Confirm times and prices on the registration page.</p>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .wb-hero { padding: 40px 0 16px; }
+    .wb-tabs { display: flex; gap: 6px; margin-top: 8px; }
+    .wb-tabs a { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: 15px; }
+    .wb-tabs a[aria-current=page] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .wb-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .wb-bar input[type=search] { flex: 1 1 280px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface, #fff); }
+    :global(.wb-day) { font-size: 15px; font-weight: 600; color: var(--ink-2); margin: 0 0 8px; text-transform: none; }
+    :global(.wb-card) { display: grid; grid-template-columns: 112px 1fr auto; gap: 6px 20px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--blue, #62A1F8); border-radius: 14px; padding: 18px 20px; margin-bottom: 10px; }
+    :global(.wb-card.msc) { border-left-color: var(--orange, #FF4930); }
+    :global(.wb-time) { font-family: 'Fira Sans', sans-serif; font-size: 20px; line-height: 1.2; }
+    :global(.wb-time small) { display: block; font-family: inherit; font-size: 13px; color: var(--muted); margin-top: 4px; }
+    :global(.wb-card h3) { font-size: 20px; margin: 0; }
+    :global(.wb-meta) { color: var(--muted); margin: 4px 0 0; font-size: 15px; }
+    :global(.wb-about) { color: var(--ink-2); margin: 8px 0 0; font-size: 15px; }
+    :global(.wb-actions) { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    :global(.wb-tags) { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+    :global(.wb-tag) { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--ground-2, #EAEBE4); color: var(--ink-2); white-space: nowrap; }
+    :global(.wb-tag.msc) { background: #FFE3DD; color: #7A1E10; font-weight: 600; }
+    :global(.wb-rec) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: center; border-bottom: 1px solid var(--line); padding: 10px 0; }
+    :global(.calmenu) { position: relative; }
+    :global(.calmenu summary) { list-style: none; }
+    :global(.calmenu summary::-webkit-details-marker) { display: none; }
+    :global(.calpop) { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; min-width: 220px; display: flex; flex-direction: column; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(35,31,32,.12); padding: 6px; }
+    :global(.calpop a), :global(.calpop button) { text-align: left; padding: 10px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font: inherit; font-size: 15px; background: none; border: 0; cursor: pointer; }
+    :global(.calpop a:hover), :global(.calpop button:hover) { background: var(--ground-2, #EAEBE4); }
+    .wb-foot { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 24px; font-size: 15px; }
+    .wb-foot p { margin: 0 0 6px; }
+    @media (max-width: 720px) {
+      :global(.wb-card) { grid-template-columns: 1fr; padding: 16px; }
+      :global(.wb-tags) { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+    }
+  </style>
+
+  <script>
+    type W = { title: string; host: string; speakers: string; start: string; minutes: number; tz: string; topic: string; about: string; price: string; register: string; recording: string; msc: boolean };
+    const $ = (s: string) => document.querySelector(s) as HTMLElement;
+    const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    $('#wb-tz').textContent = `Times are shown in your time zone (${localTz.replace(/_/g, ' ')}).`;
+
+    const fmt = (d: Date, opts: Intl.DateTimeFormatOptions, tz?: string) => new Intl.DateTimeFormat(undefined, { ...opts, timeZone: tz }).format(d);
+    const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const isFree = (w: W) => !w.price || /^free$/i.test(w.price.trim());
+
+    const pad = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    function ics(w: W) {
+      const s = new Date(w.start), e = new Date(s.getTime() + w.minutes * 60000);
+      const esc = (t: string) => t.replace(/[\\,;]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
+      const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mind Shift Collective//Webinars//EN', 'BEGIN:VEVENT',
+        `UID:${pad(s)}-${w.title.replace(/\W+/g, '')}@mindshiftcollective.net`, `DTSTAMP:${pad(new Date())}`,
+        `DTSTART:${pad(s)}`, `DTEND:${pad(e)}`, `SUMMARY:${esc(w.title)}`,
+        `DESCRIPTION:${esc([w.host, w.speakers, w.register].filter(Boolean).join('\n'))}`,
+        w.register ? `URL:${w.register}` : '', 'LOCATION:Online', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
+      a.download = w.title.replace(/[^\w ]+/g, '').slice(0, 60) + '.ics';
+      a.click();
+    }
+
+    // Google Calendar and Outlook open with the event filled in; the .ics file covers Apple and the rest.
+    function calMenu(w: W) {
+      const s = new Date(w.start), e = new Date(s.getTime() + w.minutes * 60000);
+      const details = [w.host, w.speakers, w.register].filter(Boolean).join('\n');
+      const g = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: w.title, dates: `${pad(s)}/${pad(e)}`, details, location: 'Online' }).toString().replace('%2F', '/');
+      const o = 'https://outlook.live.com/calendar/0/action/compose?' + new URLSearchParams({ subject: w.title, startdt: s.toISOString(), enddt: e.toISOString(), body: details, location: 'Online' });
+      const m = el('details', 'calmenu');
+      m.append(el('summary', 'btn ghost', 'Add to calendar'));
+      const pop = el('div', 'calpop');
+      for (const [label, href] of [['Google Calendar', g], ['Outlook', o]]) {
+        const a = el('a', '', label) as HTMLAnchorElement; a.href = href; a.target = '_blank'; a.rel = 'noopener'; pop.append(a);
+      }
+      const b = el('button', '', 'Apple or other (.ics file)') as HTMLButtonElement; b.type = 'button'; b.onclick = () => ics(w); pop.append(b);
+      m.append(pop);
+      return m;
+    }
+    document.addEventListener('click', (ev) => {
+      const t = ev.target as HTMLElement;
+      document.querySelectorAll<HTMLDetailsElement>('.calmenu[open]').forEach((m) => { if (!m.contains(t) || t.closest('.calpop')) m.open = false; });
+    });
+
+    function card(w: W) {
+      const s = new Date(w.start);
+      const c = el('article', 'wb-card' + (w.msc ? ' msc' : ''));
+      const t = el('div', 'wb-time', fmt(s, { hour: 'numeric', minute: '2-digit' }));
+      const host = fmt(s, { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }, w.tz);
+      const mine = fmt(s, { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+      t.append(el('small', '', host !== mine ? `Host: ${host}` : `${w.minutes} min`));
+      const b = el('div');
+      b.append(el('h3', '', w.title));
+      const meta = [w.host, w.speakers].filter(Boolean).join(' · ');
+      if (meta) b.append(el('p', 'wb-meta', meta));
+      if (w.about) b.append(el('p', 'wb-about', w.about));
+      const act = el('div', 'wb-actions');
+      if (w.register) { const a = el('a', 'btn', 'Register') as HTMLAnchorElement; a.href = w.register; a.target = '_blank'; a.rel = 'noopener'; act.append(a); }
+      act.append(calMenu(w));
+      b.append(act);
+      const tags = el('div', 'wb-tags');
+      if (w.msc) tags.append(el('span', 'wb-tag msc', 'MSC talk'));
+      tags.append(el('span', 'wb-tag', isFree(w) ? 'Free' : w.price));
+      tags.append(el('span', 'wb-tag', `${w.minutes} min`));
+      if (w.topic) tags.append(el('span', 'wb-tag', w.topic));
+      c.append(t, b, tags);
+      return c;
+    }
+
+    function recRow(w: W) {
+      const r = el('div', 'wb-rec');
+      const left = el('div');
+      left.append(el('strong', '', w.title));
+      left.append(el('p', 'wb-meta', [fmt(new Date(w.start), { month: 'short', day: 'numeric', year: 'numeric' }), w.host].filter(Boolean).join(' · ')));
+      const a = el('a', 'btn ghost', 'Watch recording') as HTMLAnchorElement; a.href = w.recording; a.target = '_blank'; a.rel = 'noopener';
+      r.append(left, a);
+      return r;
+    }
+
+    let all: W[] = [];
+    function render() {
+      const q = ($('#wb-q') as HTMLInputElement).value.toLowerCase().split(/\s+/).filter(Boolean);
+      const freeOnly = ($('#wb-free') as HTMLInputElement).checked;
+      const now = Date.now();
+      const match = (w: W) => {
+        if (freeOnly && !isFree(w)) return false;
+        const hay = [w.title, w.host, w.speakers, w.topic, w.about].join(' ').toLowerCase();
+        return q.every((x) => hay.includes(x));
+      };
+      const ends = (w: W) => new Date(w.start).getTime() + w.minutes * 60000;
+      const upcoming = all.filter((w) => ends(w) >= now && match(w));
+      const past = all.filter((w) => ends(w) < now && w.recording && match(w)).reverse();
+
+      const up = $('#wb-upcoming'); up.replaceChildren();
+      let day = '';
+      let group: HTMLElement | null = null;
+      for (const w of upcoming) {
+        const d = new Date(w.start);
+        const key = fmt(d, { year: 'numeric', month: '2-digit', day: '2-digit' });
+        if (key !== day) {
+          day = key; group = el('div');
+          const label = key === fmt(new Date(), { year: 'numeric', month: '2-digit', day: '2-digit' }) ? 'Today' : fmt(d, { weekday: 'long', month: 'long', day: 'numeric' });
+          group.append(el('h2', 'wb-day', label)); up.append(group);
+        }
+        group!.append(card(w));
+      }
+      const filtering = q.length > 0 || freeOnly;
+      $('#wb-empty').classList.toggle('hidden', upcoming.length > 0);
+      $('#wb-empty-title').textContent = filtering ? 'No upcoming webinars match' : 'No upcoming webinars listed yet';
+      const rec = $('#wb-recordings'); rec.replaceChildren(...past.map(recRow));
+      $('#wb-rec-wrap').classList.toggle('hidden', past.length === 0);
+    }
+
+    ($('#wb-q') as HTMLInputElement).addEventListener('input', render);
+    ($('#wb-free') as HTMLInputElement).addEventListener('change', render);
+
+    fetch('/.netlify/functions/webinars')
+      .then((r) => r.json())
+      .then((d) => { if (!d.ok) throw new Error(d.error); all = d.webinars; $('#wb-loading').classList.add('hidden'); render(); })
+      .catch(() => { $('#wb-loading').classList.add('hidden'); $('#wb-error').classList.remove('hidden'); });
+  </script>
+</Base>

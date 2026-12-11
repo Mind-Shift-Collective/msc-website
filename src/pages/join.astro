@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Sunburst from '../components/Sunburst.astro';
 
 // Questions and options mirror the original Notion intake form
 // ("Request an Invite: Mind Shift Collective") so new answers line up with past ones.
@@ -25,7 +26,8 @@ const privacyUrl = '/privacy';
 const chathamUrl = 'https://docs.google.com/document/d/13mwQXoi_2c64-La304dbyoxoYKRzfFhaqMOOxhq6mAo/edit?tab=t.0';
 ---
 <Base title="Request an invite" current="/join" index canonical="https://www.mindshiftcollective.net/" description="Mind Shift Collective grows by referral. Request an invite to join the community.">
-  <section style="padding-top:40px;padding-bottom:56px;">
+  <section class="has-sun" style="padding-top:40px;padding-bottom:56px;">
+    <Sunburst side="left" size="min(820px, 70vw)" top="300px" />
     <div class="wrap row" style="gap:40px;align-items:flex-start;">
       <div class="stack" style="flex:1 1 300px;min-width:0;gap:12px;font-size:15px;">
         <p class="eyebrow" style="margin:0;">Request an invite</p>

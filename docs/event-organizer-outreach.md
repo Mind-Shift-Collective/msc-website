@@ -81,3 +81,24 @@ Thanks, and good luck with the event.
 
 Nick
 Mind Shift Collective
+
+## Webinars (added 2026-12-10)
+
+- Page: /events/webinars. Listings load in the browser from the `webinars` Netlify function, which reads the **Webinars** tab of the "MSC Event Organizer Updates" sheet through the same Apps Script web app (GET `?action=webinars`). No rebuild is needed to add one.
+- To publish: fill a row in the Webinars tab (date as YYYY-MM-DD, start time as 24h HH:MM, time zone from the dropdown) and set Status to **Published**. It shows within about 10 minutes (script cache 5 min, Netlify CDN cache 10 min).
+- Hosts can submit through the organizer form ("Add a webinar or online talk", or link to /events/organizers?type=webinar). Each one lands as a **Draft** row in the Webinars tab plus a row in Submissions. Review, then set it to Published.
+- Past webinars drop off unless they have a recording link; those show under "Recordings" for a year.
+- "MSC talk" = Yes marks MSC's own sessions (for example the Presenter Series).
+- Notes and Source columns are private and never sent to the site.
+
+## Link drop (added 2026-12-10)
+
+The bottom of /events has a small "drop the link" form (`event-suggestion`). Suggestions land in the Submissions tab with Event = "Suggested link". Nothing goes to Kit.
+
+## I'm going (added 2026-12-10)
+
+- Each event's details have an **I'm going** button. Tapping it opens a short form (email, name, organization and role, optional "email me this event's deadlines"). It submits without leaving the page (`event-going` form).
+- Sign-ups land in the **Going** tab of the organizer sheet. Duplicates (same email and event) are skipped.
+- Cards show "N going" once 3 or more have signed up (counts only, served by the `going` Netlify function, cached 10 minutes).
+- About two weeks before each event, draft one intro email from hello@ to everyone in the Going tab for that event (name, organization and role, email), for Nick to review and send. Then set their Status to **Introduced**. Set Status to **Removed** if someone asks to be taken off.
+- Only people who tick the deadlines box go to Kit (Status: Follower, Source: Event going, Interest: Event deadlines, Event: name).
