@@ -27,7 +27,7 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
         <p class="muted" style="margin:0;">Questions? Email <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
       </div>
 
-      <form class="panel compact" style="flex:999 1 520px;min-width:0;" name="event-update" method="POST" action="/thank-you?f=organizer" data-netlify="true" netlify-honeypot="org_website">
+      <form class="panel compact" style="flex:999 1 520px;min-width:0;" name="event-update" method="POST" action="/thank-you?f=organizer" data-netlify="true" netlify-honeypot="org_website" enctype="multipart/form-data">
         <input type="hidden" name="form-name" value="event-update" />
         <input type="hidden" name="subject" value="[MSC Events] Organizer update" />
         <p class="hidden"><label>Leave this empty <input name="org_website" /></label></p>
@@ -68,6 +68,11 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
         <div class="field"><label for="o-dl">Key deadlines</label><input id="o-dl" name="Deadlines" type="text" placeholder="Early rate ends, call for abstracts, scholarships" /></div>
         <div class="field"><label for="o-about">A line in your own words <small>(one or two sentences for your listing)</small></label><textarea id="o-about" name="About" rows="2"></textarea></div>
         <div class="field"><label for="o-other">Anything else, or a correction</label><textarea id="o-other" name="Other" rows="2"></textarea></div>
+        <div class="row" style="gap:12px;align-items:flex-start;">
+          <div class="field"><label for="o-file1">Brochure, flyer or program <small>(PDF or image)</small></label><input id="o-file1" name="Brochure" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" /></div>
+          <div class="field"><label for="o-file2">Logo or event image <small>(optional)</small></label><input id="o-file2" name="Image" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml" /></div>
+        </div>
+        <p class="muted" id="o-filemsg" style="margin:-4px 0 0;font-size:13px;">Up to 8 MB in total. Files are stored privately by MSC and used only for your listing.</p>
 
         <h2 style="font-size:20px;margin:8px 0 0;">Affiliate links and member discounts</h2>
         <fieldset>
@@ -108,5 +113,16 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
       if (opt) sel.value = opt.value;
     }
     toggle();
+    // Netlify Forms takes up to 8 MB per submission.
+    const form = sel.form as HTMLFormElement;
+    form.addEventListener('submit', (ev) => {
+      const files = [...form.querySelectorAll('input[type=file]')].flatMap((i) => [...((i as HTMLInputElement).files || [])]);
+      if (files.reduce((n, f) => n + f.size, 0) > 8 * 1024 * 1024) {
+        ev.preventDefault();
+        const m = document.getElementById('o-filemsg') as HTMLElement;
+        m.textContent = 'Those files are over 8 MB in total. Please send smaller versions, or email them to hello@mindshiftcollective.net.';
+        m.style.color = 'var(--red, #D74339)';
+      }
+    });
   </script>
 </Base>

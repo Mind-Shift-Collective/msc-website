@@ -9,6 +9,19 @@ How it works:
 4. Track each one in a private tracker (Google Sheet in the MSC shared drive, never in this public repo): event, contact, sent date, reply, affiliate link, discount, next step.
 5. Replies come by email or through the form at /events/organizers. When an organizer confirms, set `verified` (YYYY-MM-DD) on the event. If they share an affiliate link or member discount, set `affiliate` (URL) and `discount` (text). Ship these in the next batch push.
 
+Where submissions go:
+- The /events/organizers form (Netlify form `event-update`) takes text answers plus two optional uploads (brochure and image, 8 MB total).
+- netlify/functions/submission-created.js forwards each one to an Apps Script web app (code: docs/apps-script/event-organizer-updates.gs).
+- The script adds a row to the top of the "Submissions" tab of the "MSC Event Organizer Updates" sheet and saves files to a dated subfolder of "Organizer uploads". Both are in the MSC shared drive under 2. GTM/Marketing > Events Calendar.
+- The same sheet has an "Outreach tracker" tab for the emails.
+- Submissions also stay in Netlify > Forms as a backup.
+
+One-time setup (Nick, in the MSC Google account):
+1. Open the sheet, Extensions > Apps Script, paste the script, save.
+2. Project Settings > Script properties: TOKEN (a long random string) and UPLOADS_FOLDER_ID (the "Organizer uploads" folder ID).
+3. Deploy > New deployment > Web app, Execute as Me, Who has access Anyone. Approve the Drive, Sheets and external request permissions.
+4. Netlify > Site configuration > Environment variables: add EVENT_UPDATES_WEBHOOK_URL = web app URL + ?token=TOKEN.
+
 Rules:
 - Never import organizer contacts into Kit. Organizers who tick "Organizer updates" on the form can be added later with their own tag, once Nick approves.
 - Don't nitpick small details. Ask about what a member would act on: dates, city, format, price, registration link.
