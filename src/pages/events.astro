@@ -7,7 +7,7 @@ import { AUDIENCES, audiencesFor } from '../lib/audiences.js';
 const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const dated = events.filter((e) => e.start);
+const dated = events.filter((e) => e.start).sort((a, b) => a.start.localeCompare(b.start) || (a.end || a.start).localeCompare(b.end || b.start) || a.name.localeCompare(b.name));
 const tba = events.filter((e) => !e.start);
 
 // Every month between the first and last event, so gaps in the year show.
