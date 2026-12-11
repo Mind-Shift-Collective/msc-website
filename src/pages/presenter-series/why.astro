@@ -51,7 +51,7 @@ const people = [
 ];
 let n = 0;
 const numbered = groups.map((g) => ({ ...g, items: g.items.map(([t, b]) => { n += 1; return { n: String(n).padStart(2, '0'), t, b }; }) }));
-const stats = [['5 min', 'to record'], ['10', 'slides, 30 seconds each'], ['$0', 'for members']];
+const stats = [['5 min', 'to record'], ['10', 'slides, 30 seconds each']];
 ---
 <!doctype html>
 <html lang="en" class={JOIN_ONLY ? 'soft-launch' : undefined}>
