@@ -94,3 +94,11 @@ Mind Shift Collective
 ## Link drop (added 2026-12-10)
 
 The bottom of /events has a small "drop the link" form (`event-suggestion`). Suggestions land in the Submissions tab with Event = "Suggested link". Nothing goes to Kit.
+
+## I'm going (added 2026-12-10)
+
+- Each event's details have an **I'm going** button. Tapping it opens a short form (email, name, organization and role, optional "email me this event's deadlines"). It submits without leaving the page (`event-going` form).
+- Sign-ups land in the **Going** tab of the organizer sheet. Duplicates (same email and event) are skipped.
+- Cards show "N going" once 3 or more have signed up (counts only, served by the `going` Netlify function, cached 10 minutes).
+- About two weeks before each event, draft one intro email from hello@ to everyone in the Going tab for that event (name, organization and role, email), for Nick to review and send. Then set their Status to **Introduced**. Set Status to **Removed** if someone asks to be taken off.
+- Only people who tick the deadlines box go to Kit (Status: Follower, Source: Event going, Interest: Event deadlines, Event: name).

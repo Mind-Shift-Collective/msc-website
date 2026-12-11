@@ -10,6 +10,8 @@
  *   4. inserts a row at the top of the Submissions tab (newest first),
  *   5. for a new webinar, also adds a Draft row to the Webinars tab.
  *
+ * "event-going" ("I'm going" on /events) adds a row to the Going tab instead.
+ * GET ?action=going returns sign-up counts per event ID (only counts of 3 or more).
  * GET ?action=webinars returns the Published rows of the Webinars tab as JSON
  * (public fields only). Netlify's "webinars" function serves this to the
  * Webinars page, so publishing a webinar needs no site rebuild.
@@ -27,6 +29,8 @@
 
 var SHEET_NAME = 'Submissions';
 var WEBINARS_SHEET = 'Webinars';
+var GOING_SHEET = 'Going';
+var GOING_MIN = 3; // counts below this stay hidden on the site
 var UPLOADS_FOLDER_NAME = 'Organizer uploads';
 
 function setup() {
@@ -58,6 +62,7 @@ function doPost(e) {
   }
   var sub;
   try { sub = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad json' }); }
+  if (sub.form_name === 'event-going' && sub.data) return addGoing_(sub);
   if ((sub.form_name !== 'event-update' && sub.form_name !== 'event-suggestion') || !sub.data) return out_({ ok: false, error: 'wrong form' });
   // A "drop a link" suggestion from /events fills the same columns as an organizer update.
   if (sub.form_name === 'event-suggestion') {
@@ -155,6 +160,7 @@ function addWebinarDraft_(d) {
 
 function doGet(e) {
   var action = e && e.parameter && e.parameter.action;
+  if (action === 'going') return goingCounts_();
   if (action !== 'webinars') return out_({ ok: false, error: 'unknown action' });
   var cache = CacheService.getScriptCache();
   var hit = cache.get('webinars');
@@ -189,6 +195,54 @@ function listWebinars_() {
   });
   out.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
   return out;
+}
+
+// ---------- I'm going ----------
+// Going columns: Received, Status, Event, Event ID, Name, Email, Organization and role, Deadline emails, Notes, Netlify ID
+function addGoing_(sub) {
+  var d = sub.data, id = String(sub.id || '');
+  var email = clean_(d['email']).toLowerCase(), eventId = clean_(d['event_id']);
+  if (!email || !eventId) return out_({ ok: false, error: 'missing email or event' });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = SpreadsheetApp.getActive().getSheetByName(GOING_SHEET);
+    if (sh.getLastRow() > 1) {
+      var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 10).getValues();
+      for (var i = 0; i < rows.length; i++) {
+        if ((id && String(rows[i][9]) === id) || (String(rows[i][3]) === eventId && String(rows[i][5]).toLowerCase() === email)) {
+          return out_({ ok: true, duplicate: true });
+        }
+      }
+    }
+    var row = [new Date(sub.created_at || Date.now()), 'New', clean_(d['event_name']), eventId, clean_(d['name']), email,
+      clean_(d['org']), d['reminders'] ? 'Yes' : '', '', id];
+    sh.insertRowBefore(2);
+    sh.getRange(2, 1, 1, row.length).setValues([row]);
+    CacheService.getScriptCache().remove('going');
+    return out_({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function goingCounts_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('going');
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  var counts = {};
+  var sh = SpreadsheetApp.getActive().getSheetByName(GOING_SHEET);
+  if (sh && sh.getLastRow() > 1) {
+    sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues().forEach(function (r) {
+      if (String(r[1]) === 'Removed' || !r[3]) return;
+      counts[r[3]] = (counts[r[3]] || 0) + 1;
+    });
+  }
+  var shown = {};
+  Object.keys(counts).forEach(function (k) { if (counts[k] >= GOING_MIN) shown[k] = counts[k]; });
+  var json = JSON.stringify({ ok: true, counts: shown });
+  cache.put('going', json, 300);
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 
 // Plain text only; stop a leading = + - @ from being read as a formula.

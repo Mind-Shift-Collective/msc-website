@@ -168,10 +168,10 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
                           <button type="button" class="ics" data-name={e.name} data-start={e.start} data-end={e.end} data-loc={e.city} data-url={e.website}>Apple or other (.ics file)</button>
                         </div>
                       </details>
-                      <button type="button" class="btn ghost remind" data-id={e.id} data-name={e.name}>Email me reminders</button>
+                      <button type="button" class="btn going" data-id={e.id} data-name={e.name}>I'm going</button>
                     </div>
                     {e.affiliate && <p class="muted" style="font-size:13px;margin:8px 0 0;">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
-                    <p class="muted" style="font-size:14px;margin:8px 0 0;">Going? Tell us in Slack and we'll connect you with other members attending.</p>
+                    <div class="going-slot"></div>
                   </details>
                 </div>
                 <div class="ev-tags">
@@ -180,6 +180,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
                   {e.group && <span class="tag gold">{e.group}</span>}
                   {e.free && <span class="tag plain">Free</span>}
                   {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
+                  <span class="tag going-tag hidden" data-going={e.id}></span>
                   <span class="tag past hidden">Past</span>
                 </div>
               </article>
@@ -248,33 +249,25 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     </div>
   </section>
 
-  <dialog id="remind-dialog" style="border:0;border-radius:20px;padding:0;max-width:480px;width:calc(100% - 32px);">
-    <form class="panel" name="deadline-reminder" method="POST" action="/thank-you?f=reminder" data-netlify="true" netlify-honeypot="company_website" style="border:0;">
-      <input type="hidden" name="form-name" value="deadline-reminder" />
-      <input type="hidden" name="subject" value="[MSC Reminder] Event reminder request" />
-      <input type="hidden" name="event_id" id="r-id" />
-      <p class="hidden"><label>Leave this empty <input name="company_website" /></label></p>
-      <h2 style="font-size:28px;" id="r-title">Reminders</h2>
-      <p class="muted">We'll email you before registration and submission deadlines for this event.</p>
-      <div class="row" style="gap:12px;align-items:flex-start;">
-        <div class="field" style="flex:1 1 140px;"><label for="r-first">First name</label><input id="r-first" name="first_name" type="text" autocomplete="given-name" /></div>
-        <div class="field" style="flex:2 1 200px;"><label for="r-email">Email</label><input id="r-email" name="email" type="email" required autocomplete="email" /></div>
-      </div>
-      <div class="field"><label for="r-persona">I am a <small class="muted">(optional)</small></label><select id="r-persona" name="persona"><option value="">Choose one</option>{AUDIENCES.map(([a]) => <option>{a}</option>)}</select></div>
-      <fieldset style="border:0;padding:0;margin:0;">
-        <legend style="font-weight:500;margin-bottom:6px;">Also send me a monthly roundup of <small class="muted">(optional)</small></legend>
-        <label class="check"><input type="checkbox" name="categories[]" value="Psychedelic" /> Psychedelic events</label>
-        <label class="check"><input type="checkbox" name="categories[]" value="Psychedelic + mental health" /> Psychedelic &amp; Mental Health events</label>
-        <label class="check"><input type="checkbox" name="categories[]" value="Mental &amp; behavioral health" /> Mental &amp; Behavioral Health events</label>
-      </fieldset>
-      <p class="muted" style="font-size:13px;margin:0;">Unsubscribe anytime. We never share your email.</p>
-      <input type="hidden" name="event_name" id="r-name" />
-      <div class="row">
-        <button class="btn" type="submit">Remind me</button>
-        <button class="btn ghost" type="button" id="r-cancel">Cancel</button>
-      </div>
-    </form>
-  </dialog>
+  <!-- "I'm going": one form, moved under whichever event's button was tapped. -->
+  <form id="going-form" class="going-form hidden" name="event-going" method="POST" action="/thank-you?f=going" data-netlify="true" netlify-honeypot="going_website">
+    <input type="hidden" name="form-name" value="event-going" />
+    <input type="hidden" name="event_id" />
+    <input type="hidden" name="event_name" />
+    <p class="hidden"><label>Leave this empty <input name="going_website" /></label></p>
+    <p class="going-lede"><strong>Great, you're going.</strong> Add your email and we'll connect you with others attending before the event.</p>
+    <div class="going-row">
+      <input name="email" type="email" required placeholder="Email" aria-label="Email" autocomplete="email" />
+      <input name="name" type="text" placeholder="Name" aria-label="Name" autocomplete="name" />
+      <input name="org" type="text" placeholder="Organization and role (optional)" aria-label="Organization and role (optional)" />
+    </div>
+    <label class="check" style="font-size:14px;"><input type="checkbox" name="reminders" value="yes" /> Also email me this event's deadlines</label>
+    <div class="going-row" style="align-items:center;">
+      <button class="btn" type="submit">Connect me</button>
+      <button class="btn ghost" type="button" data-going-cancel>Cancel</button>
+    </div>
+    <p class="muted" style="font-size:13px;margin:0;">We share your name, email and organization only with others going to this event who also signed up. One intro email, no list.</p>
+  </form>
 
   <style>
     .ev-hero { padding-top: 64px; padding-bottom: 20px; }
@@ -310,6 +303,15 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     .ev-tabs { display: flex; gap: 6px; margin-top: 4px; }
     .ev-tabs a { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: 15px; }
     .ev-tabs a[aria-current=page] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn.going { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+    .btn.going.is-going { background: var(--ink); color: #fff; }
+    .tag.going-tag { background: #FFE3DD; color: #7A1E10; font-weight: 600; }
+    .going-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground, #E0E2D8); }
+    .going-form.hidden { display: none; }
+    .going-lede { margin: 0; font-size: 15px; }
+    .going-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .going-row input { flex: 1 1 180px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface, #fff); }
+    .going-done { margin: 12px 0 0; font-size: 15px; }
     .calmenu { position: relative; }
     .calmenu summary { list-style: none; }
     .calmenu summary::-webkit-details-marker { display: none; }
@@ -523,16 +525,54 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       for (const m of document.querySelectorAll('.calmenu[open]')) if (!m.contains(ev.target) || ev.target.closest('.calpop')) m.open = false;
     });
 
-    // Reminder dialog
-    const dlg = document.getElementById('remind-dialog');
-    for (const b of $$('.remind')) {
+    // "I'm going": tap the button, the email form opens under it, submit without leaving the page.
+    const gForm = document.getElementById('going-form');
+    const goingKey = (id) => `msc-going-${id}`;
+    const markGoing = (b) => { b.textContent = "✓ You're going"; b.classList.add('is-going'); };
+    for (const b of $$('.going')) {
+      if (localStorage.getItem(goingKey(b.dataset.id))) markGoing(b);
       b.addEventListener('click', () => {
-        document.getElementById('r-id').value = b.dataset.id;
-        document.getElementById('r-name').value = b.dataset.name;
-        document.getElementById('r-title').textContent = `Reminders for ${b.dataset.name}`;
-        dlg.showModal();
+        if (b.classList.contains('is-going')) return;
+        const slot = b.closest('details').querySelector('.going-slot');
+        gForm.elements.event_id.value = b.dataset.id;
+        gForm.elements.event_name.value = b.dataset.name;
+        slot.append(gForm);
+        gForm.classList.remove('hidden');
+        gForm.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        gForm.elements.email.focus({ preventScroll: true });
       });
     }
-    document.getElementById('r-cancel').addEventListener('click', () => dlg.close());
+    gForm.querySelector('[data-going-cancel]').addEventListener('click', () => gForm.classList.add('hidden'));
+    gForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const btn = gForm.querySelector('button[type=submit]');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const res = await fetch('/thank-you/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(gForm)).toString() });
+        if (!res.ok) throw new Error(String(res.status));
+        const id = gForm.elements.event_id.value;
+        localStorage.setItem(goingKey(id), '1');
+        for (const b of $$(`.going[data-id="${id}"]`)) markGoing(b);
+        const done = document.createElement('p');
+        done.className = 'going-done';
+        done.textContent = "You're on the list. Before the event, we'll email you an intro to others going.";
+        gForm.after(done);
+        gForm.classList.add('hidden');
+        gForm.reset();
+      } catch {
+        btn.textContent = 'Try again';
+      } finally {
+        btn.disabled = false;
+        if (btn.textContent === 'Sending…') btn.textContent = 'Connect me';
+      }
+    });
+
+    // How many are going (only shown at 3 or more). Loads live; no names.
+    fetch('/.netlify/functions/going').then((r) => r.json()).then((d) => {
+      if (!d.ok) return;
+      for (const [id, n] of Object.entries(d.counts)) {
+        for (const t of $$(`.going-tag[data-going="${id}"]`)) { t.textContent = `${n} going`; t.classList.remove('hidden'); }
+      }
+    }).catch(() => {});
   </script>
 </Base>

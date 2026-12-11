@@ -12,7 +12,7 @@ Every tag starts with its group, so the groups stay together when tags are sorte
 | **Persona** | Founder or operator, Consultant, Researcher, Clinician, Therapist, Industry or pharma, Investor, Funder or philanthropy, Policy or legal, Educator, Media, Indigenous or cultural leader, Student, Other | Join form capacities (all that apply). Older signups only; new forms use Audience. |
 | **Audience** | Clinicians & Facilitators, Prescribers & Pharmacists, Researchers & Academics, Educators & Trainers, Students & Trainees, Founders & Operators, Investors & Funders, Policy & Regulatory, Payers & Health Systems, Indigenous & Traditional Practitioners, Harm Reduction & Peer Support, Advocates & Lived Experience, Veterans & First Responders, General Public & Curious (same 14 as the events page filter; added Nov 23, 2026) | "I am a…" on the newsletter and reminder forms; join-form capacities map to it. Created automatically on first use. |
 | **Interest** | Newsletter, Industry updates, Event deadlines, Psychedelic events, Psychedelic + mental health events, Mental & behavioral health events, Veterans, First responders, Builder Series, Presenter Series, Advisory | The newsletter topics and the reminder form's "monthly roundup" choices |
-| **Source** | Join form, Event reminder, Newsletter form, Presenter pitch, Advisory brief, Company consent, Slack import, Notion import | Where the person first came from |
+| **Source** | Join form, Event reminder, Event going, Newsletter form, Presenter pitch, Advisory brief, Company consent, Slack import, Notion import | Where the person first came from |
 | **Event** | `Event: <event name>`, created automatically | "Email me reminders" on the events page |
 | **Role** | Builder Series speaker, Presenter, Partner, Co-founder | By hand |
 
@@ -25,7 +25,8 @@ Last name, Company, Job title, City, LinkedIn, Member status, Primary persona, F
 | Form | Goes to Kit? | Tags |
 |---|---|---|
 | Join form | Only if "Send me MSC news and event updates" is ticked | Status: Applicant, Source: Join form, Interest: Newsletter, all matching Persona tags |
-| Events: Email me reminders | Yes (they asked) | Status: Follower, Source: Event reminder, Interest: Event deadlines, Event: name, chosen category interests, Persona |
+| Events: I'm going (deadlines box ticked) | Yes (they asked) | Status: Follower, Source: Event going, Interest: Event deadlines, Event: name |
+| Events: Email me reminders (retired Dec 2026) | Yes (they asked) | Status: Follower, Source: Event reminder, Interest: Event deadlines, Event: name, chosen category interests, Persona |
 | Newsletter | Yes (they asked) | Status: Follower, Source: Newsletter form, chosen Interest tags, Persona |
 | Presenter pitch, advisory brief, company consent | No. These are business inquiries, not opt-ins | |
 
