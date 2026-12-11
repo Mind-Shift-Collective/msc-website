@@ -12,6 +12,8 @@
  * Script properties (Project Settings > Script properties). Keep these out of the repo:
  *   TOKEN             a long random string; the same value goes in the Netlify URL as ?token=
  *   UPLOADS_FOLDER_ID the ID of the "Organizer uploads" folder
+ * Run setup() once from the editor: it creates TOKEN (if missing) and finds the
+ * uploads folder next to this sheet, so no one has to type either by hand.
  *
  * Deploy: Deploy > New deployment > Web app, Execute as: Me (the MSC account),
  * Who has access: Anyone. Set Netlify env var EVENT_UPDATES_WEBHOOK_URL to
@@ -19,6 +21,18 @@
  */
 
 var SHEET_NAME = 'Submissions';
+var UPLOADS_FOLDER_NAME = 'Organizer uploads';
+
+function setup() {
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('TOKEN')) props.setProperty('TOKEN', Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''));
+  var parents = DriveApp.getFileById(SpreadsheetApp.getActive().getId()).getParents();
+  if (parents.hasNext()) {
+    var it = parents.next().getFoldersByName(UPLOADS_FOLDER_NAME);
+    if (it.hasNext()) props.setProperty('UPLOADS_FOLDER_ID', it.next().getId());
+  }
+  Logger.log('Setup done. Uploads folder set: ' + !!props.getProperty('UPLOADS_FOLDER_ID') + '. Token is in Project Settings > Script properties.');
+}
 // Form field names, in the same order as the sheet columns after Received and Status.
 var FIELDS = [
   'Event', 'Listing correct', 'New event name', 'New event website', 'Dates', 'City and venue',
