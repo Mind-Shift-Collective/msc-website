@@ -61,6 +61,7 @@ export const SOURCES = [
   'Source: Join form',
   'Source: Event reminder',
   'Source: Event going',
+  'Source: Organizer form',
   'Source: Newsletter form',
   'Source: Presenter pitch',
   'Source: Advisory brief',
@@ -69,7 +70,7 @@ export const SOURCES = [
   'Source: Notion import',
 ];
 
-export const ROLES = ['Role: Builder Series speaker', 'Role: Presenter', 'Role: Partner', 'Role: Co-founder'];
+export const ROLES = ['Role: Event organizer', 'Role: Webinar host', 'Role: Builder Series speaker', 'Role: Presenter', 'Role: Partner', 'Role: Co-founder'];
 
 export const FIELDS = ['Last name', 'Company', 'Job title', 'City', 'LinkedIn', 'Member status', 'Primary persona', 'First source', 'Signup date'];
 
@@ -205,6 +206,18 @@ export function fromSubmission(sub) {
       email: d.email, firstName: (d.name || '').split(' ')[0],
       fields: { 'Company': d.org, 'First source': 'Event going', 'Signup date': today() },
       tags: ['Status: Follower', 'Source: Event going', 'Interest: Event deadlines', d.event_name ? `Event: ${d.event_name}` : ''],
+    };
+  }
+  if (form === 'event-update') {
+    // Organizers go to Kit only when they tick "Send me occasional MSC notes for organizers".
+    // Everyone who sends the form is in the organizer sheet either way.
+    if (!/yes/i.test(String(d['Organizer updates'] || ''))) return null;
+    const isWebinar = d.Event === '__webinar';
+    const name = isWebinar ? d['Webinar title'] : d.Event === '__new' ? d['New event name'] : d.Event;
+    return {
+      email: d.Email, firstName: (d.Name || '').split(' ')[0],
+      fields: { 'Last name': (d.Name || '').split(' ').slice(1).join(' '), 'Job title': d.Role, 'First source': 'Organizer form', 'Signup date': today() },
+      tags: ['Status: Follower', 'Source: Organizer form', isWebinar ? 'Role: Webinar host' : 'Role: Event organizer', name ? `Event: ${name}` : ''],
     };
   }
   if (form === 'newsletter') {
