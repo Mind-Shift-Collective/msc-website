@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Sunburst from '../../components/Sunburst.astro';
+import LinkDrop from '../../components/LinkDrop.astro';
 // Listings load in the browser from /.netlify/functions/webinars, which reads the
 // "Webinars" tab of the MSC Event Organizer Updates sheet. Set a row to Published
 // and it appears here within about 10 minutes, with no site rebuild.
@@ -16,6 +17,7 @@ import Sunburst from '../../components/Sunburst.astro';
         <a href="/events">Conferences</a>
         <a href="/events/webinars" aria-current="page">Webinars</a>
       </nav>
+      <LinkDrop kind="webinar" />
     </div>
   </section>
 
@@ -33,7 +35,7 @@ import Sunburst from '../../components/Sunburst.astro';
       <div id="wb-upcoming" class="stack" style="gap:24px;"></div>
       <div id="wb-empty" class="panel stack hidden" style="gap:8px;">
         <h2 style="font-size:22px;margin:0;" id="wb-empty-title">No upcoming webinars listed yet</h2>
-        <p style="margin:0;color:var(--ink-2);">Hosting one? <a href="/events/organizers?type=webinar">Add your webinar</a>. Know of one? <a href="/events#suggest">Drop us the link</a>.</p>
+        <p style="margin:0;color:var(--ink-2);">New ones are added as hosts send them in. Hosting one or know of one? Use the links above.</p>
       </div>
 
       <div id="wb-rec-wrap" class="stack hidden" style="gap:12px;margin-top:16px;">
@@ -42,8 +44,7 @@ import Sunburst from '../../components/Sunburst.astro';
       </div>
 
       <div class="wb-foot">
-        <p><strong>Hosting a webinar?</strong> <a href="/events/organizers?type=webinar">Add it here</a>. Listings are free and neutral, and we list legal, above-ground work only.</p>
-        <p class="muted">Details come from hosts. Confirm times and prices on the registration page.</p>
+        <p class="muted">Listings are free and neutral, and we list legal, above-ground work only. Details come from hosts. Confirm times and prices on the registration page.</p>
       </div>
     </div>
   </section>
