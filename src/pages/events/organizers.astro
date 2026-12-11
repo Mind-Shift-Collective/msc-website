@@ -49,8 +49,13 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
         </div>
         <button type="button" class="o-manual" id="o-howto" aria-expanded="false" aria-controls="o-full">Prefer to type in all the details? Enter them yourself</button>
         <div id="o-full" class="stack">
-        <div class="field" id="o-pick"><label for="o-event">Your event</label>
-          <select id="o-event" name="Event" required>
+        <div class="field" id="o-pick"><label for="o-find">Find your event</label>
+          <div class="finder">
+            <input id="o-find" type="search" placeholder="Start typing the event name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="o-results" />
+            <ul id="o-results" class="finder-list" role="listbox" hidden></ul>
+          </div>
+          <p class="muted finder-none" id="o-none" hidden>No match. <button type="button" class="linkish" id="o-addnew">Add it as a new event</button></p>
+          <select id="o-event" name="Event" hidden tabindex="-1" aria-hidden="true">
             <option value="">Choose your event…</option>
             {list.map((e) => <option value={e.name} data-id={e.id}>{e.name}{yearOf(e)}</option>)}
             <option value="__new" hidden>New event</option>
@@ -211,18 +216,72 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
     howto.addEventListener('click', () => { manual = !manual; setHow(); });
     modes.forEach((r) => r.addEventListener('change', () => setMode(r.dataset.mode as string)));
 
+    // Type-to-search instead of a long dropdown.
+    const find = document.getElementById('o-find') as HTMLInputElement;
+    const results = document.getElementById('o-results') as HTMLUListElement;
+    const none = document.getElementById('o-none') as HTMLElement;
+    const events = [...sel.options].filter((o) => o.value && !o.value.startsWith('__'));
+    const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const closeList = () => { results.hidden = true; find.setAttribute('aria-expanded', 'false'); };
+    const choose = (o: HTMLOptionElement) => { sel.value = o.value; find.value = o.textContent || ''; find.setCustomValidity(''); closeList(); toggle(); };
+    const showList = () => {
+      const q = norm(find.value.trim());
+      sel.value = '';
+      none.hidden = true;
+      if (q.length < 2) { closeList(); return; }
+      const words = q.split(/\s+/);
+      const hits = events.filter((o) => { const t = norm(o.textContent || ''); return words.every((w) => t.includes(w)); }).slice(0, 6);
+      results.replaceChildren(...hits.map((o) => {
+        const li = document.createElement('li');
+        li.role = 'option';
+        li.textContent = o.textContent;
+        li.addEventListener('mousedown', (ev) => { ev.preventDefault(); choose(o); });
+        return li;
+      }));
+      results.hidden = !hits.length;
+      find.setAttribute('aria-expanded', String(!!hits.length));
+      none.hidden = !!hits.length;
+    };
+    find.addEventListener('input', showList);
+    find.addEventListener('keydown', (ev) => {
+      const items = [...results.children] as HTMLElement[];
+      const cur = items.findIndex((li) => li.classList.contains('on'));
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (!items.length) return;
+        const next = ev.key === 'ArrowDown' ? (cur + 1) % items.length : (cur - 1 + items.length) % items.length;
+        items.forEach((li, i) => li.classList.toggle('on', i === next));
+      } else if (ev.key === 'Enter' && !results.hidden) {
+        ev.preventDefault();
+        (items[cur >= 0 ? cur : 0])?.dispatchEvent(new MouseEvent('mousedown'));
+      } else if (ev.key === 'Escape') closeList();
+    });
+    find.addEventListener('blur', closeList);
+    (document.getElementById('o-addnew') as HTMLButtonElement).addEventListener('click', () => {
+      const name = find.value;
+      setMode('new');
+      (document.getElementById('o-newname') as HTMLInputElement).value = name;
+    });
+
     // Outreach emails link here with ?event=<id>; the Webinars page with ?type=webinar.
     const params = new URLSearchParams(location.search);
     const id = params.get('event');
     if (id) {
       const opt = [...sel.options].find((o) => o.dataset.id === id);
-      if (opt) sel.value = opt.value;
+      if (opt) { sel.value = opt.value; find.value = opt.textContent || ''; }
       setMode('update');
     } else if (params.get('type') === 'webinar') setMode('webinar');
     else if (params.get('type') === 'new') setMode('new');
     // Netlify Forms takes up to 8 MB per submission.
     const form = sel.form as HTMLFormElement;
     form.addEventListener('submit', (ev) => {
+      if (pick.style.display !== 'none' && !sel.value) {
+        ev.preventDefault();
+        find.setCustomValidity('Choose your event from the list.');
+        find.reportValidity();
+        find.addEventListener('input', () => find.setCustomValidity(''), { once: true });
+        return;
+      }
       if (!qLink.disabled && !qLink.value && !(qFile.files || []).length) {
         ev.preventDefault();
         qLink.setCustomValidity('Add a link or upload a file.');
@@ -245,6 +304,12 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
     .o-manual[aria-expanded=true]::after { transform: translateY(2px) rotate(-135deg); }
     .o-manual:hover { color: var(--ink); }
     .seo-note { margin: 4px 0 0; padding: 12px 14px; border-radius: 12px; background: #F3E7C2; color: #4A3A0A; font-size: 14px; line-height: 1.5; }
+    .finder { position: relative; }
+    .finder-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 6px; list-style: none; background: var(--surface, #fff); border: 1px solid #C8C9C2; border-radius: 12px; box-shadow: 0 12px 28px -12px rgba(35,31,32,.28); }
+    .finder-list li { padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+    .finder-list li:hover, .finder-list li.on { background: var(--ground-2, #E0E2D8); }
+    .finder-none { margin: 6px 0 0; font-size: 14px; }
+    .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .mode { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid #C8C9C2; border-radius: 14px; background: var(--surface, #fff); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
     .mode:hover { border-color: var(--ink); }
