@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Sunburst from '../components/Sunburst.astro';
 import events from '../data/events.json';
 import { fmtRange } from '../lib/dates.js';
 import { AUDIENCES, audiencesFor } from '../lib/audiences.js';
@@ -36,17 +37,24 @@ const shortDate = (e) => {
   if (sm === em) return `${MS[sm - 1]} ${sd}–${ed}`;
   return `${MS[sm - 1]} ${sd} – ${MS[em - 1]} ${ed}`;
 };
+// Add to calendar links: all-day events, end date exclusive.
+const dayAfter = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+const calDetails = (e) => [e.focus, e.website].filter(Boolean).join('\n\n');
+const gcal = (e) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: e.name, dates: `${e.start.replaceAll('-', '')}/${dayAfter(e.end || e.start).replaceAll('-', '')}`, details: calDetails(e), location: e.city || '' }).toString().replace('%2F', '/');
+const outlook = (e) => 'https://outlook.live.com/calendar/0/action/compose?' + new URLSearchParams({ subject: e.name, startdt: e.start, enddt: dayAfter(e.end || e.start), allday: 'true', body: calDetails(e), location: e.city || '' });
 const searchText = (e) => [e.name, e.org, e.city, e.region, e.topic, e.focus, e.audience, e.category, e.group, e.format].join(' ').toLowerCase();
 const updated = 'Dec 10, 2026';
 const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${MS[m - 1]} ${dd}, ${y}`; };
 ---
 <Base title="Events" current="/events" description="Psychedelic and mental health conferences, month by month. Filter by type, format and region, search, and add any event to your calendar.">
-  <section class="ev-hero">
+  <section class="ev-hero has-sun">
+    <Sunburst />
     <div class="wrap stack">
       <p class="eyebrow">Events calendar</p>
       <h1 style="font-size:clamp(40px,6vw,58px);">Where the field gathers, <em style="color:var(--forest);">month by month.</em></h1>
       <p class="lede">Psychedelic science, clinical and industry conferences, plus the mental and behavioral health meetings our members show up to. One place to plan the year instead of twenty browser tabs.</p>
       <p class="muted" style="margin:0;font-size:15px;"><strong style="color:var(--ink);">{events.length} events</strong> across {REGIONS.length} regions · Updated {updated} · <a href="/archive">MSC Live Events Archive</a> for past Builder Series and Community Calls</p>
+      <nav class="ev-tabs" aria-label="Events views"><a href="/events" aria-current="page">Conferences</a><a href="/events/webinars">Webinars</a></nav>
       <p class="muted" style="margin:0;font-size:14px;">Listings are free and neutral. Affiliate links are labeled. Organizers: <a href="/events/organizers">check or update your listing</a>.</p>
     </div>
   </section>
@@ -152,7 +160,14 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
                     </dl>
                     <div class="row" style="gap:10px;margin-top:6px;">
                       {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website</a>}
-                      <button type="button" class="btn ghost ics" data-name={e.name} data-start={e.start} data-end={e.end} data-loc={e.city} data-url={e.website}>Add to calendar</button>
+                      <details class="calmenu">
+                        <summary class="btn ghost">Add to calendar</summary>
+                        <div class="calpop">
+                          <a href={gcal(e)} target="_blank" rel="noopener">Google Calendar</a>
+                          <a href={outlook(e)} target="_blank" rel="noopener">Outlook</a>
+                          <button type="button" class="ics" data-name={e.name} data-start={e.start} data-end={e.end} data-loc={e.city} data-url={e.website}>Apple or other (.ics file)</button>
+                        </div>
+                      </details>
                       <button type="button" class="btn ghost remind" data-id={e.id} data-name={e.name}>Email me reminders</button>
                     </div>
                     {e.affiliate && <p class="muted" style="font-size:13px;margin:8px 0 0;">Affiliate link: MSC may earn a commission if you register. It never affects which events we list or their order.</p>}
@@ -217,7 +232,17 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       </div>
 
       <div class="ev-foot">
-        <p><strong>Know an event that belongs here?</strong> <a href="mailto:hello@mindshiftcollective.net?subject=Event%20for%20the%20MSC%20calendar">Send it to hello@mindshiftcollective.net</a> and we'll add it. Run one of these events? <a href="/events/organizers">Check or update your listing</a>.</p>
+        <form class="suggest" id="suggest" name="event-suggestion" method="POST" action="/thank-you?f=suggest" data-netlify="true" netlify-honeypot="sg_website">
+          <input type="hidden" name="form-name" value="event-suggestion" />
+          <p class="hidden"><label>Leave this empty <input name="sg_website" /></label></p>
+          <label for="sg-link"><strong>Know an event or webinar that belongs here?</strong> Drop the link and we'll take a look.</label>
+          <div class="suggest-row">
+            <input id="sg-link" name="Link" type="url" required placeholder="https://" />
+            <input name="Note" type="text" placeholder="Note (optional)" aria-label="Note (optional)" />
+            <button class="btn" type="submit">Send</button>
+          </div>
+        </form>
+        <p>Run one of these events? <a href="/events/organizers">Check or update your listing</a>.</p>
         <p class="muted">Details come from event organizers. Always confirm dates and prices on the event website before booking.</p>
       </div>
     </div>
@@ -282,6 +307,19 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     .mtile.now::after { content: 'Now'; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #3a2c05; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
     .ev-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
 
+    .ev-tabs { display: flex; gap: 6px; margin-top: 4px; }
+    .ev-tabs a { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: 15px; }
+    .ev-tabs a[aria-current=page] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .calmenu { position: relative; }
+    .calmenu summary { list-style: none; }
+    .calmenu summary::-webkit-details-marker { display: none; }
+    .calpop { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; min-width: 220px; display: flex; flex-direction: column; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(35,31,32,.12); padding: 6px; }
+    .calpop a, .calpop button { text-align: left; padding: 10px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font: inherit; font-size: 15px; background: none; border: 0; cursor: pointer; }
+    .calpop a:hover, .calpop button:hover { background: var(--ground-2, #EAEBE4); }
+    .suggest { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .suggest-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .suggest-row input { flex: 2 1 240px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface, #fff); }
+    .suggest-row input[name=Note] { flex: 1 1 180px; }
     .ev-filters { position: sticky; top: 0; z-index: 5; background: rgba(246,243,236,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 14px 0 6px; }
     .ev-bar { display: flex; flex-wrap: wrap; gap: 10px; }
     .ev-search { flex: 1 1 320px; position: relative; display: flex; align-items: center; }
@@ -457,6 +495,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     render();
     const strip = $('#strip'); const nowTile = $('.mtile.now');
     if (nowTile) strip.scrollLeft = nowTile.offsetLeft - strip.offsetLeft - 104;
+    // The Webinars page links to /events#suggest; jump there once the list has rendered.
+    if (location.hash === '#suggest') requestAnimationFrame(() => document.getElementById('suggest')?.scrollIntoView({ block: 'center' }));
 
     // Add to calendar: build an .ics file in the browser
     const pad = (s) => s.replaceAll('-', '');
@@ -477,6 +517,11 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
         a.click();
       });
     }
+
+    // Close an open "Add to calendar" menu after a choice or a click elsewhere.
+    document.addEventListener('click', (ev) => {
+      for (const m of document.querySelectorAll('.calmenu[open]')) if (!m.contains(ev.target) || ev.target.closest('.calpop')) m.open = false;
+    });
 
     // Reminder dialog
     const dlg = document.getElementById('remind-dialog');

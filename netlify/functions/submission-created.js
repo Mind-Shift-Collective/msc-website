@@ -5,6 +5,7 @@
 //   answers with a redirect (counted as a failure).
 // - event-update: the script bound to the "MSC Event Organizer Updates" sheet,
 //   which adds a row and saves any uploaded files to Google Drive.
+// - event-suggestion: the "drop a link" form on /events; same script and sheet.
 //
 // Environment variables in Netlify (kept out of this public repo):
 //   SHEET_WEBHOOK_URL          = join-request script URL, including ?token=...
@@ -13,6 +14,7 @@
 const TARGETS = {
   'join-request': 'SHEET_WEBHOOK_URL',
   'event-update': 'EVENT_UPDATES_WEBHOOK_URL',
+  'event-suggestion': 'EVENT_UPDATES_WEBHOOK_URL',
 };
 
 export const handler = async (event) => {

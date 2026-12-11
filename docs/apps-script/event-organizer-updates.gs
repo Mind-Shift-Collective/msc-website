@@ -7,7 +7,12 @@
  *   1. checks the shared token,
  *   2. skips duplicates (same Netlify ID),
  *   3. saves uploaded files to a dated subfolder of "Organizer uploads",
- *   4. inserts a row at the top of the Submissions tab (newest first).
+ *   4. inserts a row at the top of the Submissions tab (newest first),
+ *   5. for a new webinar, also adds a Draft row to the Webinars tab.
+ *
+ * GET ?action=webinars returns the Published rows of the Webinars tab as JSON
+ * (public fields only). Netlify's "webinars" function serves this to the
+ * Webinars page, so publishing a webinar needs no site rebuild.
  *
  * Script properties (Project Settings > Script properties). Keep these out of the repo:
  *   TOKEN             a long random string; the same value goes in the Netlify URL as ?token=
@@ -21,6 +26,7 @@
  */
 
 var SHEET_NAME = 'Submissions';
+var WEBINARS_SHEET = 'Webinars';
 var UPLOADS_FOLDER_NAME = 'Organizer uploads';
 
 function setup() {
@@ -52,7 +58,11 @@ function doPost(e) {
   }
   var sub;
   try { sub = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad json' }); }
-  if (sub.form_name !== 'event-update' || !sub.data) return out_({ ok: false, error: 'wrong form' });
+  if ((sub.form_name !== 'event-update' && sub.form_name !== 'event-suggestion') || !sub.data) return out_({ ok: false, error: 'wrong form' });
+  // A "drop a link" suggestion from /events fills the same columns as an organizer update.
+  if (sub.form_name === 'event-suggestion') {
+    sub.data = { 'Event': 'Suggested link', 'New event website': sub.data['Link'], 'Other': sub.data['Note'] };
+  }
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -65,14 +75,21 @@ function doPost(e) {
     }
 
     var d = sub.data;
+    var isWebinar = d['Event'] === '__webinar';
     var links = saveFiles_(d, props.getProperty('UPLOADS_FOLDER_ID'));
     var row = [new Date(sub.created_at || Date.now()), 'New'];
-    FIELDS.forEach(function (f) { row.push(clean_(d[f])); });
+    FIELDS.forEach(function (f) {
+      var v = d[f];
+      if (isWebinar && f === 'Event') v = 'New webinar: ' + (d['Webinar title'] || '');
+      if (isWebinar && f === 'Other') v = [webinarSummary_(d), d['Other']].filter(String).join('\n');
+      row.push(clean_(v));
+    });
     row.push(links.join('\n'));
     row.push(id);
 
     sheet.insertRowBefore(2);
     sheet.getRange(2, 1, 1, row.length).setValues([row]);
+    if (isWebinar) addWebinarDraft_(d);
     return out_({ ok: true });
   } finally {
     lock.releaseLock();
@@ -85,7 +102,7 @@ function saveFiles_(d, folderId) {
   var files = FILE_FIELDS.map(function (f) { return d[f]; }).filter(function (v) { return v; });
   if (!files.length || !folderId) return links;
 
-  var event = clean_(d['Event'] === '__new' ? d['New event name'] : d['Event']) || 'Event';
+  var event = clean_(d['Event'] === '__new' ? d['New event name'] : d['Event'] === '__webinar' ? d['Webinar title'] : d['Event']) || 'Event';
   var day = Utilities.formatDate(new Date(), 'America/New_York', 'yyyy-MM-dd');
   var name = (day + ' ' + event + ' (' + clean_(d['Name']) + ')').slice(0, 120);
   var folder = DriveApp.getFolderById(folderId).createFolder(name);
@@ -113,6 +130,65 @@ function saveFiles_(d, folderId) {
     }
   });
   return links;
+}
+
+// ---------- Webinars ----------
+// Webinars tab columns, in order. "(private)" columns never leave the sheet.
+var W_COLS = ['Status', 'Title', 'Host', 'Speakers', 'Date', 'Time', 'TZ', 'Minutes', 'Topic', 'About',
+  'Price', 'Register', 'Recording', 'MSC', 'Notes', 'Source'];
+
+function webinarSummary_(d) {
+  return 'Webinar: ' + [d['Webinar date'], d['Webinar time'], d['Time zone'], (d['Length (minutes)'] || '') + ' min',
+    d['Webinar host'], d['Speakers'], d['Webinar price'], d['Webinar link'], d['Recording link']].filter(String).join(' | ');
+}
+
+// A form submission becomes a Draft row; set Status to Published to show it on the site.
+function addWebinarDraft_(d) {
+  var sh = SpreadsheetApp.getActive().getSheetByName(WEBINARS_SHEET);
+  if (!sh) return;
+  var row = ['Draft', d['Webinar title'], d['Webinar host'], d['Speakers'], d['Webinar date'], d['Webinar time'],
+    d['Time zone'], d['Length (minutes)'], '', d['About'], d['Webinar price'], d['Webinar link'], d['Recording link'],
+    'No', '', 'Organizer form: ' + clean_(d['Name']) + ' <' + clean_(d['Email']) + '>'].map(clean_);
+  sh.insertRowBefore(2);
+  sh.getRange(2, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+}
+
+function doGet(e) {
+  var action = e && e.parameter && e.parameter.action;
+  if (action !== 'webinars') return out_({ ok: false, error: 'unknown action' });
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('webinars');
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  var json = JSON.stringify({ ok: true, updated: new Date().toISOString(), webinars: listWebinars_() });
+  cache.put('webinars', json, 300);
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+
+function listWebinars_() {
+  var sh = SpreadsheetApp.getActive().getSheetByName(WEBINARS_SHEET);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, W_COLS.length).getDisplayValues();
+  var now = Date.now(), yearAgo = now - 365 * 864e5, out = [];
+  var https = function (u) { u = String(u || '').trim(); return /^https:\/\/\S+$/.test(u) ? u : ''; };
+  rows.forEach(function (r) {
+    var w = {};
+    W_COLS.forEach(function (c, i) { w[c] = String(r[i] || '').trim(); });
+    if (w.Status !== 'Published' || !w.Title) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(w.Date) || !/^\d{1,2}:\d{2}$/.test(w.Time)) return;
+    var tz = w.TZ || 'America/New_York';
+    var start;
+    try { start = Utilities.parseDate(w.Date + ' ' + w.Time, tz, 'yyyy-MM-dd HH:mm'); } catch (err) { return; }
+    var minutes = parseInt(w.Minutes, 10) || 60;
+    var end = start.getTime() + minutes * 6e4;
+    var recording = https(w.Recording);
+    if (end < now && !(recording && end > yearAgo)) return;
+    out.push({
+      title: w.Title, host: w.Host, speakers: w.Speakers, start: start.toISOString(), minutes: minutes, tz: tz,
+      topic: w.Topic, about: w.About, price: w.Price, register: https(w.Register), recording: recording, msc: w.MSC === 'Yes'
+    });
+  });
+  out.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  return out;
 }
 
 // Plain text only; stop a leading = + - @ from being read as a formula.
