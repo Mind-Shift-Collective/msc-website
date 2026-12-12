@@ -1,0 +1,22 @@
+// sitemap.xml, built at deploy time so every event page is listed without hand edits.
+// Only pages that are public on the real domain during the soft launch belong here.
+import events from '../data/events.json';
+
+const SITE = 'https://www.mindshiftcollective.net';
+const today = new Date().toISOString().slice(0, 10);
+
+export function GET() {
+  const pages = [
+    { loc: '/', lastmod: '2026-11-23' },
+    { loc: '/privacy', lastmod: '2026-11-23' },
+    { loc: '/events/', lastmod: today },
+    { loc: '/events/webinars/', lastmod: today },
+    ...events.map((e) => ({ loc: `/events/${e.id}/`, lastmod: e.verified || today })),
+  ];
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map((p) => `  <url><loc>${SITE}${p.loc}</loc><lastmod>${p.lastmod}</lastmod></url>`).join('\n')}
+</urlset>
+`;
+  return new Response(body, { headers: { 'Content-Type': 'application/xml' } });
+}

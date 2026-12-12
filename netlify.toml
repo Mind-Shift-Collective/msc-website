@@ -99,6 +99,43 @@
   status = 200
   force = true
 
+# Events calendar and event pages are public (organizer outreach and search).
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/events"
+  to = "/events"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/events/*"
+  to = "/events/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/brand/*"
+  to = "/brand/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/favicon-32.png"
+  to = "/favicon-32.png"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/favicon-64.png"
+  to = "/favicon-64.png"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/apple-touch-icon.png"
+  to = "/apple-touch-icon.png"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "https://www.mindshiftcollective.net/*"
   to = "/"
@@ -168,6 +205,43 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/"
   to = "/join/"
+  status = 200
+  force = true
+
+# Events calendar and event pages are public (organizer outreach and search).
+[[redirects]]
+  from = "https://mindshiftcollective.net/events"
+  to = "/events"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/events/*"
+  to = "/events/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/brand/*"
+  to = "/brand/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/favicon-32.png"
+  to = "/favicon-32.png"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/favicon-64.png"
+  to = "/favicon-64.png"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/apple-touch-icon.png"
+  to = "/apple-touch-icon.png"
   status = 200
   force = true
 

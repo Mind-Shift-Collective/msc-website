@@ -1,0 +1,156 @@
+---
+// One page per event: /events/<id>/. Built from src/data/events.json, so a new
+// event gets its page on the next build with no extra work. Organizer outreach
+// emails link here; the "Run this event?" box sends organizers to the update form.
+import Base from '../../layouts/Base.astro';
+import events from '../../data/events.json';
+import { fmtRange } from '../../lib/dates.js';
+
+export function getStaticPaths() {
+  return events.map((e) => ({ params: { id: e.id }, props: { e } }));
+}
+
+const { e } = Astro.props;
+const SITE = 'https://www.mindshiftcollective.net';
+const url = `${SITE}/events/${e.id}/`;
+const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${MS[m - 1]} ${dd}, ${y}`; };
+const when = e.start ? fmtRange(e.start, e.end) : 'Dates to be announced';
+const year = (e.start || '').slice(0, 4);
+const nameHasYear = year && e.name.includes(year);
+const title = `${e.name}${year && !nameHasYear ? ` ${year}` : ''}`;
+const where = [e.venue && !/to be announced|not specified/i.test(e.venue) ? e.venue : '', e.city].filter(Boolean).join(', ');
+const description = `${title}: ${when}${e.city ? `, ${e.city}` : ''}. ${e.focus || e.topic || ''}`.trim().slice(0, 158);
+
+// Past if it ended before today (build time; the calendar page re-checks in the browser).
+const today = new Date().toISOString().slice(0, 10);
+const past = e.start && (e.end || e.start) < today;
+
+// Add to calendar: all-day, end date exclusive.
+const dayAfter = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+const details = [e.focus, url].filter(Boolean).join('\n\n');
+const gcal = e.start && 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: e.name, dates: `${e.start.replaceAll('-', '')}/${dayAfter(e.end || e.start).replaceAll('-', '')}`, details, location: e.city || '' }).toString().replace('%2F', '/');
+const outlook = e.start && 'https://outlook.live.com/calendar/0/action/compose?' + new URLSearchParams({ subject: e.name, startdt: e.start, enddt: dayAfter(e.end || e.start), allday: 'true', body: details, location: e.city || '' });
+
+// Up to three other upcoming events of the same type, soonest first.
+const related = events
+  .filter((o) => o.id !== e.id && o.start && (o.end || o.start) >= today && o.category === e.category)
+  .sort((a, b) => a.start.localeCompare(b.start))
+  .slice(0, 3);
+
+// schema.org Event, for Google's event results. Only for dated events.
+const mode = { 'In person': 'OfflineEventAttendanceMode', Online: 'OnlineEventAttendanceMode', Hybrid: 'MixedEventAttendanceMode' }[e.format] || 'OfflineEventAttendanceMode';
+const ld = e.start && {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: e.name,
+  startDate: e.start,
+  endDate: e.end || e.start,
+  eventAttendanceMode: `https://schema.org/${mode}`,
+  eventStatus: `https://schema.org/${/rescheduled/i.test(e.dateNote || '') ? 'EventRescheduled' : 'EventScheduled'}`,
+  location: e.format === 'Online'
+    ? { '@type': 'VirtualLocation', url: e.website }
+    : { '@type': 'Place', name: where || e.city, address: e.city },
+  description: e.about || e.focus || e.topic,
+  url,
+  ...(e.org ? { organizer: { '@type': 'Organization', name: e.org, ...(e.website ? { url: e.website } : {}) } } : {}),
+};
+const crumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Events', item: `${SITE}/events/` },
+    { '@type': 'ListItem', position: 2, name: e.name, item: url },
+  ],
+};
+---
+<Base title={title} current="/events" index canonical={url} description={description}>
+  {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+  <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+  <section class="evp">
+    <div class="wrap evp-grid">
+      <div class="evp-main">
+        <p class="evp-crumb"><a href="/events/">Events calendar</a> <span aria-hidden="true">›</span> {e.category}</p>
+        <h1>{e.name}</h1>
+        <p class="evp-when">{when}{e.city && <> · {e.city}</>}</p>
+        <p class="evp-tags">
+          <span class="tag plain">{e.format}</span>
+          {e.group && <span class="tag gold">{e.group}</span>}
+          {e.free && <span class="tag plain">Free</span>}
+          {e.verified && <span class="tag plain">✓ Confirmed by the organizer, {fmtDay(e.verified)}</span>}
+          {past && <span class="tag plain">This event has passed</span>}
+        </p>
+        {e.dateNote && <p class="evp-note">{e.dateNote}</p>}
+        {e.focus && <p class="lede">{e.focus}</p>}
+
+        <div class="evp-actions">
+          {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? 'noopener sponsored' : 'noopener'}>Event website <span aria-hidden="true">↗</span></a>}
+          {gcal && !past && <a class="btn ghost" href={gcal} target="_blank" rel="noopener">Add to Google Calendar</a>}
+          {outlook && !past && <a class="btn ghost" href={outlook} target="_blank" rel="noopener">Add to Outlook</a>}
+        </div>
+
+        <dl class="evp-dl">
+          <div><dt>When</dt><dd>{when}</dd></div>
+          {where && <div><dt>Where</dt><dd>{where}</dd></div>}
+          {e.org && <div><dt>Organized by</dt><dd>{e.org}</dd></div>}
+          {e.topic && <div><dt>Topics</dt><dd>{e.topic}</dd></div>}
+          {e.audience && <div><dt>Who goes</dt><dd>{e.audience}</dd></div>}
+          {e.price && <div><dt>Price</dt><dd>{e.price}</dd></div>}
+          {e.deadlines.map((d) => <div><dt>{d.label}</dt><dd>{d.date}</dd></div>)}
+          {e.discount && <div><dt>Member discount</dt><dd>{e.discount}</dd></div>}
+          {e.about && <div><dt>About</dt><dd>{e.about}</dd></div>}
+        </dl>
+        {e.affiliate && <p class="muted">We may earn a referral fee if you register through our link. It never changes which events we list or their order.</p>}
+        <p class="muted">Details come from the organizer's website. Always check dates and prices there before you book.</p>
+        <p><a href={`/events/#${e.id}`}>See it on the full calendar, and tell us you're going</a></p>
+      </div>
+
+      <aside class="evp-side">
+        <div class="evp-box">
+          <h2>Run this event?</h2>
+          <p>Check your listing and tell us what to fix. You can also send a program or logo, share a discount for our members, or ask about a newsletter feature. It takes two minutes.</p>
+          <a class="btn" href={`/events/organizers/?event=${encodeURIComponent(e.id)}`}>Check or update this listing</a>
+        </div>
+        <div class="evp-box">
+          <h2>About this calendar</h2>
+          <p>Mind Shift Collective is a community of practice for people building the future of mental health and psychedelic medicine. We keep one free calendar of the conferences our members go to, so planning the year takes one page instead of twenty tabs.</p>
+          <a href="/events/">Browse all events</a>
+        </div>
+        {related.length > 0 && (
+          <div class="evp-box">
+            <h2>Similar upcoming events</h2>
+            <ul class="evp-rel">
+              {related.map((o) => <li><a href={`/events/${o.id}/`}>{o.name}</a><span class="muted">{fmtRange(o.start, o.end)}{o.city && <> · {o.city}</>}</span></li>)}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  <style>
+    .evp { padding: 40px 0 72px; }
+    .evp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
+    .evp-crumb { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+    .evp-crumb a { color: var(--muted); }
+    .evp h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 0 0 12px; }
+    .evp-when { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
+    .evp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    .evp-note { background: var(--tag); border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; }
+    .evp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 28px; }
+    .evp-dl { display: grid; gap: 14px; margin: 0 0 24px; }
+    .evp-dl > div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; border-top: 1px solid rgba(35, 31, 32, 0.12); padding-top: 12px; }
+    .evp-dl dt { font-weight: 600; }
+    .evp-dl dd { margin: 0; }
+    .evp-side { display: grid; gap: 20px; }
+    .evp-box { background: var(--tint, #EAEBE4); border-radius: 16px; padding: 22px; }
+    .evp-box h2 { font-size: 20px; margin: 0 0 8px; }
+    .evp-box p { margin: 0 0 14px; }
+    .evp-rel { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .evp-rel li { display: grid; gap: 2px; }
+    @media (max-width: 860px) {
+      .evp-grid { grid-template-columns: 1fr; gap: 32px; }
+      .evp-dl > div { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+</Base>
