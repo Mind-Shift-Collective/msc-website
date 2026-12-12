@@ -24,6 +24,35 @@
   "going": []
  },
  {
+  "id": "askp3-annual-conference-2027",
+  "name": "ASKP3 Annual Conference 2027",
+  "category": "Psychedelic + mental health",
+  "topic": "Clinical Ketamine Therapy",
+  "org": "American Society of Ketamine Physicians, Psychotherapists & Practitioners (ASKP3)",
+  "start": "2027-01-28",
+  "end": "2027-01-30",
+  "dateNote": "",
+  "city": "Austin, TX",
+  "region": "United States",
+  "venue": "Austin Marriott Downtown, 304 E Cesar Chavez St",
+  "format": "In person",
+  "group": "",
+  "focus": "",
+  "about": "Annual meeting of the American Society of Ketamine Physicians, Psychotherapists & Practitioners: 19+ hours of plenary and breakout sessions, an exhibit hall, and up to 19 CME/CE credits (pending approval).",
+  "audience": "Clinicians and multidisciplinary practitioners in ketamine and emerging treatments",
+  "price": "See event site",
+  "free": false,
+  "website": "https://askp.org/annual-conference-attendees/",
+  "pick": false,
+  "deadlines": [
+   {
+    "label": "Hotel block ($285/night) closes",
+    "date": "Dec 30, 2026"
+   }
+  ],
+  "going": []
+ },
+ {
   "id": "2026-nami-florida-annual-conference-2026",
   "name": "2026 NAMI Florida Annual Conference",
   "category": "Mental & behavioral health",
@@ -1184,19 +1213,24 @@
   "start": "2027-01-27",
   "end": "2027-01-28",
   "dateNote": "",
-  "city": "Washington State",
+  "city": "Salem, OR",
   "region": "United States",
-  "venue": "Venue to be announced",
+  "venue": "Salem Convention Center, 200 Commercial St SE",
   "format": "In person",
   "group": "First responders",
   "focus": "Peer support, mental health and wellness support for first responders",
-  "about": "Annual first-responder peer-support conference; attendance figure not published on current official page.",
+  "about": "Annual two-day training for first responders, mental health professionals and chaplains on peer support, trauma resilience and crisis intervention.",
   "audience": "First responders, law enforcement, firefighters, dispatchers, EMS, chaplains, mental health professionals",
-  "price": "See event site",
+  "price": "$375 general and mental health professionals; $275 chaplains; $150 spouse or partner",
   "free": false,
   "website": "https://responderlife.org/peer-support-conferences",
   "pick": false,
-  "deadlines": [],
+  "deadlines": [
+   {
+    "label": "Registration becomes non-refundable",
+    "date": "Jan 8, 2027"
+   }
+  ],
   "going": []
  },
  {
@@ -1205,18 +1239,18 @@
   "category": "Psychedelic",
   "topic": "Huachuma / Indigenous Traditions",
   "org": "Huachuma Collective",
-  "start": "2027-01-29",
-  "end": "2027-01-31",
-  "dateNote": "",
+  "start": "2027-08-13",
+  "end": "2027-08-15",
+  "dateNote": "Rescheduled from Jan 29–31, 2027 because of extreme weather",
   "city": "Tucume, Peru",
   "region": "Latin America",
   "venue": "Museo Túcume",
   "format": "In person",
   "group": "",
   "focus": "Huachuma",
-  "about": "Huachuma Collective is thrilled to bring together distinguished Maestros Curanderos from Peru, Ecuador, and Bolivia to celebrate, elevate, and deepen their shared cultural practices and discuss their priorities for the continuation of Huachuma’s tradition. Key academic experts and governmental figures will also be present to share dialogue and perspectives, as will the leaders of cultural associations.",
+  "about": "Three-day gathering in Túcume of Maestros Curanderos from Peru, Ecuador and Bolivia, with academics and cultural leaders, on Huachuma in ancestral and contemporary Andean practice. Not livestreamed; videos posted afterwards.",
   "audience": "Indigenous wisdom keepers, policy / ethics activists, grass-roots advocates",
-  "price": "See event site",
+  "price": "Not yet published; pre-registration open",
   "free": false,
   "website": "https://huachumacollective.substack.com/p/invitation-second-international-huachuma",
   "pick": false,
@@ -1240,11 +1274,16 @@
   "focus": "Leadership excellence and clinical impact in behavioral health; executive strategy",
   "about": "National behavioral healthcare C-suite conference; no attendance figure published.",
   "audience": "Behavioral healthcare executives and senior leaders",
-  "price": "See event site",
+  "price": "Free for MHCA member CEOs and staff; non-members $2,000 after approval",
   "free": false,
   "website": "https://www.mhca.com/conferences/upcoming-conferences?id=47&reset=1&task=civicrm/event/info",
   "pick": false,
-  "deadlines": [],
+  "deadlines": [
+   {
+    "label": "Hotel block closes",
+    "date": "Jan 21, 2027"
+   }
+  ],
   "going": []
  },
  {
@@ -1258,7 +1297,7 @@
   "dateNote": "",
   "city": "Melbourne, Australia",
   "region": "Asia-Pacific",
-  "venue": "Not specified",
+  "venue": "Melbourne CBD (venue to be confirmed)",
   "format": "In person",
   "group": "",
   "focus": "",
@@ -1272,6 +1311,10 @@
    {
     "label": "Early-bird registration closes",
     "date": "Dec 18, 2026"
+   },
+   {
+    "label": "Standard registration closes",
+    "date": "Feb 15, 2027"
    }
   ],
   "going": []
@@ -1282,12 +1325,12 @@
   "category": "Mental & behavioral health",
   "topic": "Behavioral Healthcare Policy / Executive Leadership / Advocacy",
   "org": "National Association for Behavioral Healthcare (NABH)",
-  "start": "2027-03-01",
-  "end": "2027-03-03",
-  "dateNote": "",
+  "start": "",
+  "end": "",
+  "dateNote": "2027 dates not yet announced; usually early March in Washington, DC",
   "city": "Washington, DC",
   "region": "United States",
-  "venue": "The Ritz-Carlton Washington, DC",
+  "venue": "To be announced",
   "format": "In person",
   "group": "",
   "focus": "Federal policy, regulation and reimbursement; workforce, access, and quality improvement in behavioral healthcare",
@@ -1355,21 +1398,26 @@
   "topic": "Kambo / Indigenous Knowledge / Ethics / Harm Reduction",
   "org": "KamboCon",
   "start": "2027-03-18",
-  "end": "2027-03-22",
+  "end": "2027-03-23",
   "dateNote": "",
   "city": "San Diego, CA",
   "region": "United States",
   "venue": "Embassy Suites by Hilton San Diego La Jolla",
-  "format": "In person",
+  "format": "Hybrid",
   "group": "",
   "focus": "",
-  "about": "200 attendees listed by MAPS",
+  "about": "International Kambo conference: two days of presentations plus workshops and ceremonies, with proceeds supporting Indigenous community projects.",
   "audience": "Practitioners, wellness professionals, researchers, policy specialists, educators, Indigenous knowledge holders and community advocates",
-  "price": "See event site",
+  "price": "$375 early bird until Jan 15, 2027; $450 regular; day passes and a virtual pass",
   "free": false,
   "website": "https://kambocon.com/",
   "pick": false,
-  "deadlines": [],
+  "deadlines": [
+   {
+    "label": "Early-bird tickets end",
+    "date": "Jan 15, 2027"
+   }
+  ],
   "going": []
  },
  {
