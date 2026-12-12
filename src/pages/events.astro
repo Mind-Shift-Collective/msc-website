@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Sunburst from '../components/Sunburst.astro';
 import LinkDrop from '../components/LinkDrop.astro';
+import EventActions from '../components/EventActions.astro';
 import events from '../data/events.json';
 import { fmtRange } from '../lib/dates.js';
 import { AUDIENCES, audiencesFor } from '../lib/audiences.js';
@@ -153,7 +154,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
           <div class="ev-list">
             {mo.list.length === 0 && <p class="muted" style="margin:6px 0;">No conferences listed this month yet.</p>}
             {mo.list.map((e) => (
-              <article id={e.id} class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end={e.end} data-month={mo.key} data-search={searchText(e)}>
+              <article id={e.id} data-event class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end={e.end} data-month={mo.key} data-search={searchText(e)}>
                 {(() => { const t = dateTile(e); return (
                   <div class="ev-date" aria-label={fmtRange(e.start, e.end)}>
                     <span class="ev-dmon">{t.mon}</span>
@@ -214,7 +215,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
           <div class="ev-mlabel"><span class="ev-mname">Dates</span><span class="ev-myear">to be announced</span></div>
           <div class="ev-list">
             {tba.map((e) => (
-              <article id={e.id} class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end="" data-month="tba" data-search={searchText(e)}>
+              <article id={e.id} data-event class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end="" data-month="tba" data-search={searchText(e)}>
                 <div class="ev-date tba">
                   <span class="ev-dmon">Dates</span>
                   <span class="ev-dday">TBA</span>
@@ -263,25 +264,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     </div>
   </section>
 
-  <!-- "I'm going": one form, moved under whichever event's button was tapped. -->
-  <form id="going-form" class="going-form hidden" name="event-going" method="POST" action="/thank-you?f=going" data-netlify="true" netlify-honeypot="going_website">
-    <input type="hidden" name="form-name" value="event-going" />
-    <input type="hidden" name="subject" value="[MSC Events] Someone is going" />
-    <input type="hidden" name="event_id" />
-    <input type="hidden" name="event_name" />
-    <p class="hidden"><label>Leave this empty <input name="going_website" /></label></p>
-    <p class="going-lede"><strong>Great, you're going.</strong> Add your email and we'll connect you with others attending before the event.</p>
-    <div class="going-row">
-      <input name="email" type="email" required placeholder="Email" aria-label="Email" autocomplete="email" />
-      <input name="name" type="text" placeholder="Name" aria-label="Name" autocomplete="name" />
-      <input name="org" type="text" placeholder="Organization and role (optional)" aria-label="Organization and role (optional)" />
-    </div>
-    <div class="going-row" style="align-items:center;">
-      <button class="btn" type="submit">Connect me</button>
-      <button class="btn ghost" type="button" data-going-cancel>Cancel</button>
-    </div>
-    <p class="muted" style="font-size:13px;margin:0;">We'll email you about this event only: an intro to others going, and key dates like early-rate deadlines. We share your name, email and organization only with others going who also signed up. Unsubscribe anytime.</p>
-  </form>
+  <EventActions />
 
   <style>
     .ev-link { color: inherit; text-decoration: none; }
@@ -319,21 +302,6 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     .ev-tabs { display: flex; gap: 6px; margin-top: 4px; }
     .ev-tabs a { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: 15px; }
     .ev-tabs a[aria-current=page] { background: var(--ink); border-color: var(--ink); color: #fff; }
-    .btn.going { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
-    .btn.going.is-going { background: var(--ink); color: #fff; }
-    .tag.going-tag { background: #FFE3DD; color: #7A1E10; font-weight: 600; }
-    .going-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground, #E0E2D8); }
-    .going-form.hidden { display: none; }
-    .going-lede { margin: 0; font-size: 15px; }
-    .going-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .going-row input { flex: 1 1 180px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface, #fff); }
-    .going-done { margin: 12px 0 0; font-size: 15px; }
-    .calmenu { position: relative; }
-    .calmenu summary { list-style: none; }
-    .calmenu summary::-webkit-details-marker { display: none; }
-    .calpop { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; min-width: 220px; display: flex; flex-direction: column; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(35,31,32,.12); padding: 6px; }
-    .calpop a, .calpop button { text-align: left; padding: 10px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font: inherit; font-size: 15px; background: none; border: 0; cursor: pointer; }
-    .calpop a:hover, .calpop button:hover { background: var(--ground-2, #EAEBE4); }
     .suggest { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
     .suggest-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .suggest-row input { flex: 2 1 240px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface, #fff); }
@@ -539,26 +507,6 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
     toNow();
     document.fonts?.ready.then(toNow);
 
-    // Add to calendar: build an .ics file in the browser
-    const pad = (s) => s.replaceAll('-', '');
-    const nextDay = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
-    for (const b of $$('.ics')) {
-      b.addEventListener('click', () => {
-        const { name, start, end, loc, url } = b.dataset;
-        const ics = [
-          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mind Shift Collective//Events//EN', 'BEGIN:VEVENT',
-          `UID:${pad(start)}-${name.replace(/\W+/g, '')}@mindshiftcollective.net`,
-          `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
-          `DTSTART;VALUE=DATE:${pad(start)}`, `DTEND;VALUE=DATE:${pad(nextDay(end))}`,
-          `SUMMARY:${name}`, `LOCATION:${loc}`, url ? `URL:${url}` : '', 'END:VEVENT', 'END:VCALENDAR',
-        ].filter(Boolean).join('\r\n');
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-        a.download = `${name.replace(/\W+/g, '-')}.ics`;
-        a.click();
-      });
-    }
-
     // Details toggle on each card.
     for (const b of $$('.ev-more')) {
       b.addEventListener('click', () => {
@@ -569,59 +517,5 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       });
     }
 
-    // Close an open "Add to calendar" menu after a choice or a click elsewhere.
-    document.addEventListener('click', (ev) => {
-      for (const m of document.querySelectorAll('.calmenu[open]')) if (!m.contains(ev.target) || ev.target.closest('.calpop')) m.open = false;
-    });
-
-    // "I'm going": tap the button, the email form opens under it, submit without leaving the page.
-    const gForm = document.getElementById('going-form');
-    const goingKey = (id) => `msc-going-${id}`;
-    const markGoing = (b) => { b.textContent = "✓ You're going"; b.classList.add('is-going'); };
-    for (const b of $$('.going')) {
-      if (localStorage.getItem(goingKey(b.dataset.id))) markGoing(b);
-      b.addEventListener('click', () => {
-        if (b.classList.contains('is-going')) return;
-        const slot = b.closest('.ev-card').querySelector('.going-slot');
-        gForm.elements.event_id.value = b.dataset.id;
-        gForm.elements.event_name.value = b.dataset.name;
-        slot.append(gForm);
-        gForm.classList.remove('hidden');
-        gForm.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        gForm.elements.email.focus({ preventScroll: true });
-      });
-    }
-    gForm.querySelector('[data-going-cancel]').addEventListener('click', () => gForm.classList.add('hidden'));
-    gForm.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const btn = gForm.querySelector('button[type=submit]');
-      btn.disabled = true; btn.textContent = 'Sending…';
-      try {
-        const res = await fetch('/thank-you/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(gForm)).toString() });
-        if (!res.ok) throw new Error(String(res.status));
-        const id = gForm.elements.event_id.value;
-        localStorage.setItem(goingKey(id), '1');
-        for (const b of $$(`.going[data-id="${id}"]`)) markGoing(b);
-        const done = document.createElement('p');
-        done.className = 'going-done';
-        done.textContent = "You're on the list. Before the event, we'll email you an intro to others going.";
-        gForm.after(done);
-        gForm.classList.add('hidden');
-        gForm.reset();
-      } catch {
-        btn.textContent = 'Try again';
-      } finally {
-        btn.disabled = false;
-        if (btn.textContent === 'Sending…') btn.textContent = 'Connect me';
-      }
-    });
-
-    // How many are going (only shown at 3 or more). Loads live; no names.
-    fetch('/.netlify/functions/going').then((r) => r.json()).then((d) => {
-      if (!d.ok) return;
-      for (const [id, n] of Object.entries(d.counts)) {
-        for (const t of $$(`.going-tag[data-going="${id}"]`)) { t.textContent = `${n} going`; t.classList.remove('hidden'); }
-      }
-    }).catch(() => {});
   </script>
 </Base>
