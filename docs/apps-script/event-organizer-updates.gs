@@ -111,6 +111,7 @@ function doPost(e) {
 // with hello@ as the reply-to. Team alerts come from Netlify (Forms > notifications email hello@ on every submission).
 var HELLO = 'hello@mindshiftcollective.net';
 var ORGANIZER_PAGE = 'https://www.mindshiftcollective.net/events/organizers/';
+var BADGE_PAGE = 'https://www.mindshiftcollective.net/events/badge/';
 
 function sendOpts_(extra) {
   var opts = { name: 'Mind Shift Collective', replyTo: HELLO };
@@ -146,6 +147,9 @@ function confirmOrganizer_(d) {
     '',
     'If anything changes, reply to this email or send an update any time:',
     ORGANIZER_PAGE,
+    '',
+    'Once your listing is live, you can add our free badge to your website. It links to your event page:',
+    BADGE_PAGE,
     '',
     'Mind Shift Collective',
     HELLO

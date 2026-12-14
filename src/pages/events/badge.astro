@@ -1,0 +1,164 @@
+---
+// Badge for event organizers: a small "Listed on the events calendar" image that links to the
+// organizer's own event page. Plain <a><img></a>, no script, so any website builder accepts it.
+// Lives under /events/ so it is public on the real domain during the soft launch (see netlify.toml).
+// Emails and event pages link here with ?event=<id> to preselect the event.
+import Base from '../../layouts/Base.astro';
+import Sunburst from '../../components/Sunburst.astro';
+import events from '../../data/events.json';
+
+const SITE = 'https://www.mindshiftcollective.net';
+const today = new Date().toISOString().slice(0, 10);
+const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e.start.slice(0, 4)})` : '');
+const byName = (a, b) => a.name.localeCompare(b.name);
+const upcoming = events.filter((e) => !e.start || (e.end || e.start) >= today).sort(byName);
+const past = events.filter((e) => e.start && (e.end || e.start) < today).sort(byName);
+
+const IMG = {
+  light: `${SITE}/brand/badge/msc-events-badge-light.png`,
+  dark: `${SITE}/brand/badge/msc-events-badge-dark.png`,
+};
+const ALT = 'Listed on the Mind Shift Collective events calendar';
+const url = `${SITE}/events/badge/`;
+---
+<Base title="Badge for event organizers" current="/events" index canonical={url} description="A free badge for event organizers listed on the Mind Shift Collective events calendar. Pick your event, copy one line of code, and link your site to your listing.">
+  <section class="has-sun" style="padding-top:40px;padding-bottom:64px;">
+    <Sunburst side="right" size="min(820px, 70vw)" top="320px" />
+    <div class="wrap bd-grid">
+      <div class="stack" style="gap:14px;">
+        <p class="eyebrow" style="margin:0;">For event organizers</p>
+        <h1 style="font-size:clamp(34px,4.5vw,46px);">Show you're on the calendar</h1>
+        <p style="color:var(--ink-2);">If your event is on our <a href="/events/">events calendar</a>, you're welcome to add this badge to your website. It links to your event's own page, where founders, clinicians, researchers and funders in psychedelic medicine and mental health plan their year.</p>
+        <div class="howlist">
+          <div><strong>Free</strong><span>No cost, no sign-up. Use it for as long as your event is listed.</span></div>
+          <div><strong>One line of code</strong><span>A plain image and link with no script, so it works in Squarespace, Wix, WordPress, Webflow or a hand-built site.</span></div>
+          <div><strong>Helps both of us</strong><span>Your visitors see you're part of the field's shared calendar, and links between related sites help search engines find your event.</span></div>
+        </div>
+        <p class="muted" style="margin:0;">Not listed yet? <a href="/events/organizers/">Add your event</a>, it's free. Questions? Email <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
+      </div>
+
+      <div class="panel bd-panel">
+        <div class="field">
+          <label for="bd-event">1. Pick your event</label>
+          <select id="bd-event">
+            <option value="">The full events calendar</option>
+            <optgroup label="Upcoming and to be announced">
+              {upcoming.map((e) => <option value={e.id}>{e.name}{yearOf(e)}</option>)}
+            </optgroup>
+            {past.length > 0 && (
+              <optgroup label="Past">
+                {past.map((e) => <option value={e.id}>{e.name}{yearOf(e)}</option>)}
+              </optgroup>
+            )}
+          </select>
+        </div>
+
+        <fieldset>
+          <legend>2. Pick a style</legend>
+          <div class="bd-styles">
+            <label class="bd-style"><input type="radio" name="bd-style" value="light" checked /><span><img src="/brand/badge/msc-events-badge-light.png" alt="" width="240" height="80" /><b>Light</b> for white or pale backgrounds</span></label>
+            <label class="bd-style dark-bg"><input type="radio" name="bd-style" value="dark" /><span><img src="/brand/badge/msc-events-badge-dark.png" alt="" width="240" height="80" /><b>Dark</b> for dark footers and headers</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="bd-code">3. Copy the code and paste it into your site</label>
+          <textarea id="bd-code" rows="5" readonly spellcheck="false"></textarea>
+          <div class="row" style="gap:10px;">
+            <button type="button" class="btn" id="bd-copy">Copy code</button>
+            <button type="button" class="btn ghost" id="bd-copylink">Copy link only</button>
+            <a class="btn ghost" id="bd-download" href="/brand/badge/msc-events-badge-light.png" download="msc-events-badge-light.png">Download image</a>
+          </div>
+          <p class="muted bd-status" id="bd-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <details class="bd-help">
+          <summary>Where do I paste it?</summary>
+          <ul>
+            <li><strong>Squarespace:</strong> add a Code block (footer is a good spot) and paste.</li>
+            <li><strong>Wix:</strong> Add, Embed code, Embed HTML, then paste.</li>
+            <li><strong>WordPress:</strong> add a Custom HTML block or widget and paste.</li>
+            <li><strong>Webflow:</strong> drag in an Embed element and paste.</li>
+            <li><strong>No HTML option?</strong> Download the image, add it like any picture, and link it with "Copy link only".</li>
+          </ul>
+        </details>
+
+        <div class="bd-preview">
+          <p class="muted" style="margin:0 0 8px;">Preview</p>
+          <a id="bd-prev-link" href="/events/" target="_blank" rel="noopener"><img id="bd-prev-img" src="/brand/badge/msc-events-badge-light.png" alt={ALT} width="240" height="80" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script define:vars={{ SITE, IMG, ALT }}>
+    const $ = (id) => document.getElementById(id);
+    const sel = $('bd-event');
+    const code = $('bd-code');
+    const status = $('bd-status');
+
+    // Preselect from ?event=<id> (links in emails and on event pages).
+    const want = new URLSearchParams(location.search).get('event');
+    if (want && [...sel.options].some((o) => o.value === want)) sel.value = want;
+
+    const linkFor = (id) => {
+      const params = new URLSearchParams({ utm_source: 'badge', utm_medium: 'referral', utm_campaign: id || 'events-calendar' });
+      return `${SITE}/events/${id ? id + '/' : ''}?${params}`;
+    };
+    const style = () => document.querySelector('input[name="bd-style"]:checked').value;
+
+    function render() {
+      const id = sel.value;
+      const s = style();
+      const href = linkFor(id);
+      code.value = `<a href="${href}" title="${ALT}"><img src="${IMG[s]}" alt="${ALT}" width="240" height="80" style="border:0;"></a>`;
+      $('bd-prev-link').href = href;
+      $('bd-prev-img').src = IMG[s].replace(SITE, '');
+      const dl = $('bd-download');
+      dl.href = IMG[s].replace(SITE, '');
+      dl.setAttribute('download', `msc-events-badge-${s}.png`);
+      status.textContent = '';
+    }
+
+    async function copy(text, done) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const t = document.createElement('textarea');
+        t.value = text; document.body.appendChild(t); t.select();
+        document.execCommand('copy'); t.remove();
+      }
+      status.textContent = done;
+    }
+
+    sel.addEventListener('change', render);
+    document.querySelectorAll('input[name="bd-style"]').forEach((r) => r.addEventListener('change', render));
+    $('bd-copy').addEventListener('click', () => copy(code.value, 'Copied. Paste it into your site.'));
+    $('bd-copylink').addEventListener('click', () => copy(linkFor(sel.value), 'Link copied.'));
+    code.addEventListener('focus', () => code.select());
+    render();
+  </script>
+
+  <style>
+    .bd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 48px; align-items: start; }
+    .howlist { display: grid; gap: 12px; margin-top: 4px; }
+    .howlist > div { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .howlist span { color: var(--ink-2); font-size: 15px; }
+    .bd-panel .field { flex: 0 0 auto; }
+    .bd-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+    .bd-styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .bd-style { font-weight: 400; cursor: pointer; }
+    .bd-style input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .bd-style span { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; font-size: 14px; height: 100%; }
+    .bd-style.dark-bg span { background: #3A3536; color: #E0E2D8; }
+    .bd-style img { width: 100%; max-width: 240px; height: auto; }
+    .bd-style input:checked + span { border: 2px solid var(--forest); padding: 13px; }
+    .bd-style input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+    #bd-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; background: var(--ground); }
+    .bd-status { min-height: 1.5em; margin: 0; font-size: 14px; }
+    .bd-help summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+    .bd-help ul { margin: 10px 0 0; padding-left: 20px; font-size: 15px; display: grid; gap: 4px; }
+    .bd-preview { border-top: 1px solid var(--line); padding-top: 16px; }
+    @media (max-width: 900px) { .bd-grid { grid-template-columns: 1fr; gap: 32px; } }
+  </style>
+</Base>

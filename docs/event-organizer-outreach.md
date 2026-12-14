@@ -50,6 +50,9 @@ https://www.mindshiftcollective.net/events/organizers?event=[EVENT ID]
 
 One more question: do you have an affiliate or referral program, or a discount you could offer our members? We'd be glad to share it with our community and in our newsletter. Any affiliate link is clearly labeled.
 
+If you'd like to show the listing on your own site, there's a free badge that links straight to your event's page. It's one line of code:
+https://www.mindshiftcollective.net/events/badge/?event=[EVENT ID]
+
 Thanks, and good luck with the event.
 
 Nick
@@ -77,6 +80,9 @@ https://www.mindshiftcollective.net/events/organizers?event=psych-congress-psych
 
 One more question: do you have an affiliate or referral program, or a discount you could offer our members? We'd be glad to share it with our community and in our newsletter. Any affiliate link is clearly labeled.
 
+If you'd like to show the listing on your own site, there's a free badge that links straight to your event's page. It's one line of code:
+https://www.mindshiftcollective.net/events/badge/?event=psych-congress-psychedelics-summit-2027
+
 Thanks, and good luck with the event.
 
 Nick
@@ -102,3 +108,10 @@ The bottom of /events has a small "drop the link" form (`event-suggestion`). Sug
 - Cards show "N going" once 3 or more have signed up (counts only, served by the `going` Netlify function, cached 10 minutes).
 - About two weeks before each event, draft one intro email from hello@ to everyone in the Going tab for that event (name, organization and role, email), for Nick to review and send. Then set their Status to **Introduced**. Set Status to **Removed** if someone asks to be taken off.
 - Only people who tick the deadlines box go to Kit (Status: Follower, Source: Event going, Interest: Event deadlines, Event: name).
+
+## Badge (added 2026-12-14)
+
+- Page: /events/badge. Organizers pick their event and a light or dark style, then copy one line of code (a plain image and link, no script). Images live in public/brand/badge/.
+- The badge links to the event's own page with `utm_source=badge&utm_medium=referral&utm_campaign=<event id>`, so visits from badges show up by event in Umami.
+- `?event=<id>` preselects the event. Every event page links to it from the "Run this event?" box, and the outreach template above offers it.
+- Member badges wait until directory listings are live (members only show there if they opt in).
