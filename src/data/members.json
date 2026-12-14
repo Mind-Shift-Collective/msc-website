@@ -106,7 +106,7 @@
     "city": "Washington, DC and Baltimore",
     "headline": "Clinical research and quality lead working to bring psychedelic therapy from trials to safe, affordable care.",
     "roles": [
-      "Founder",
+      "Other",
       "Researcher",
       "Operator"
     ],
@@ -136,7 +136,8 @@
         "website": ""
       }
     ],
-    "memberSince": "2026"
+    "memberSince": "2026",
+    "otherRole": "Co-founder"
   },
   {
     "slug": "maya-okafor",
