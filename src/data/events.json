@@ -1884,5 +1884,29 @@
   "pick": false,
   "deadlines": [],
   "going": []
+ },
+ {
+  "id": "psychedelic-neuroscience-prague-2027",
+  "name": "Psychedelic Neuroscience Prague (PNP27)",
+  "category": "Psychedelic",
+  "topic": "Psychedelic Neuroscience & Clinical Research",
+  "org": "National Institute of Mental Health, Czech Republic (NIMH / NUDZ), with the Psychedelic Research Center (PsyRes) and the Third Faculty of Medicine, Charles University",
+  "start": "2027-04-26",
+  "end": "2027-04-27",
+  "dateNote": "",
+  "city": "Klecany (near Prague), Czech Republic",
+  "region": "Europe",
+  "venue": "NIMH conference facility, Topolová 748",
+  "format": "In person",
+  "group": "",
+  "focus": "Psychedelic neuroscience, neuroimaging and therapy",
+  "about": "A two-day advanced scientific workshop with plenaries, keynotes, panel discussions, oral and poster sessions and clinical seminars. Attendance is by invitation, and attendees submit an abstract. The 2027 program and speakers are still to be announced; past speakers include Franz X. Vollenweider, David Erritzøe and Mark Geyer.",
+  "audience": "Senior and junior scientists, students, clinicians and therapists, mainly from across Europe",
+  "price": "By invitation; fees not listed",
+  "free": false,
+  "website": "https://psychedelicneuroscience.nudz.cz/",
+  "pick": false,
+  "deadlines": [],
+  "going": []
  }
 ]
