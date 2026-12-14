@@ -83,15 +83,16 @@ const guidelinesUrl = '/community-guidelines';
         <input type="hidden" name="subject" value="[MSC Directory] New listing" id="ds-subject" />
         <p class="hidden"><label>Leave this empty <input name="fax_number" tabindex="-1" autocomplete="off" /></label></p>
 
-        <div class="modes three" role="radiogroup" aria-label="What would you like to do?">
-          <label class="mode"><input type="radio" name="request_type" value="new" checked /><span class="mode-t">New listing</span><span class="mode-d">First time in the directory</span></label>
-          <label class="mode"><input type="radio" name="request_type" value="update" /><span class="mode-t">Update</span><span class="mode-d">Change details. Fill in what changed.</span></label>
-          <label class="mode"><input type="radio" name="request_type" value="remove" /><span class="mode-t">Remove</span><span class="mode-d">Take down a listing, a company or a photo</span></label>
+        <p class="ds-kicker">What brings you here?</p>
+        <div class="modes three reqs" role="radiogroup" aria-label="What would you like to do?">
+          <label class="mode req req-new"><input type="radio" name="request_type" value="new" checked /><span class="req-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="2.5"/></svg></span><span class="mode-t">New listing</span><span class="mode-d">First time here? Welcome in. Add yourself, your company, or both.</span></label>
+          <label class="mode req req-up"><input type="radio" name="request_type" value="update" /><span class="req-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span><span class="mode-t">Update</span><span class="mode-d">New role, new work, new photo? Send just what changed.</span></label>
+          <label class="mode req req-rm"><input type="radio" name="request_type" value="remove" /><span class="req-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><span class="mode-t">Remove</span><span class="mode-d">Take down a listing, a company or a photo. No questions asked.</span></label>
         </div>
 
         <div class="modes" role="radiogroup" aria-label="What are you listing?" data-show="full quick company">
-          <label class="mode"><input type="radio" name="listing_type" value="person" checked /><span class="mode-t">Me</span><span class="mode-d">Your profile as a person. You can add your company too.</span></label>
-          <label class="mode"><input type="radio" name="listing_type" value="company" /><span class="mode-t">A company only</span><span class="mode-d">An organization you are authorized to list, without a personal profile.</span></label>
+          <label class="mode who"><input type="radio" name="listing_type" value="person" checked /><span class="who-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="mode-t">Me</span><span class="mode-d">Your profile as a person. You can add your company too.</span></label>
+          <label class="mode who"><input type="radio" name="listing_type" value="company" /><span class="who-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg></span><span class="mode-t">A company only</span><span class="mode-d">An organization you are authorized to list, without a personal profile.</span></label>
         </div>
 
         <div class="modes" role="radiogroup" aria-label="How would you like to send your details?" data-show="full quick company">
@@ -408,7 +409,7 @@ const guidelinesUrl = '/community-guidelines';
         </div>
         </div>
         <div class="o-errors" id="d-errors" role="alert" hidden></div>
-        <button class="btn" type="submit" style="align-self:flex-start;" id="d-submit">Send for review</button>
+        <button class="btn ds-go" type="submit" style="align-self:flex-start;"><span id="d-submit">Send for review</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <p class="muted" style="margin:0;font-size:13px;" id="d-after">We review listings by hand, usually within a week, and email you when it goes live.</p>
       </form>
     </div>
@@ -771,5 +772,34 @@ const guidelinesUrl = '/community-guidelines';
     label.check.is-bad input { outline: 2px solid #D74339; outline-offset: 1px; }
     .o-manual { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .o-manual:hover { color: var(--ink); }
+    /* Vibe: colored request tiles, icons, gradient accents */
+    .ds-form { position: relative; }
+    .ds-form::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; border-top-left-radius: inherit; border-top-right-radius: inherit; background: linear-gradient(90deg, #FF4930, #D74339 35%, #752A32 65%, #62A1F8); }
+    .ds-kicker { margin: 6px 0 -2px; font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--ink); }
+    .modes.reqs .req { --c: #FF4930; --wash: #FFF4F1; padding: 18px 16px 16px; gap: 6px; border-width: 1.5px; transition: border-color .15s ease, box-shadow .2s ease, transform .2s ease, background .2s ease; }
+    .modes.reqs .req-up { --c: #3E82E0; --wash: #F0F6FF; }
+    .modes.reqs .req-rm { --c: #752A32; --wash: #FAF2F2; }
+    .modes.reqs .req:hover { border-color: var(--c); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(35, 31, 32, .08); }
+    .modes.reqs .req:has(input:checked) { border-color: var(--c); background: var(--wash); box-shadow: inset 0 0 0 1px var(--c), 0 8px 22px rgba(35, 31, 32, .08); }
+    .modes.reqs .req:has(input:checked)::after { content: ""; position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 999px; background: var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 12px no-repeat; }
+    .req-ic, .who-ic { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--c, #231F20) 12%, #fff); margin-bottom: 4px; transition: background .2s ease, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+    .req-ic svg, .who-ic svg { width: 22px; height: 22px; fill: none; stroke: var(--c, #231F20); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .req:has(input:checked) .req-ic, .who:has(input:checked) .who-ic { background: var(--c, #231F20); transform: scale(1.06) rotate(-4deg); }
+    .req:has(input:checked) .req-ic svg, .who:has(input:checked) .who-ic svg { stroke: #fff; }
+    .req:has(input:checked) .mode-d { color: var(--ink-2); }
+    .modes .who { --c: #D74339; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+    .modes .who .who-ic { width: 36px; height: 36px; margin: 0; }
+    .modes .who .mode-d { flex-basis: 100%; }
+    .modes .who:has(input:checked) { border-color: #D74339; box-shadow: inset 0 0 0 1px #D74339; }
+    .ds-h > span:first-child { background: linear-gradient(135deg, #FF4930, #752A32) !important; color: #fff !important; box-shadow: 0 3px 8px rgba(215, 67, 57, .25); }
+    .ds-go { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border: 0; border-radius: 999px; background: linear-gradient(120deg, #FF4930, #D74339 60%, #752A32); color: #fff; font-size: 16px; font-weight: 600; box-shadow: 0 8px 20px rgba(215, 67, 57, .28); transition: transform .2s ease, box-shadow .2s ease; }
+    .ds-go:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 12px 26px rgba(215, 67, 57, .34); }
+    .ds-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+    .ds-go:hover svg { transform: translateX(3px); }
+    @media (max-width: 640px) {
+      .modes.reqs .req { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; row-gap: 2px; align-items: center; }
+      .modes.reqs .req .req-ic { grid-row: span 2; margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .modes.reqs .req, .req-ic, .who-ic, .ds-go, .ds-go svg { transition: none; } .modes.reqs .req:hover, .ds-go:hover { transform: none; } .req:has(input:checked) .req-ic, .who:has(input:checked) .who-ic { transform: none; } }
   </style>
 </Base>
