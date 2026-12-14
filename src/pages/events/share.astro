@@ -32,14 +32,19 @@ const feeds = [
         <div><strong>Always current</strong><span>New events show up on your site as soon as we list them. Past events drop off.</span></div>
         <div><strong>One shared calendar</strong><span>Organizers submit once and appear on every site that shows the calendar.</span></div>
       </div>
+      <div class="row sh-quick" style="gap:12px;align-items:center;">
+        <button type="button" class="btn" id="quickcopy">Copy the code</button>
+        <a class="btn ghost" href="#build">Customize it first</a>
+        <span class="muted" id="quickstatus" role="status" aria-live="polite">Paste it anywhere on your site. That's it.</span>
+      </div>
     </div>
   </section>
 
-  <section style="padding-top:0;padding-bottom:56px;">
+  <section id="build" style="padding-top:0;padding-bottom:56px;scroll-margin-top:16px;">
     <div class="wrap sh-grid">
       <div class="sh-panel">
         <fieldset>
-          <legend>1. Choose what to show</legend>
+          <legend>1. Choose what to show <span class="muted sh-opt">optional</span></legend>
           <div class="sh-fields">
             <div class="field"><label for="o-type">Type</label>
               <select id="o-type" data-k="type"><option value="">All types</option>{TYPES.map((t) => <option value={t.slug}>{t.label}</option>)}</select></div>
@@ -57,7 +62,7 @@ const feeds = [
         </fieldset>
 
         <fieldset>
-          <legend>2. Match your site</legend>
+          <legend>2. Match your site <span class="muted sh-opt">optional</span></legend>
           <div class="sh-fields">
             <div class="field wide"><label for="o-title">Heading</label>
               <input id="o-title" data-k="title" type="text" maxlength="120" value="Upcoming psychedelic & mental health events" />
@@ -76,20 +81,21 @@ const feeds = [
           <textarea id="code" rows="7" readonly spellcheck="false" aria-label="Embed code"></textarea>
           <p class="muted sh-hint" id="mode-note"></p>
           <div class="row" style="gap:10px;">
-            <button type="button" class="btn" id="copy">Copy code</button>
+            <button type="button" class="btn sh-copy" id="copy">Copy code</button>
             <button type="button" class="btn ghost" id="copylink">Copy link only</button>
           </div>
           <p class="muted sh-status" id="status" role="status" aria-live="polite"></p>
         </fieldset>
 
-        <details class="sh-help">
-          <summary>Where do I paste it?</summary>
+        <details class="sh-help" open>
+          <summary>Where to paste it</summary>
           <ul>
             <li><strong>WordPress:</strong> add a Custom HTML block and paste.</li>
             <li><strong>Squarespace:</strong> add a Code block and paste.</li>
             <li><strong>Wix:</strong> Add, Embed code, Embed HTML, then paste. If it doesn't show, use the iframe code.</li>
             <li><strong>Webflow:</strong> drag in an Embed element and paste.</li>
             <li><strong>Notion, Google Sites and similar:</strong> use "Copy link only" and add it as an embed.</li>
+            <li><strong>Anything else:</strong> paste it into your page's HTML where you want the calendar to appear.</li>
           </ul>
         </details>
       </div>
@@ -102,6 +108,18 @@ const feeds = [
         <div class="sh-stage" id="stage">
           <iframe id="preview" title="Preview of the embedded events calendar" src="/events/embed/?limit=10&frame=preview" scrolling="no"></iframe>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0;padding-bottom:56px;">
+    <div class="wrap sh-faq">
+      <p class="eyebrow" style="margin:0 0 8px;">Good to know</p>
+      <div class="sh-qs">
+        <div><strong>Do I need an account?</strong><span>No. Copy the code and paste it. There is nothing to sign up for.</span></div>
+        <div><strong>Will it slow my site down?</strong><span>No. It loads after your page does, and only when a visitor scrolls near it.</span></div>
+        <div><strong>Can I change it later?</strong><span>Yes. Come back here, pick new options and paste the new code over the old one.</span></div>
+        <div><strong>An event is missing.</strong><span>Anyone can <a href="/events/organizers/?type=new">add an event</a>. Once it's listed, it shows on every site with the calendar.</span></div>
       </div>
     </div>
   </section>
@@ -159,11 +177,15 @@ const feeds = [
     const mode = () => document.querySelector('input[name="mode"]:checked').value;
     const embedUrl = (o, base = SITE) => `${base}/events/embed/${Object.keys(o).length ? '?' + new URLSearchParams(o) : ''}`;
 
+    const snippet = (o) => {
+      const attrs = Object.entries(o).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
+      return `<div data-msc-events${attrs}>\n  <a href="${SITE}/events/">Psychedelic and mental health events calendar by Mind Shift Collective</a>\n</div>\n<script src="${SITE}/events/embed.js" async></` + `script>`;
+    };
+
     function render() {
       const o = chosen();
       if (mode() === 'script') {
-        const attrs = Object.entries(o).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
-        code.value = `<div data-msc-events${attrs}>\n  <a href="${SITE}/events/">Psychedelic and mental health events calendar by Mind Shift Collective</a>\n</div>\n<script src="${SITE}/events/embed.js" async></` + `script>`;
+        code.value = snippet(o);
         $('mode-note').textContent = 'Grows to fit the events, with no scrollbar. Works in most website builders.';
       } else {
         code.value = `<iframe src="${esc(embedUrl(o))}" title="Events calendar by Mind Shift Collective" width="100%" height="640" style="border:0;" loading="lazy"></iframe>`;
@@ -191,7 +213,9 @@ const feeds = [
     let timer;
     for (const el of opts) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { clearTimeout(timer); timer = setTimeout(render, el.tagName === 'INPUT' ? 300 : 0); });
     document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener('change', render));
-    $('copy').addEventListener('click', () => { copy(code.value, 'Copied. Paste it into your site.'); track('Calendar embed code copied', { mode: mode(), filters: new URLSearchParams(chosen()).toString() || 'none' }); });
+    const flash = (btn, label) => { const was = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = label; btn.classList.add('done'); clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = was; btn.classList.remove('done'); }, 2200); };
+    $('quickcopy').addEventListener('click', () => { copy(snippet({ limit: '10' }), ''); flash($('quickcopy'), 'Copied ✓'); $('quickstatus').textContent = 'Copied. Now paste it into your site where you want the calendar.'; track('Calendar embed code copied', { mode: 'quick', filters: 'none' }); });
+    $('copy').addEventListener('click', () => { flash($('copy'), 'Copied ✓'); copy(code.value, 'Copied. Paste it into your site where you want the calendar.'); track('Calendar embed code copied', { mode: mode(), filters: new URLSearchParams(chosen()).toString() || 'none' }); });
     $('copylink').addEventListener('click', () => { const o = chosen(); copy(embedUrl(o), 'Link copied.'); track('Calendar embed code copied', { mode: 'link', filters: new URLSearchParams(o).toString() || 'none' }); });
     code.addEventListener('focus', () => code.select());
     for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => { copy(b.dataset.copy, ''); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy link'), 1800); track('Calendar subscribe', { calendar: 'Copy link', feed: b.dataset.copy.split('/').pop() }); });
@@ -219,6 +243,14 @@ const feeds = [
     .sh-modes input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
     .sh-modes input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
     #code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.5; background: var(--ground); width: 100%; resize: vertical; }
+    .sh-quick { margin-top: 14px; flex-wrap: wrap; }
+    .sh-quick .muted { font-size: 15px; }
+    .sh-opt { font-family: var(--sans, inherit); font-size: 13px; font-weight: 400; margin-left: 6px; }
+    .btn.done { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .sh-copy { min-width: 150px; }
+    .sh-qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 32px; }
+    .sh-qs > div { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 15px; }
+    .sh-qs span { color: var(--ink-2); }
     .sh-status { min-height: 1.5em; margin: 0; font-size: 14px; }
     .sh-help summary { cursor: pointer; font-weight: 600; font-size: 15px; }
     .sh-help ul { margin: 10px 0 0; padding-left: 20px; font-size: 15px; display: grid; gap: 4px; }
