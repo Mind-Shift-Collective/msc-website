@@ -1,0 +1,18 @@
+---
+// Hidden copy of the "Request an introduction" form, so Netlify Forms registers "intro-request" at build.
+// The visible form is built by /presenter-series/intro-form.js and posts these same fields.
+// Submissions show in Netlify Forms; an email notification on this form sends them to hello@.
+---
+<form name="intro-request" method="POST" data-netlify="true" netlify-honeypot="ir_website" hidden>
+  <input type="hidden" name="form-name" value="intro-request" />
+  <input name="subject" />
+  <input name="ir_website" />
+  <input name="name" />
+  <input name="email" type="email" />
+  <textarea name="note"></textarea>
+  <input name="presenter" />
+  <input name="talk" />
+  <input name="talk_id" />
+  <input name="page" />
+  <input name="site" />
+</form>
