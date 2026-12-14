@@ -22,6 +22,13 @@
   status = 200
   force = true
 
+# Renamed member profile (Renuka Surujnarain is now Renuka Narain).
+[[redirects]]
+  from = "/members/renuka-surujnarain/*"
+  to = "/members/renuka-narain/"
+  status = 301
+  force = true
+
 # Join-only: the home page shows the join form on every address (including netlify.app).
 # Delete this rule to bring back the full home page.
 [[redirects]]
