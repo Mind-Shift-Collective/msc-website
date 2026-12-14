@@ -56,6 +56,7 @@ const ld = e.start && {
     ? { '@type': 'VirtualLocation', url: e.website }
     : { '@type': 'Place', name: where || e.city, address: e.city },
   description: e.about || e.focus || e.topic,
+  ...(e.image ? { image: `${SITE}${e.image}` } : {}),
   url,
   ...(e.org ? { organizer: { '@type': 'Organization', name: e.org, ...(e.website ? { url: e.website } : {}) } } : {}),
 };
@@ -127,6 +128,7 @@ const crumbs = {
       </div>
 
       <aside class="evp-side">
+        {e.image && <img class="evp-img" src={e.image} alt={e.imageAlt || `${e.name} logo`} width={e.imageWidth || 600} height={e.imageHeight || 600} loading="eager" />}
         <div class="evp-box evp-org">
           <span class="evp-sun" aria-hidden="true"></span>
           <p class="eyebrow">For organizers</p>
@@ -190,6 +192,7 @@ const crumbs = {
     .evp-badge img { flex: 0 0 auto; width: 96px; height: auto; border-radius: 4px; }
     .evp-badge strong { color: var(--forest); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
     .evp-badge:hover strong { color: var(--forest-dark); }
+    .evp-img { display: block; width: 100%; max-width: 320px; height: auto; border-radius: 16px; border: 1px solid var(--line); background: #fff; }
     .evp-more { font-weight: 500; }
     .evp-rel { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
     .evp-rel li { display: grid; gap: 6px; justify-items: start; }

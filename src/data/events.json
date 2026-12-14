@@ -1937,5 +1937,33 @@
    }
   ],
   "going": []
+ },
+ {
+  "id": "psyched-at-davos-2027",
+  "name": "Psyched at Davos",
+  "category": "Psychedelic",
+  "topic": "Psychedelic Science, Policy & Access",
+  "org": "The House for the Mission, sponsored by Spark of Light",
+  "start": "2027-01-19",
+  "end": "2027-01-19",
+  "dateNote": "1 PM to 10 PM local time. Each panel has a follow-up Zoom discussion for attendees.",
+  "city": "Davos, Switzerland",
+  "region": "Europe",
+  "venue": "Venue to be announced",
+  "format": "In person",
+  "group": "",
+  "focus": "Psychedelic science across policy, research, investment and access",
+  "about": "The organizers describe it as a one-day gathering on psychedelic science at the World Economic Forum, aimed at building global collaboration for healing. Panels cover policy and advocacy, business and investment, science and research, veterans and mental health, rollout and access, Indigenous wisdom, and spirituality and consciousness. Confirmed speakers so far: Rick Doblin (MAPS), Paul Stamets (MycoMedica Life Sciences), Dr. Pam Kryskow (Roots to Thrive) and Nurali Aliyev (Spark of Light).",
+  "audience": "Policymakers, researchers, investors, clinicians and advocates",
+  "price": "Not listed; contact the organizers through the event site",
+  "free": false,
+  "website": "https://psychedatdavos.com/",
+  "pick": false,
+  "deadlines": [],
+  "going": [],
+  "image": "/events/images/psyched-at-davos-2027.webp",
+  "imageAlt": "Psyched at Davos logo: two hands shaking between mushrooms and a molecule diagram, above the words Connecting Psychedelic Innovators",
+  "imageWidth": 600,
+  "imageHeight": 574
  }
 ]
