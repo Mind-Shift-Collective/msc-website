@@ -11,7 +11,7 @@ One form covers four paths:
 
 Submissions land in Netlify Forms and the hello@ notification. The subject says
 which path it is, for example "[MSC Directory] New: Listing + company",
-"[MSC Directory] New: Company listing", "[MSC Directory] Update: Listing" or
+"[MSC Directory] New: Company listing", "[MSC Directory] New: Quick company listing (link or deck)", "[MSC Directory] Update: Listing" or
 "[MSC Directory] Removal request". Nothing is published until MSC reviews a
 submission and adds the card to `src/data/members.json` (people) or
 `src/data/companies.json` (organizations).
@@ -102,7 +102,8 @@ information" panel right above them.
 | company_visibility | enum | yes | internal, external | private |
 | company_show[] | enum list | no, all unticked by default | Logo, Website, Description and what it offers, Links to the members who work there | private |
 | consent_company_listing | "I consent" | yes | list the name and ticked items | private |
-| consent_company_authorized | "yes" | yes | authorized, agrees to the Company Listing Consent terms | private |
+| consent_company_authorized | "yes" | yes | can make decisions for the organization, wants it included, agrees to the Company Listing Consent terms | private |
+| company_quick_file, company_quick_note | PDF, Word or PowerPoint (5 MB), string (500) | company quick path: website or file | sent only when "A company only" plus "Just send your website or deck" | **private** (file never published) |
 | company_signature | string (120) | yes | typed full name | private |
 | company_signed_date, company_terms_version | date, "2026-11-15" | hidden | | private |
 | consent_company_matching | "I consent" or empty | no | suggest the organization to people looking for a partner | private |
