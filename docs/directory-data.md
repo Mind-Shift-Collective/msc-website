@@ -11,7 +11,7 @@ One form covers four paths:
 
 Submissions land in Netlify Forms and the hello@ notification. The subject says
 which path it is, for example "[MSC Directory] New: Listing + company",
-"[MSC Directory] New: Company listing", "[MSC Directory] Update: Listing" or
+"[MSC Directory] New: Company listing", "[MSC Directory] New: Quick company listing (link or deck)", "[MSC Directory] Update: Listing" or
 "[MSC Directory] Removal request". Nothing is published until MSC reviews a
 submission and adds the card to `src/data/members.json` (people) or
 `src/data/companies.json` (organizations).
@@ -76,8 +76,7 @@ Visibility: **private** means MSC only, never shown on the site.
 | consent_matching | "I consent" or empty | no | unticked by default | private |
 | match_opt_in | enum | always sent on person paths | members, anyone (only when consent_matching is ticked), none | private |
 | member_status | enum | yes | member, requested, not_yet | private |
-| referred_by | string (80) | no | | private |
-| member_since | year | no | | public |
+| referred_by | string (80) | no | asked only when member_status is requested or not_yet | private |
 | note_to_reviewers | string (500) | no | | private |
 | consent_profile | "I consent" | person paths | show my profile to the audience I chose | private |
 | consent_photo | "I consent" or empty | if a headshot was uploaded | show my headshot | private |
@@ -103,7 +102,8 @@ information" panel right above them.
 | company_visibility | enum | yes | internal, external | private |
 | company_show[] | enum list | no, all unticked by default | Logo, Website, Description and what it offers, Links to the members who work there | private |
 | consent_company_listing | "I consent" | yes | list the name and ticked items | private |
-| consent_company_authorized | "yes" | yes | authorized, agrees to the Company Listing Consent terms | private |
+| consent_company_authorized | "yes" | yes | can make decisions for the organization, wants it included, agrees to the Company Listing Consent terms | private |
+| company_quick_file, company_quick_note | PDF, Word or PowerPoint (5 MB), string (500) | company quick path: website or file | sent only when "A company only" plus "Just send your website or deck" | **private** (file never published) |
 | company_signature | string (120) | yes | typed full name | private |
 | company_signed_date, company_terms_version | date, "2026-11-15" | hidden | | private |
 | consent_company_matching | "I consent" or empty | no | suggest the organization to people looking for a partner | private |
@@ -149,6 +149,7 @@ status, government IDs or money.
 - `focus` is what the directory filters on: expertise plus modalities (leave out "Not modality specific").
 - Leave a link out of the card when the member did not tick it in show_links.
 - Email never goes in members.json. Keep it with the submission (Netlify Forms or the sheet).
+- `memberSince` is not asked on the form. At review, match the submitter's email to the "Accepted" tab of the "MSC Member Applications" sheet and use the year in its "Submitted" column. Members who joined before that sheet (the March 2026 Slack export has no join dates) have no year there: leave it empty or ask Nick.
 - `visibility: "internal"` keeps a member off `/directory`, off their public profile page and out of the sample feed. The site has no members-only view yet, so internal listings are stored but not shown anywhere until member sign-in exists.
 - Uploaded headshots and logos are in the Netlify submission. Save the approved image under `public/members/photos/` or `public/members/logos/`.
 
