@@ -1908,5 +1908,34 @@
   "pick": false,
   "deadlines": [],
   "going": []
+ },
+ {
+  "id": "hollers-horizons-2027",
+  "name": "Hollers & Horizons Symposium",
+  "category": "Psychedelic + mental health",
+  "topic": "Regional Readiness / Responsible Implementation",
+  "org": "UPIKE School of Social Work and the Appalachian Convergence Lab (AppCoLab)",
+  "start": "2027-07-16",
+  "end": "2027-07-17",
+  "dateNote": "Starts Friday afternoon and runs through Saturday evening.",
+  "city": "Pikeville, KY",
+  "region": "United States",
+  "venue": "University of Pikeville campus",
+  "format": "In person",
+  "group": "",
+  "focus": "Regional readiness and responsible implementation of new mental health treatments",
+  "about": "Appalachia's Symposium on Psychedelic Science, Readiness, and Response, and the region's first, growing out of AppCoLab's monthly town halls. Panels, a keynote and a Friday evening reception, with breakouts, vendors and shared meals on Saturday. Confirmed speakers so far: Bryan Hubbard (Americans for Ibogaine) and Hunt Priest (Ligare, Christian Psychedelic Society). CE credit is being explored.",
+  "audience": "Clinicians, researchers, first responders, educators, students, social workers, industry and regulatory professionals, public health, faith and community leaders, funders and recovery organizations",
+  "price": "Early Bird $109; Advance $129; Full Symposium $179; Day pass $99; Student/Nonprofit $129; Volunteer $49",
+  "free": false,
+  "website": "https://appcolab.org/hollers-horizons-symposium",
+  "pick": false,
+  "deadlines": [
+   {
+    "label": "Early Bird ($109) ends",
+    "date": "Jan 31, 2027"
+   }
+  ],
+  "going": []
  }
 ]
