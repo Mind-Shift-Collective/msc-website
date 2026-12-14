@@ -1939,8 +1939,8 @@
   "going": []
  },
  {
-  "id": "psychedelic-science-davos-2027",
-  "name": "Psychedelic Science at Davos",
+  "id": "psyched-at-davos-2027",
+  "name": "Psyched at Davos",
   "category": "Psychedelic",
   "topic": "Psychedelic Science, Policy & Access",
   "org": "The House for the Mission, sponsored by Spark of Light",
@@ -1961,7 +1961,7 @@
   "pick": false,
   "deadlines": [],
   "going": [],
-  "image": "/events/images/psychedelic-science-davos-2027.webp",
+  "image": "/events/images/psyched-at-davos-2027.webp",
   "imageAlt": "Psyched at Davos logo: two hands shaking between mushrooms and a molecule diagram, above the words Connecting Psychedelic Innovators",
   "imageWidth": 600,
   "imageHeight": 574
