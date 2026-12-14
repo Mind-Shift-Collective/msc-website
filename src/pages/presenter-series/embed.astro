@@ -1,0 +1,349 @@
+---
+// The embeddable Presenter Series widget: other websites show this page in an iframe,
+// through /presenter-series/embed.js (auto height) or a plain <iframe>.
+// Build the code at /presenter-series/share/. Standalone page, no site header or footer.
+// Public on the real domain during the soft launch (see the widget rules in netlify.toml).
+//
+// URL options (all optional):
+//   mode        auto (default: newest talks that match the filters) | pick (only the talks in "talks")
+//   talks       comma-separated talk ids, in the order to show them (pick mode)
+//   type        organization type: nonprofit, company, clinic, research, policy, education, funder
+//               (several, comma-separated, means any of them)
+//   topic       a topic slug, for example "integration"
+//   collection  a named group from "collections" in the data, for example a fund's portfolio
+//   q           keywords, all must match
+//   limit       how many talks (auto mode; default 6, 0 = all)
+//   layout      grid (default) | list
+//   theme       light | dark | auto
+//   title       heading; "none" hides it
+//   demo        1 = show the example talks while no real talks are published (builder preview only)
+//   site, frame set by embed.js (host site's domain, id for auto height)
+//
+// Every talk links to the series page and has "Request an introduction" (an email to MSC, which makes
+// the introduction, so presenters' own emails stay private) and share links. The footer credits MSC.
+import { SITE, SERIES_URL, ORG_TYPES, orgTypeLabel, orgTypeOne, slugify, talks, examples, hasTalks, introMail, speakerOf } from '../../lib/presenters.js';
+
+const items = [...talks, ...(hasTalks ? [] : examples)];
+const searchText = (t) => [t.title, t.person, t.role, t.org, t.location, t.tagline, t.offer, ...t.offers, ...t.topics, ...t.orgTypes.map(orgTypeLabel)].join(' ').toLowerCase();
+const palette = ['#752A32', '#231F20', '#D74339', '#24453A', '#3B2F4F'];
+// "Request an introduction": the same email to MSC as on member profiles (see introMail).
+const intro = (t) => introMail(t);
+const kicker = (t) => [t.orgTypes[0] && orgTypeOne(t.orgTypes[0]), t.topics[0]].filter(Boolean).join(' · ');
+const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Presenter Series talks · Mind Shift Collective</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href={SERIES_URL} />
+  <base target="_blank" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&family=DM+Sans:wght@400;500;600&display=swap" />
+  <script is:inline>
+    // Theme before first paint, so a dark site never flashes white.
+    (function () {
+      var t = new URLSearchParams(location.search).get('theme');
+      if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+    })();
+  </script>
+  <!-- Umami Cloud (MSC account): cookieless counts, real domain only. No automatic page views;
+       the script below sends one "Presenter embed view" per load, with the host site. -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="1020bf39-c207-4f6f-a7f4-4b54b48388f2" data-domains="www.mindshiftcollective.net,mindshiftcollective.net" data-auto-track="false"></script>
+</head>
+<body>
+  <div class="ps" id="ps">
+    <header class="ps-head" id="head">
+      <h1 id="title">Five-minute talks from the field</h1>
+      <p class="ps-sub" id="sub">One idea, ten slides, five minutes. From the Mind Shift Collective Presenter Series.</p>
+    </header>
+
+    <div class="ps-list grid" id="list">
+      {items.map((t, i) => (
+        <article class="tk" id={`t-${t.id}`} data-id={t.id} data-title={t.title} data-person={speakerOf(t)} data-org={t.org} data-url={t.url} data-example={t.example ? '1' : undefined} hidden={t.example ? true : undefined}
+          data-types={t.orgTypes.join('|')} data-topics={t.topics.map(slugify).join('|')} data-collections={t.collections.join('|')} data-search={searchText(t)}>
+          {t.videoId ? (
+            <button type="button" class="tk-media play" data-video={t.videoId} aria-label={`Play: ${t.title}, ${speakerOf(t)}`}>
+              <img src={t.thumbnail} alt="" loading="lazy" width="480" height="360" />
+              <span class="tk-play" aria-hidden="true"><svg width="54" height="38" viewBox="0 0 68 48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#FF4930"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span>
+              <span class="tk-dur">5:00</span>
+            </button>
+          ) : t.image ? (
+            <button type="button" class="tk-media img vthumb" data-soon aria-label={`Play: ${t.title}, ${t.org}${t.example ? ' (sample, talk coming soon)' : ''}`}><img src={t.image} alt="" loading="lazy" width="1280" height="720" /><span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="vdur">5 min</span>{t.example && <span class="vtag">Sample</span>}<span class="vsoon" aria-live="polite">This talk is coming soon.</span></button>
+          ) : (
+            <div class="tk-media still" style={`--tc:${t.color || palette[i % palette.length]}`} aria-hidden="true">
+              <span class="tk-word">{t.hero}</span>
+              <span class="tk-dur">5:00</span>
+              {t.example && <span class="tk-ex">Sample</span>}
+              <span class="tk-pip">{t.initials}</span>
+            </div>
+          )}
+          <div class="tk-body">
+            {kicker(t) && <span class="tk-kick">{kicker(t)}</span>}
+            <h2 class="tk-title"><a href={t.url} data-link="talk">{t.title}</a></h2>
+            <p class="tk-by"><strong>{speakerOf(t)}</strong>{t.role && `, ${t.role}`}{t.org && <span> · {t.org}</span>}</p>
+            {t.tagline && <p class="tk-line">{t.tagline}</p>}
+            {t.offers.length > 0 && <p class="tk-offers"><span>Offers</span> {t.offers.join(' · ')}</p>}
+            <div class="tk-acts">
+              <button type="button" class="heart" data-heart={t.id} data-label={t.title} aria-pressed="false" aria-label={`Heart ${t.title}`}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.9 1.3-1.8 3-2.9 5-2.9 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg><span class="hn"></span></button>
+              <a class="tk-intro" href={intro(t)} target="_top" data-link="intro">Request an introduction</a>
+              {t.website && <a class="tk-site" href={t.website} rel="noopener" data-link="website">Website</a>}
+              <span class="tk-share" aria-label={`Share ${t.title}`}>
+                <span class="tk-share-l">Share</span>
+                <a href="#" data-share="linkedin" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.64-1.61-2.64-1.61 0-1.86 1.26-1.86 2.56v4.92h-4z"/></svg></a>
+                <a href="#" data-share="email" target="_top" aria-label="Share by email" title="Share by email"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 5.5h18v13H3z M3.5 6l8.5 7 8.5-7"/></svg></a>
+                <button type="button" data-share="copy" aria-label="Copy link to this talk" title="Copy link"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span class="tk-copied" hidden>Copied</span></button>
+              </span>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="ps-none" id="none" hidden>
+      <span id="none-text">New five-minute talks are on the way. The first ones are being recorded now.</span>
+      <a id="none-link" href={SERIES_URL}>About the Presenter Series</a>
+    </p>
+
+    <footer class="ps-foot">
+      <a class="powered" id="powered" href={SERIES_URL} title="Mind Shift Collective Presenter Series">
+        <span>Powered by</span>
+        <img src={`${SITE}/brand/msc-logo.png`} alt="Mind Shift Collective" width="92" height="20" />
+      </a>
+      <span class="foot-links">
+        <a id="more" href={SERIES_URL}>All talks</a>
+        <a id="present" href={`${SERIES_URL}#present`}>Present your work</a>
+      </span>
+    </footer>
+  </div>
+
+  <script defer src="/presenter-series/hearts.js"></script>
+  <script is:inline define:vars={{ SITE, TYPE_SLUGS }}>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var list = function (v) { return (v || '').split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean); };
+      var opt = {
+        mode: p.get('mode') === 'pick' ? 'pick' : 'auto',
+        talks: list(p.get('talks')),
+        type: list(p.get('type')).filter(function (t) { return TYPE_SLUGS.indexOf(t) >= 0; }),
+        topic: (p.get('topic') || '').trim().toLowerCase(),
+        collection: (p.get('collection') || '').trim().toLowerCase(),
+        q: (p.get('q') || '').trim().toLowerCase(),
+        limit: p.get('limit') === null ? 6 : (parseInt(p.get('limit'), 10) || 0),
+        layout: p.get('layout') === 'list' ? 'list' : 'grid',
+        title: p.get('title'), frame: p.get('frame') || '', demo: p.get('demo') === '1',
+      };
+      var site = (p.get('site') || '').toLowerCase().replace(/[^a-z0-9.-]/g, '');
+      if (!site && document.referrer) { try { site = new URL(document.referrer).hostname; } catch (e) {} }
+      if (!site) site = 'unknown';
+
+      if (opt.title !== null) {
+        var t = opt.title.trim();
+        if (!t || t.toLowerCase() === 'none') document.getElementById('head').hidden = true;
+        else { document.getElementById('title').textContent = t.slice(0, 120); document.getElementById('sub').hidden = true; }
+      }
+      var listEl = document.getElementById('list');
+      listEl.className = 'ps-list ' + opt.layout;
+
+      var all = [].slice.call(document.querySelectorAll('.tk'));
+      var real = all.filter(function (el) { return !el.dataset.example; });
+      var pool = real.length || !opt.demo ? real : all;
+      var words = opt.q ? opt.q.split(/\s+/).filter(Boolean) : [];
+      var has = function (s, v) { return ('|' + (s || '') + '|').indexOf('|' + v + '|') >= 0; };
+      var match = function (el) {
+        var d = el.dataset;
+        if (opt.type.length && !opt.type.some(function (x) { return has(d.types, x); })) return false;
+        if (opt.topic && !has(d.topics, opt.topic)) return false;
+        if (opt.collection && !has(d.collections, opt.collection)) return false;
+        for (var i = 0; i < words.length; i++) if (d.search.indexOf(words[i]) < 0) return false;
+        return true;
+      };
+
+      var shown;
+      if (opt.mode === 'pick') {
+        var byId = {};
+        pool.forEach(function (el) { byId[el.dataset.id] = el; });
+        shown = opt.talks.map(function (id) { return byId[id]; }).filter(Boolean);
+        shown.forEach(function (el) { listEl.appendChild(el); });
+      } else {
+        var hits = pool.filter(match);
+        // Builder preview with example talks only: show the examples rather than an empty box.
+        if (!hits.length && pool !== real) hits = pool;
+        shown = opt.limit ? hits.slice(0, opt.limit) : hits;
+        if (hits.length > shown.length) document.getElementById('more').textContent = 'See all ' + hits.length + ' talks';
+      }
+      all.forEach(function (el) { el.hidden = shown.indexOf(el) < 0; });
+      if (!shown.length) {
+        document.getElementById('none').hidden = false;
+        if (real.length) document.getElementById('none-text').textContent = opt.mode === 'pick' ? 'These talks are not available right now.' : 'No talks match these filters yet. New ones are added often.';
+      }
+
+      // Links back to MSC carry the host site, so visits show by source in Umami.
+      var utm = 'utm_source=' + encodeURIComponent(site) + '&utm_medium=embed&utm_campaign=presenter-series';
+      var tag = function (a) { var h = a.getAttribute('href'); var i = h.indexOf('#'); a.href = (i < 0 ? h : h.slice(0, i)) + (h.indexOf('?') < 0 ? '?' : '&') + utm + (i < 0 ? '' : h.slice(i)); };
+      [].forEach.call(document.querySelectorAll('[data-link="talk"], #powered, #more, #present, #none-link'), tag);
+
+      // Share links: each talk's page, tagged so shares show as their own source.
+      var shareUrl = function (card) { var h = card.dataset.url; var i = h.indexOf('#'); return h.slice(0, i) + '?utm_source=' + encodeURIComponent(site) + '&utm_medium=share&utm_campaign=presenter-series' + h.slice(i); };
+      all.forEach(function (card) {
+        var u = shareUrl(card);
+        var li = card.querySelector('[data-share="linkedin"]');
+        if (li) li.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(u);
+        var em = card.querySelector('[data-share="email"]');
+        if (em) em.href = 'mailto:?subject=' + encodeURIComponent('Worth five minutes: ' + card.dataset.title) + '&body=' + encodeURIComponent('"' + card.dataset.title + '", a five-minute talk' + (card.dataset.person && card.dataset.person !== 'Speaker to be announced' ? ' by ' + card.dataset.person + (card.dataset.org ? ' of ' + card.dataset.org : '') : (card.dataset.org ? ' from ' + card.dataset.org : '')) + ', from the Mind Shift Collective Presenter Series:\n\n' + u + '\n');
+        var intro = card.querySelector('[data-link="intro"]');
+        if (intro && site !== 'unknown') intro.href = intro.getAttribute('href').replace(/(body=[^&]*)/, function (m) { return m + encodeURIComponent('\n(Found on ' + site + ')\n'); });
+      });
+
+      // Counts in Umami (real domain only): one view per load, and each play or click with the host site.
+      var track = function (name, data) { try { window.umami && window.umami.track(name, data); } catch (e) {} };
+      var filters = opt.mode === 'pick' ? 'picked: ' + opt.talks.join(',') : (['type', 'topic', 'collection', 'q'].filter(function (k) { return String(opt[k]); }).map(function (k) { return k + '=' + opt[k]; }).join(', ') || 'none');
+      window.addEventListener('load', function () { track('Presenter embed view', { site: site, mode: opt.mode, filters: filters, talks: String(shown.length) }); });
+      document.addEventListener('click', function (ev) {
+        var soon = ev.target.closest && ev.target.closest('[data-soon]'); if (soon) { soon.classList.toggle('is-soon'); return; }
+        var b = ev.target.closest && ev.target.closest('button.play');
+        if (b) {
+          var card = b.closest('.tk');
+          var f = document.createElement('iframe');
+          f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.video + '?autoplay=1&rel=0&modestbranding=1';
+          f.title = card.dataset.title;
+          f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          f.allowFullscreen = true;
+          var box = document.createElement('div'); box.className = 'tk-media video'; box.appendChild(f);
+          b.replaceWith(box);
+          track('Presenter talk play', { talk: card.dataset.title, id: card.dataset.id, from: 'embed', site: site });
+          return;
+        }
+        var sh = ev.target.closest && ev.target.closest('[data-share]');
+        if (sh) {
+          var sc = sh.closest('.tk');
+          track('Presenter talk share', { via: sh.dataset.share, talk: sc.dataset.title, id: sc.dataset.id, site: site });
+          if (sh.dataset.share === 'copy') {
+            var u = shareUrl(sc);
+            var done = function () { var m = sh.querySelector('.tk-copied'); m.hidden = false; setTimeout(function () { m.hidden = true; }, 1800); };
+            var fallback = function () { var x = document.createElement('textarea'); x.value = u; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); } catch (e) {} x.remove(); done(); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, fallback); else fallback();
+          }
+          return;
+        }
+        var a = ev.target.closest && ev.target.closest('a');
+        if (!a) return;
+        var c = a.closest('.tk');
+        if (a.dataset.link === 'intro') { track('Presenter intro request', { talk: c.dataset.title, id: c.dataset.id, from: 'embed', site: site }); return; }
+        track('Presenter embed link', { link: a.dataset.link || a.id || 'other', talk: c ? c.dataset.title : '', site: site });
+      });
+
+      document.addEventListener('msc-heart', function (ev) { var c = ev.target.closest('.tk'); track(ev.detail.on ? 'Presenter talk heart' : 'Presenter talk unheart', { talk: c ? c.dataset.title : '', id: ev.detail.id, from: 'embed', site: site }); });
+
+      // Tell embed.js how tall the widget is, so the iframe fits without a scrollbar.
+      if (opt.frame && window.parent !== window) {
+        var last = 0;
+        var send = function () {
+          var h = Math.ceil(document.getElementById('ps').getBoundingClientRect().height);
+          if (h !== last) { last = h; window.parent.postMessage({ type: 'msc-talks:height', frame: opt.frame, height: h }, '*'); }
+        };
+        if (window.ResizeObserver) new ResizeObserver(send).observe(document.getElementById('ps'));
+        window.addEventListener('load', send);
+        if (document.fonts) document.fonts.ready.then(send);
+        send();
+      }
+    })();
+  </script>
+
+  <style is:global>
+    :root { --bg: #FFFFFF; --ink: #231F20; --ink-2: #4A4546; --muted: #6B6767; --line: #DCDDD6; --soft: #F4F4F0; --accent: #752A32; --orange: #FF4930; --logo: none; }
+    [data-theme=dark] { --bg: #1E1B1C; --ink: #F1F1EC; --ink-2: #D3D3CC; --muted: #A7A39F; --line: #3A3536; --soft: #2A2627; --accent: #FF8A78; --logo: invert(1); }
+    * { box-sizing: border-box; min-width: 0; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { font-family: "DM Sans", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.45; }
+    [hidden] { display: none !important; }
+    a { color: inherit; }
+    .ps { padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+    .ps-head { margin-bottom: 14px; }
+    .ps-head h1 { font-family: "Fira Sans", system-ui, sans-serif; font-weight: 500; font-size: 20px; line-height: 1.25; margin: 0; }
+    .ps-sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+    .ps-list.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 16px; }
+    .ps-list.list { display: grid; gap: 0; }
+    .tk { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
+    .list .tk { display: grid; grid-template-columns: 200px 1fr; gap: 16px; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0; }
+    .list .tk:first-child { border-top: 0; padding-top: 0; }
+    .list .tk-media { border-radius: 10px; }
+
+    .tk-media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 0; padding: 0; margin: 0; background: #231F20; color: #E0E2D8; font: inherit; }
+    .tk-media img, .tk-media iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+    button.tk-media { cursor: pointer; }
+    .tk-play { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.3)); }
+    button.tk-media:hover .tk-play path:first-child { fill: #231F20; }
+    button.tk-media:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+    .still { background: var(--tc); display: grid; place-items: center; }
+    .still::before { content: ""; position: absolute; width: 130%; aspect-ratio: 900 / 718; left: 50%; top: 50%; translate: -50% -50%; background: #E0E2D8; opacity: .12; -webkit-mask: url("/brand/msc-mark.png") center / contain no-repeat; mask: url("/brand/msc-mark.png") center / contain no-repeat; }
+    .tk-word { position: relative; font-family: "Fira Sans", system-ui, sans-serif; font-weight: 300; font-size: clamp(26px, 6vw, 34px); line-height: 1; }
+    .tk-dur, .tk-ex { position: absolute; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+    .tk-dur { right: 10px; bottom: 10px; background: rgba(35,31,32,.78); color: #E0E2D8; }
+    .tk-ex { left: 10px; top: 10px; border: 1px solid rgba(224,226,216,.6); color: #E0E2D8; }
+    .tk-pip { position: absolute; left: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; background: #E0E2D8; color: #231F20; display: grid; place-items: center; font-weight: 600; font-size: 12px; border: 2px solid var(--orange); }
+
+    .tk-body { padding: 14px 16px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .list .tk-body { padding: 0; }
+    .tk-kick { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+    .tk-title { font-family: "Fira Sans", system-ui, sans-serif; font-weight: 500; font-size: 17px; line-height: 1.25; margin: 0; }
+    .tk-title a { text-decoration: none; }
+    .tk-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .tk-by { margin: 0; font-size: 14px; color: var(--ink-2); }
+    .tk-by strong { font-weight: 600; color: var(--ink); }
+    .tk-line { margin: 0; font-size: 14.5px; }
+    .tk-offers { margin: 0; font-size: 13px; color: var(--ink-2); }
+    .tk-offers span { font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; margin-right: 4px; }
+    .tk-acts { margin: auto 0 0; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; font-size: 14px; }
+    .tk-intro { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14px; text-decoration: none; border: 1.5px solid var(--ink); }
+    .tk-intro:hover { background: transparent; color: var(--ink); }
+    .tk-media.img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .vthumb { cursor: pointer; text-align: left; }
+    .vthumb::after { content: ""; position: absolute; inset: 0; background: rgba(35,31,32,0); transition: background .2s; }
+    .vthumb:hover::after { background: rgba(35,31,32,.1); }
+    .vthumb:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+    .vplay { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1; width: 52px; aspect-ratio: 1; border-radius: 50%; background: rgba(35,31,32,.86); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(35,31,32,.25); transition: transform .2s, background .2s; }
+    .vplay svg { width: 42%; margin-left: 6%; fill: #fff; }
+    .vthumb:hover .vplay { transform: scale(1.08); background: var(--orange); }
+    .vdur { position: absolute; right: 10px; bottom: 10px; z-index: 1; background: rgba(35,31,32,.86); color: #fff; font-size: 11px; font-weight: 600; line-height: 1; padding: 5px 7px; border-radius: 5px; }
+    .vtag { position: absolute; left: 10px; top: 10px; z-index: 1; background: #fff; color: #231F20; font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; box-shadow: 0 1px 4px rgba(35,31,32,.15); }
+    .vsoon { position: absolute; inset: 0; z-index: 2; display: none; place-items: center; padding: 12px; background: rgba(35,31,32,.8); color: #fff; font-size: 15px; font-weight: 500; text-align: center; }
+    .vthumb.is-soon .vsoon { display: grid; }
+    .list .vplay { width: 36px; }
+    .tk-site { display: inline-flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: 999px; color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; border: 1.5px solid var(--line, rgba(0,0,0,.18)); }
+    .tk-site:hover { border-color: var(--ink); }
+    .heart { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; min-width: 38px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line, rgba(0,0,0,.18)); background: transparent; color: var(--ink); font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; }
+    .heart svg path { fill: none; stroke: currentColor; stroke-width: 2; }
+    .heart[aria-pressed="true"] { color: #D74339; border-color: #D74339; }
+    .heart[aria-pressed="true"] svg path { fill: currentColor; }
+    .heart .hn:empty { display: none; }
+    .heart.pop svg { animation: pop .35s ease; }
+    @keyframes pop { 40% { transform: scale(1.3); } }
+    .tk-share { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); }
+    .tk-share-l { font-size: 12px; margin-right: 4px; }
+    .tk-share a, .tk-share button { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; padding: 0; }
+    .tk-share a:hover, .tk-share button:hover { background: var(--soft); color: var(--ink); }
+    .tk-share button:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
+    .tk-copied { position: absolute; bottom: 100%; right: 0; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+
+    .ps-none { color: var(--muted); margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    .ps-none a { color: var(--accent); font-weight: 600; }
+    .ps-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+    .powered { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; }
+    .powered img { height: 20px; width: auto; filter: var(--logo); }
+    .powered:hover span { color: var(--ink); }
+    .foot-links { display: inline-flex; gap: 14px; }
+    .foot-links a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .foot-links a:hover { text-decoration: underline; }
+    a:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 4px; }
+    @media (max-width: 520px) {
+      .ps { padding: 14px 12px 12px; }
+      .list .tk { grid-template-columns: 1fr; gap: 10px; }
+    }
+  </style>
+</body>
+</html>

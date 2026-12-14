@@ -1,0 +1,332 @@
+---
+// "Put the talks on your site": builder for the embeddable Presenter Series widget, plus the
+// open data feed. Same pattern as /events/share/: pick options, see a live preview, copy one snippet.
+// Two ways to choose talks: automatic (newest talks that match filters, updates on its own) or
+// hand-picked (exactly the talks chosen here). Public on the real domain during the soft launch
+// (see the widget rules in netlify.toml).
+//
+// The builder can be pre-set by link, for a partner: ?collection=some-fund, ?type=nonprofit,
+// ?topic=integration, ?mode=pick&talks=id1,id2
+import Base from '../../layouts/Base.astro';
+import Sunburst from '../../components/Sunburst.astro';
+import { SITE, SERIES_URL, ORG_TYPES, slugify, talks, examples, hasTalks, collections, topicsFrom } from '../../lib/presenters.js';
+
+const url = `${SITE}/presenter-series/share/`;
+const pool = hasTalks ? talks : examples;
+const TOPICS = topicsFrom(pool).map((t) => ({ slug: slugify(t), label: t }));
+const COLLECTIONS = collections.filter((c) => hasTalks ? !c.example : true);
+// Groups kept off the public list (a partner not announced yet) still work from their own builder link.
+const LISTED = COLLECTIONS.filter((c) => c.listed);
+const NAMES = Object.fromEntries(COLLECTIONS.map((c) => [c.slug, c.name]));
+const DEFAULT_TITLE = 'Five-minute talks from the field';
+---
+<Base title="Put Presenter Series talks on your site" current="/presenter-series" index canonical={url} description="Show five-minute talks from the Mind Shift Collective Presenter Series on your website: an automatic feed filtered for your audience, or talks you pick. Free, one line of code, plus an open data feed.">
+  <section class="has-sun" style="padding-top:40px;padding-bottom:40px;">
+    <Sunburst side="right" size="min(820px, 70vw)" top="260px" />
+    <div class="wrap stack" style="gap:14px;max-width:1200px;">
+      <p class="eyebrow" style="margin:0;">Share the Presenter Series</p>
+      <h1 style="font-size:clamp(34px,4.5vw,46px);">Put five-minute talks on your site</h1>
+      <p class="lede" style="font-size:18px;">Show talks from the <a href={SERIES_URL}>Presenter Series</a> on your website. Let it fill itself with new talks that fit your audience, such as nonprofits or a topic you care about, or pick the exact talks you want. Videos play right on your page.</p>
+      <div class="sh-how">
+        <div><strong>Free</strong><span>No cost and no sign-up. Small "Powered by Mind Shift Collective" credit.</span></div>
+        <div><strong>Automatic or hand-picked</strong><span>A feed that updates as talks are added, or a fixed set you choose.</span></div>
+        <div><strong>Made for partners</strong><span>Funds and networks can show only the organizations they support.</span></div>
+        <div><strong>Built to connect</strong><span>Every talk has a "Request an introduction" button and one-tap sharing to LinkedIn, email or a link.</span></div>
+      </div>
+      <p class="sh-soon sh-for" id="for-note" hidden></p>
+      {!hasTalks && <p class="sh-soon"><strong>The first talks are being recorded now.</strong> You can set up the widget today. Until talks are published it shows a short "on the way" note, and new talks appear on their own.</p>}
+      <div class="row sh-quick" style="gap:12px;align-items:center;">
+        <button type="button" class="btn" id="quickcopy">Copy the code</button>
+        <a class="btn ghost" href="#build">Customize it first</a>
+        <span class="muted" id="quickstatus" role="status" aria-live="polite">Paste it anywhere on your site. That's it.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="build" style="padding-top:0;padding-bottom:56px;scroll-margin-top:16px;">
+    <div class="wrap sh-grid">
+      <div class="sh-panel">
+        <fieldset>
+          <legend>1. Choose the talks</legend>
+          <div class="pills sh-modes" role="radiogroup" aria-label="How talks are chosen">
+            <label><input type="radio" name="pickmode" value="auto" checked /><span>Automatic feed</span></label>
+            <label><input type="radio" name="pickmode" value="pick" /><span>Hand-pick talks</span></label>
+          </div>
+
+          <div id="auto-box" class="sh-fields">
+            <div class="field wide"><span class="sh-label" id="type-l">Organizations <span class="muted" style="font-weight:400;">(any of these; none means all)</span></span>
+              <div class="sh-chips" role="group" aria-labelledby="type-l">
+                {ORG_TYPES.map((o) => <label class="sh-chip"><input type="checkbox" name="type" value={o.slug} /><span>{o.label}</span></label>)}
+              </div></div>
+            <div class="field"><label for="o-topic">Topic</label>
+              <select id="o-topic" data-k="topic"><option value="">Any topic</option>{TOPICS.map((t) => <option value={t.slug}>{t.label}</option>)}</select></div>
+            {COLLECTIONS.length > 0 && (
+              <div class="field" id="collection-field" hidden={LISTED.length ? undefined : true}><label for="o-collection">Collection</label>
+                <select id="o-collection" data-k="collection"><option value="">All of the series</option>{LISTED.map((c) => <option value={c.slug}>{c.name}{c.example ? ' (example)' : ''}</option>)}</select></div>
+            )}
+            <div class="field wide"><label for="o-q">Keywords <span class="muted" style="font-weight:400;">(optional)</span></label>
+              <input id="o-q" data-k="q" type="text" placeholder="ketamine, veterans, coverage…" autocomplete="off" /></div>
+            <div class="field"><label for="o-limit">How many</label>
+              <select id="o-limit" data-k="limit"><option value="3">Newest 3</option><option value="6" selected>Newest 6</option><option value="9">Newest 9</option><option value="12">Newest 12</option><option value="0">All that match</option></select></div>
+          </div>
+
+          <div id="pick-box" hidden>
+            {!hasTalks && <p class="sh-hint sh-note">No talks are published yet, so these are sample talks. Picks of samples only show in the preview; come back to pick real talks once they're out.</p>}
+            <input id="pick-q" type="search" placeholder="Search by title, person or organization" aria-label="Search talks" autocomplete="off" />
+            <ul class="sh-picks" id="picks">
+              {pool.map((t) => (
+                <li data-search={[t.title, t.person, t.org, ...t.topics].join(' ').toLowerCase()}>
+                  <label><input type="checkbox" name="talk" value={t.id} /><span class="sh-pick-n" aria-hidden="true"></span>
+                    <span><strong>{t.title}</strong><small>{t.person}{t.org && ` · ${t.org}`}</small></span></label>
+                </li>
+              ))}
+            </ul>
+            <p class="muted sh-hint" id="pick-note">Talks show in the order you tick them.</p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Match your site <span class="muted sh-opt">optional</span></legend>
+          <div class="sh-fields">
+            <div class="field"><label for="o-layout">Layout</label>
+              <select id="o-layout" data-k="layout"><option value="grid">Cards</option><option value="list">List</option></select></div>
+            <div class="field"><label for="o-theme">Colors</label>
+              <select id="o-theme" data-k="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Match the visitor's device</option></select></div>
+            <div class="field wide"><label for="o-title">Heading</label>
+              <input id="o-title" data-k="title" type="text" maxlength="120" value={DEFAULT_TITLE} />
+              <span class="muted sh-hint">Leave it empty to show no heading.</span></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Copy the code and paste it into your site</legend>
+          <div class="pills sh-modes" role="radiogroup" aria-label="Kind of code">
+            <label><input type="radio" name="mode" value="script" checked /><span>Auto-fit (recommended)</span></label>
+            <label><input type="radio" name="mode" value="iframe" /><span>iframe only</span></label>
+          </div>
+          <textarea id="code" rows="7" readonly spellcheck="false" aria-label="Embed code"></textarea>
+          <p class="muted sh-hint" id="mode-note"></p>
+          <div class="row" style="gap:10px;">
+            <button type="button" class="btn sh-copy" id="copy">Copy code</button>
+            <button type="button" class="btn ghost" id="copylink">Copy link only</button>
+          </div>
+          <p class="muted sh-status" id="status" role="status" aria-live="polite"></p>
+        </fieldset>
+
+        <details class="sh-help" open>
+          <summary>Where to paste it</summary>
+          <ul>
+            <li><strong>WordPress:</strong> add a Custom HTML block and paste.</li>
+            <li><strong>Squarespace:</strong> add a Code block and paste.</li>
+            <li><strong>Wix:</strong> Add, Embed code, Embed HTML, then paste. If it doesn't show, use the iframe code.</li>
+            <li><strong>Webflow:</strong> drag in an Embed element and paste.</li>
+            <li><strong>Notion, Google Sites and similar:</strong> use "Copy link only" and add it as an embed.</li>
+            <li><strong>Anything else:</strong> paste it into your page's HTML where you want the talks to appear.</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="sh-preview">
+        <div class="row between" style="align-items:baseline;margin-bottom:10px;">
+          <p class="eyebrow" style="margin:0;">Live preview</p>
+          <span class="muted" style="font-size:13px;">This is what your visitors see.</span>
+        </div>
+        {!hasTalks && <p class="sh-demo" id="demo-note">The preview shows sample talks so you can see the look. On your site, real talks appear as they're published.</p>}
+        <div class="sh-stage" id="stage">
+          <iframe id="preview" title="Preview of the embedded talks" src={`/presenter-series/embed/?frame=preview${hasTalks ? '' : '&demo=1'}`} scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0;padding-bottom:56px;">
+    <div class="wrap sh-faq">
+      <p class="eyebrow" style="margin:0 0 8px;">Good to know</p>
+      <div class="sh-qs">
+        <div><strong>Do I need an account?</strong><span>No. Copy the code and paste it. There is nothing to sign up for.</span></div>
+        <div><strong>Automatic or hand-picked?</strong><span>Automatic keeps adding new talks that match your filters. Hand-picked shows only the talks you chose, in your order, and never changes on its own.</span></div>
+        <div><strong>Can we show only our organizations?</strong><span>Yes. Funds, networks and coalitions can have a collection of the organizations they support. <a href="mailto:hello@mindshiftcollective.net?subject=Presenter%20Series%20collection">Write to us</a> and we'll set it up.</span></div>
+        <div><strong>How do introductions work?</strong><span>A visitor presses "Request an introduction" and writes to us. We check fit and introduce them to the presenter, so presenters' emails are never shown.</span></div>
+        <div><strong>Will it slow my site down?</strong><span>No. It loads after your page does, and a video only loads when someone presses play.</span></div>
+        <div><strong>Can I change it later?</strong><span>Yes. Come back here, pick new options and paste the new code over the old one.</span></div>
+        <div><strong>Know someone who should present?</strong><span><a href={`${SERIES_URL}#nominate`}>Recommend them</a>, or <a href={`${SERIES_URL}#present`}>record a talk</a> yourself.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="data" style="padding-top:56px;padding-bottom:64px;">
+    <div class="wrap stack" style="gap:12px;max-width:760px;">
+      <p class="eyebrow" style="margin:0;">Open data feed</p>
+      <h2 style="font-size:30px;">For newsletters, funders and developers</h2>
+      <p style="color:var(--ink-2);">Every published talk as JSON: title, presenter, organization, organization type, topics, collections, what they offer, the video and its page on our site. It updates with every new talk.</p>
+      <p><a class="btn ghost" href="/presenter-series/feed.json" target="_blank" rel="noopener">Open the JSON feed</a></p>
+      <p class="muted" style="margin:0;">Free to use. Please credit the Mind Shift Collective Presenter Series and link each talk to its page (the <code>url</code> field). Questions: <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
+    </div>
+  </section>
+
+  <script define:vars={{ SITE, DEFAULT_TITLE, DEMO: !hasTalks, NAMES }}>
+    const $ = (id) => document.getElementById(id);
+    const opts = [...document.querySelectorAll('[data-k]')];
+    const types = [...document.querySelectorAll('input[name="type"]')];
+    const picks = [...document.querySelectorAll('input[name="talk"]')];
+    const code = $('code');
+    const status = $('status');
+    const preview = $('preview');
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    let order = []; // hand-picked talk ids, in the order ticked
+
+    // Pre-set from the link, for a partner: ?collection=, ?type=, ?topic=, ?q=, ?mode=pick&talks=
+    const pre = new URLSearchParams(location.search);
+    // A partner's own link (?collection=slug) works even when its group is kept off the public list.
+    const preCol = (pre.get('collection') || '').toLowerCase();
+    if (preCol && NAMES[preCol] && $('o-collection')) {
+      const sel = $('o-collection');
+      if (![...sel.options].some((o) => o.value === preCol)) sel.add(new Option(NAMES[preCol], preCol));
+      $('collection-field').hidden = false;
+      if (!pre.get('title')) $('o-title').value = `Five-minute talks from organizations ${NAMES[preCol]} supports`;
+      const note = $('for-note');
+      note.innerHTML = '';
+      const b = document.createElement('strong'); b.textContent = `Set up for ${NAMES[preCol]}.`;
+      note.append(b, ` The widget shows talks from the organizations ${NAMES[preCol]} supports, and new ones appear on their own as they're published.`);
+      note.hidden = false;
+    }
+    if (pre.get('title') !== null) $('o-title').value = pre.get('title');
+    const setVal = (id, v) => { const el = $(id); if (el && v !== null && [...(el.options || [])].some((o) => o.value === v)) el.value = v; };
+    setVal('o-collection', pre.get('collection')); setVal('o-topic', pre.get('topic')); setVal('o-limit', pre.get('limit')); setVal('o-layout', pre.get('layout')); setVal('o-theme', pre.get('theme'));
+    if (pre.get('q')) $('o-q').value = pre.get('q');
+    for (const t of (pre.get('type') || '').split(',')) { const b = types.find((x) => x.value === t.trim()); if (b) b.checked = true; }
+    if (pre.get('mode') === 'pick') {
+      document.querySelector('input[name="pickmode"][value="pick"]').checked = true;
+      for (const id of (pre.get('talks') || '').split(',')) { const b = picks.find((x) => x.value === id.trim()); if (b && !b.checked) { b.checked = true; order.push(b.value); } }
+    }
+
+    const pickMode = () => document.querySelector('input[name="pickmode"]:checked').value;
+    // Chosen options, in the order they appear in the code. Defaults are left out to keep the code short.
+    const chosen = () => {
+      const o = {};
+      if (pickMode() === 'pick') { o.mode = 'pick'; o.talks = order.join(','); }
+      else {
+        const t = types.filter((x) => x.checked).map((x) => x.value);
+        if (t.length) o.type = t.join(',');
+        for (const k of ['topic', 'collection', 'q', 'limit']) { const el = document.querySelector(`[data-k="${k}"]`); const v = el ? el.value.trim() : ''; if (v && !(k === 'limit' && v === '6')) o[k] = v; }
+      }
+      const layout = $('o-layout').value; if (layout !== 'grid') o.layout = layout;
+      const theme = $('o-theme').value; if (theme !== 'light') o.theme = theme;
+      const title = $('o-title').value.trim(); if (title !== DEFAULT_TITLE) o.title = title || 'none';
+      return o;
+    };
+    const mode = () => document.querySelector('input[name="mode"]:checked').value;
+    const embedUrl = (o, base = SITE) => `${base}/presenter-series/embed/${Object.keys(o).length ? '?' + new URLSearchParams(o) : ''}`;
+    const snippet = (o) => {
+      const attrs = Object.entries(o).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
+      return `<div data-msc-talks${attrs}>\n  <a href="${SITE}/presenter-series/">Five-minute talks from the Mind Shift Collective Presenter Series</a>\n</div>\n<script src="${SITE}/presenter-series/embed.js" async></` + `script>`;
+    };
+
+    function render() {
+      const isPick = pickMode() === 'pick';
+      $('auto-box').hidden = isPick; $('pick-box').hidden = !isPick;
+      picks.forEach((b) => { b.closest('label').querySelector('.sh-pick-n').textContent = b.checked ? String(order.indexOf(b.value) + 1) : ''; });
+      $('pick-note').textContent = order.length ? `${order.length} picked. They show in the order you ticked them.` : 'Tick the talks to show. They show in the order you tick them.';
+      const o = chosen();
+      if (mode() === 'script') {
+        code.value = snippet(o);
+        $('mode-note').textContent = 'Grows to fit the talks, with no scrollbar. Works in most website builders.';
+      } else {
+        code.value = `<iframe src="${esc(embedUrl(o))}" title="Presenter Series talks by Mind Shift Collective" width="100%" height="720" style="border:0;" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen></iframe>`;
+        $('mode-note').textContent = 'For sites that block scripts. Fixed height of 720 pixels; change the number to fit, and longer lists scroll inside.';
+      }
+      const src = embedUrl({ ...o, frame: 'preview', ...(DEMO ? { demo: '1' } : {}) }, '');
+      if (preview.getAttribute('src') !== src) preview.setAttribute('src', src);
+      $('stage').classList.toggle('dark', o.theme === 'dark');
+      status.textContent = '';
+    }
+
+    // Fit the preview to the widget's height.
+    window.addEventListener('message', (ev) => {
+      const d = ev.data;
+      if (ev.source === preview.contentWindow && d && d.type === 'msc-talks:height' && d.frame === 'preview') preview.style.height = `${d.height + 2}px`;
+    });
+
+    const track = (name, data) => { try { window.umami?.track(name, data); } catch {} };
+    async function copy(text, done) {
+      try { await navigator.clipboard.writeText(text); }
+      catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      status.textContent = done;
+    }
+    const flash = (btn, label) => { const was = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = label; btn.classList.add('done'); clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = was; btn.classList.remove('done'); }, 2200); };
+    const summary = (o) => new URLSearchParams(o).toString() || 'none';
+
+    let timer;
+    for (const el of opts) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { clearTimeout(timer); timer = setTimeout(render, el.tagName === 'INPUT' ? 300 : 0); });
+    for (const b of types) b.addEventListener('change', render);
+    for (const b of picks) b.addEventListener('change', () => { order = order.filter((id) => id !== b.value); if (b.checked) order.push(b.value); render(); });
+    $('pick-q').addEventListener('input', () => { const q = $('pick-q').value.trim().toLowerCase(); for (const li of document.querySelectorAll('#picks li')) li.hidden = q && !li.dataset.search.includes(q); });
+    document.querySelectorAll('input[name="mode"], input[name="pickmode"]').forEach((r) => r.addEventListener('change', render));
+    $('quickcopy').addEventListener('click', () => { const o = pre.get('collection') ? { collection: pre.get('collection') } : {}; copy(snippet(o), ''); flash($('quickcopy'), 'Copied ✓'); $('quickstatus').textContent = 'Copied. Now paste it into your site where you want the talks.'; track('Presenter embed code copied', { mode: 'quick', filters: summary(o) }); });
+    $('copy').addEventListener('click', () => { if (pickMode() === 'pick' && !order.length) { status.textContent = 'Tick at least one talk first.'; return; } flash($('copy'), 'Copied ✓'); copy(code.value, 'Copied. Paste it into your site where you want the talks.'); track('Presenter embed code copied', { mode: mode(), filters: summary(chosen()) }); });
+    $('copylink').addEventListener('click', () => { const o = chosen(); copy(embedUrl(o), 'Link copied.'); track('Presenter embed code copied', { mode: 'link', filters: summary(o) }); });
+    code.addEventListener('focus', () => code.select());
+    render();
+  </script>
+
+  <style>
+    .sh-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 32px; margin-top: 6px; }
+    .sh-how > div { display: grid; gap: 2px; border-top: 1px solid var(--gold); padding-top: 10px; }
+    .sh-how span { color: var(--ink-2); font-size: 15px; }
+    .sh-soon { margin: 4px 0 0; padding: 12px 16px; border-left: 3px solid var(--gold); background: var(--surface); border-radius: 0 12px 12px 0; font-size: 15px; max-width: 760px; }
+    .sh-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+    .sh-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 24px; }
+    .sh-panel fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .sh-panel legend { font-family: var(--serif); font-size: 20px; font-weight: 500; padding: 0; margin-bottom: 12px; }
+    .sh-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+    .sh-fields[hidden], #pick-box[hidden] { display: none; }
+    .sh-fields .field { flex: none; gap: 6px; }
+    .sh-fields .wide { grid-column: 1 / -1; }
+    .sh-fields select, .sh-fields input, #pick-q { width: 100%; }
+    .sh-label { font-size: 14px; font-weight: 600; }
+    .sh-hint { font-size: 13px; margin: 0; }
+    .sh-note { margin-bottom: 10px; }
+    .sh-modes, .sh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sh-modes label, .sh-chip { font-weight: 500; cursor: pointer; }
+    .sh-modes input, .sh-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .sh-modes span, .sh-chip span { display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; background: var(--ground); }
+    .sh-chip span { padding: 6px 13px; }
+    .sh-modes input:checked + span, .sh-chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .sh-chip input:checked + span::before { content: "✓ "; }
+    .sh-modes input:focus-visible + span, .sh-chip input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .sh-picks { list-style: none; margin: 10px 0 6px; padding: 0; max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--ground); }
+    .sh-picks li + li { border-top: 1px solid var(--line); }
+    .sh-picks label { display: grid; grid-template-columns: auto 22px 1fr; gap: 10px; align-items: center; padding: 10px 12px; cursor: pointer; font-weight: 400; }
+    .sh-picks label:hover { background: var(--surface); }
+    .sh-picks strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+    .sh-picks small { display: block; color: var(--muted); font-size: 13px; }
+    .sh-pick-n { font-size: 13px; font-weight: 700; color: var(--gold-text); text-align: center; }
+    #code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.5; background: var(--ground); width: 100%; resize: vertical; }
+    .sh-quick { margin-top: 14px; flex-wrap: wrap; }
+    .sh-quick .muted { font-size: 15px; }
+    .sh-opt { font-family: var(--sans, inherit); font-size: 13px; font-weight: 400; margin-left: 6px; }
+    .btn.done { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .sh-copy { min-width: 150px; }
+    .sh-qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 32px; }
+    .sh-qs > div { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 15px; align-content: start; }
+    .sh-qs span { color: var(--ink-2); }
+    .sh-status { min-height: 1.5em; margin: 0; font-size: 14px; }
+    .sh-help summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+    .sh-help ul { margin: 10px 0 0; padding-left: 20px; font-size: 15px; display: grid; gap: 4px; }
+    .sh-preview { position: sticky; top: 24px; }
+    .sh-demo { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+    .sh-stage { background: #fff; border: 1px dashed var(--line); border-radius: 20px; padding: 24px; transition: background .2s ease; }
+    .sh-stage.dark { background: #141213; }
+    .sh-stage iframe { display: block; width: 100%; height: 720px; border: 0; background: transparent; }
+    code { font-size: 14px; background: var(--ground); padding: 1px 6px; border-radius: 6px; }
+    @media (max-width: 960px) {
+      .sh-grid { grid-template-columns: 1fr; gap: 32px; }
+      .sh-preview { position: static; }
+    }
+    @media (max-width: 520px) {
+      .sh-fields { grid-template-columns: 1fr; }
+      .sh-panel { padding: 20px; }
+      .sh-stage { padding: 12px; }
+    }
+  </style>
+</Base>

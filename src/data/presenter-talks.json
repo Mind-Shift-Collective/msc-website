@@ -3,7 +3,11 @@
     "To add a talk: copy the block in \"template\", paste it at the TOP of \"talks\" (newest first), and fill it in.",
     "Required: youtube (paste the full YouTube link), title, person, org. Everything else is optional; leave it out if you don't have it.",
     "The newest talk is shown large at the top unless another talk has \"featured\": true.",
-    "While \"talks\" is empty, the page shows the \"examples\" below, labeled as examples."
+    "While \"talks\" is empty, the page shows the \"examples\" below, labeled as examples.",
+    "For the embeddable widget (/presenter-series/share/), each talk can also have: \"orgTypes\" (any of nonprofit, company, clinic, research, policy, education, funder), \"topics\" (a short list, for example [\"Ketamine\", \"Veterans\"]) and \"collections\" (slugs from \"collections\" below). If \"orgTypes\" is left out, it is guessed from \"stage\" (Nonprofit, Clinic, or Seed and other funding stages for companies).",
+    "To give a partner, such as a fund, a widget of only its own organizations: add an entry to \"collections\" (for example \"some-fund\": {\"name\": \"Some Fund\"}) and add \"some-fund\" to the \"collections\" list of each of its talks. Its builder link is then /presenter-series/share/?collection=some-fund.",
+    "Optional \"website\" (the organization's own site) shows under Connect with \"Request an introduction\". Leave \"person\" empty until a speaker is confirmed; cards then say \"Speaker to be announced\".",
+    "Optional \"image\": a still for talks without a video yet, such as a title slide made from the presenter template."
   ],
   "template": {
     "youtube": "https://www.youtube.com/watch?v=VIDEO_ID",
@@ -21,92 +25,131 @@
     ],
     "lens": "Clinical",
     "stage": "Seed",
-    "location": "City, ST"
+    "location": "City, ST",
+    "orgTypes": [
+      "company"
+    ],
+    "topics": [
+      "Topic"
+    ],
+    "collections": [],
+    "website": "https://example.org"
+  },
+  "collections": {
+    "_note": "Named groups for the widget. \"example\": true entries are only used in the builder preview while there are no real talks. \"listed\": false keeps a group out of the builder's public list and the feed's filter list; its own builder link (/presenter-series/share/?collection=slug) still works.",
+    "example-fund": {
+      "name": "Example fund",
+      "example": true
+    },
+    "getpsychedfund": {
+      "name": "GetPsychedFund",
+      "listed": false
+    }
   },
   "talks": [],
   "examples": [
     {
-      "slug": "meridian-year-one",
+      "slug": "safar-beyond-the-session",
       "featured": true,
-      "title": "What state programs taught us in year one",
-      "person": "Dr. Lena Marsh",
-      "role": "Director",
-      "org": "Meridian Policy Lab",
-      "hero": "Meridian",
-      "initials": "LM",
-      "mono": "M",
-      "location": "Washington, DC",
-      "lens": "Policy",
+      "title": "Go beyond the session",
+      "person": "",
+      "role": "",
+      "org": "Safar",
+      "hero": "Safar",
+      "initials": "SA",
+      "mono": "S",
+      "lens": "Integration",
+      "stage": "Public benefit corporation",
+      "month": "Sample",
+      "tagline": "Transformation doesn't end when the session does. Support for clients between psychedelic therapy sessions.",
+      "offer": "A continuity of care platform with client check-ins and daily outcome tracking between sessions, for practitioners, clinics and retreat centers.",
+      "offers": [
+        "Practitioner tools",
+        "Outcome tracking"
+      ],
+      "website": "https://www.joinsafar.com/",
+      "bg": "#0E1727",
+      "accent": "#E8944A",
+      "orgTypes": [
+        "company"
+      ],
+      "topics": [
+        "Integration",
+        "Outcomes"
+      ],
+      "collections": [
+        "example-fund"
+      ],
+      "image": "/presenter-series/samples/safar.jpg"
+    },
+    {
+      "slug": "sabba-teams-ready-on-day-one",
+      "title": "Teams ready on day one",
+      "person": "",
+      "role": "",
+      "org": "Sabba Collective",
+      "hero": "Sabba",
+      "initials": "SC",
+      "mono": "S",
+      "lens": "Workforce",
+      "stage": "Public benefit corporation",
+      "month": "Sample",
+      "tagline": "Breakthrough medicines require teams ready on day one. Simulation training for clinical teams.",
+      "offer": "Simulation training where clinicians practice the hard moments with lifelike patients, plus courses and university curricula. Partner pilots are open now.",
+      "offers": [
+        "Clinical simulation",
+        "University curricula"
+      ],
+      "website": "https://www.sabba.com",
+      "bg": "#1B2D31",
+      "accent": "#C9A25A",
+      "orgTypes": [
+        "education",
+        "company"
+      ],
+      "topics": [
+        "Training",
+        "Psilocybin"
+      ],
+      "collections": [
+        "example-fund"
+      ],
+      "image": "/presenter-series/samples/sabba.jpg"
+    },
+    {
+      "slug": "pearl-trauma-care-mainstream",
+      "title": "Bringing trauma treatment into mainstream practice",
+      "person": "",
+      "role": "",
+      "org": "The Pearl Psychedelic Institute",
+      "hero": "Pearl",
+      "initials": "PI",
+      "mono": "P",
+      "location": "Waynesville, NC",
+      "lens": "Clinical",
       "stage": "Nonprofit",
-      "month": "Nov 2026",
-      "tagline": "Lessons from the first year of state psilocybin programs",
-      "offer": "Year-one data from state programs, open to county health officers and clinic operators who want to compare notes.",
+      "month": "Sample",
+      "tagline": "Clinical care, research and clinician training for trauma, from a nonprofit clinic in Western North Carolina.",
+      "offer": "Trainings and mentoring for clinicians, and care for veterans, first responders, healthcare workers and community members.",
       "offers": [
-        "Program data",
-        "Policy briefings"
+        "Clinician training",
+        "Clinical care"
       ],
-      "bg": "#24453A",
-      "accent": "#C8754A"
-    },
-    {
-      "slug": "riverbend-ibogaine",
-      "title": "Ibogaine's next decade starts in the clinic",
-      "person": "Dr. Omar Ellison",
-      "role": "Medical Director",
-      "org": "Riverbend Clinic",
-      "hero": "Riverbend",
-      "initials": "OE",
-      "mono": "R",
-      "location": "Austin, TX",
-      "lens": "Clinical",
-      "stage": "Clinic",
-      "tagline": "Ibogaine treatment with cardiac monitoring built in",
-      "offers": [
-        "Cardiac safety protocol",
-        "Clinician training"
+      "website": "https://pearlpsychedelicinstitute.org",
+      "bg": "#4A5578",
+      "accent": "#A8956A",
+      "orgTypes": [
+        "nonprofit",
+        "clinic",
+        "research"
       ],
-      "bg": "#24453A",
-      "accent": "#C9A227"
-    },
-    {
-      "slug": "clearpath-coverage",
-      "title": "Coverage before approval",
-      "person": "Priya Natarajan",
-      "role": "VP, Network Strategy",
-      "org": "Clearpath Health",
-      "hero": "Clearpath",
-      "initials": "PN",
-      "mono": "C",
-      "location": "Denver, CO",
-      "lens": "Payers",
-      "stage": "Seed",
-      "tagline": "Billing codes and payer pilots for psychedelic care",
-      "offers": [
-        "Billing code guide",
-        "Payer pilot playbook"
+      "topics": [
+        "Trauma",
+        "Ketamine",
+        "Training"
       ],
-      "bg": "#2E5E4E",
-      "accent": "#8E7CC3"
-    },
-    {
-      "slug": "kindred-integration",
-      "title": "The integration gap nobody bills for",
-      "person": "Jonah Weaver, LCSW",
-      "role": "Founder",
-      "org": "Kindred Integration",
-      "hero": "Kindred",
-      "initials": "JW",
-      "mono": "K",
-      "location": "Portland, OR",
-      "lens": "Clinical",
-      "stage": "Pre-seed",
-      "tagline": "Thirty days of integration support after every session",
-      "offers": [
-        "Integration program",
-        "Outcomes data"
-      ],
-      "bg": "#3B2F4F",
-      "accent": "#C9A227"
+      "collections": [],
+      "image": "/presenter-series/samples/pearl.jpg"
     }
   ]
 }
