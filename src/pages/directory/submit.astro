@@ -59,11 +59,6 @@ const guidelinesUrl = '/community-guidelines';
           <div><strong>Change or remove it any time</strong><span>Use "Update" or "Remove" at the top of this form, or email hello@mindshiftcollective.net.</span></div>
         </div>
 
-        <div class="ds-preview-wrap">
-          <p class="eyebrow" style="margin:8px 0 10px;">Your card, as you type</p>
-          <div class="card ds-card" data-preview aria-live="polite"></div>
-        </div>
-
         <div class="ds-share">
           <strong>Share this form</strong>
           <span>Know someone, or a company, that belongs here? Send them the link.</span>
@@ -74,6 +69,11 @@ const guidelinesUrl = '/community-guidelines';
             <a class="ds-chipbtn" href={shareMail}>Email it</a>
           </div>
           <small class="ds-hint" id="ds-share-msg" aria-live="polite"></small>
+        </div>
+        <div class="ds-preview-wrap">
+          <p class="ds-live"><span class="ds-dot" aria-hidden="true"></span><span class="ds-live-t">Your card, live as you type</span></p>
+          <div class="ds-cards" data-preview aria-live="polite"></div>
+          <small class="ds-hint ds-live-h">This is how your card looks in the directory.</small>
         </div>
       </aside>
 
@@ -369,12 +369,6 @@ const guidelinesUrl = '/community-guidelines';
         <div class="field"><label for="d-note">Anything else for the reviewers <small>(optional, not shown)</small></label><textarea id="d-note" name="note_to_reviewers" rows="2" maxlength="500"></textarea></div>
         </div>
 
-        <div data-show="full">
-        <div class="ds-preview-mobile">
-          <p class="eyebrow" style="margin:8px 0 10px;">Your card preview</p>
-          <div class="card ds-card" data-preview></div>
-        </div>
-        </div>
 
         <div class="ds-group" data-show="full quick company">
         <h2 class="ds-h"><span></span> Your choices</h2>
@@ -412,6 +406,12 @@ const guidelinesUrl = '/community-guidelines';
         <button class="btn ds-go" type="submit" style="align-self:flex-start;"><span id="d-submit">Send for review</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <p class="muted" style="margin:0;font-size:13px;" id="d-after">We review listings by hand, usually within a week, and email you when it goes live.</p>
       </form>
+      <button type="button" class="ds-peek" id="ds-peek" aria-haspopup="dialog" aria-controls="ds-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>See your card</button>
+      <dialog class="ds-sheet" id="ds-sheet" aria-label="Your card preview">
+        <div class="ds-sheet-head"><p class="ds-live" style="margin:0;"><span class="ds-dot" aria-hidden="true"></span><span class="ds-live-t">Your card, live as you type</span></p><button type="button" class="ds-sheet-x" id="ds-sheet-x" aria-label="Close preview">&times;</button></div>
+        <div class="ds-cards" data-preview></div>
+        <button type="button" class="ds-chipbtn" id="ds-sheet-back" style="align-self:center;">Back to the form</button>
+      </dialog>
     </div>
   </section>
 
@@ -457,7 +457,10 @@ const guidelinesUrl = '/community-guidelines';
         field.disabled = !!field.closest('.is-off, .ref-shut');
       }
       form.classList.toggle('is-quick', mode === 'quick');
-      document.querySelector('.ds-side')?.classList.toggle('no-preview', mode !== 'full');
+      // The live preview shows the person card (full form) and the company card (when a company is listed).
+      const anyCard = mode === 'full' || s.has('colist');
+      document.querySelector('.ds-side')?.classList.toggle('no-preview', !anyCard);
+      document.getElementById('ds-peek')?.classList.toggle('is-shut', !anyCard);
       // Words that change between a person and a company.
       const co = mode === 'company';
       form.querySelectorAll<HTMLElement>('.ds-t').forEach((t) => { t.textContent = (co ? t.dataset.company : t.dataset.person) || ''; });
@@ -544,9 +547,17 @@ const guidelinesUrl = '/community-guidelines';
       up();
     }
 
+    // Phones: a floating button opens the live card in a bottom sheet.
+    const sheet = document.getElementById('ds-sheet') as HTMLDialogElement | null;
+    const closeSheet = () => sheet?.close();
+    document.getElementById('ds-peek')?.addEventListener('click', () => { if (sheet && !sheet.open) sheet.showModal(); });
+    document.getElementById('ds-sheet-x')?.addEventListener('click', closeSheet);
+    document.getElementById('ds-sheet-back')?.addEventListener('click', closeSheet);
+    sheet?.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+
     // Live card preview, built the same way as the directory card.
     const previews = [...document.querySelectorAll<HTMLElement>('[data-preview]')];
-    let photoUrl = '';
+    let photoUrl = '', logoUrl = '';
     const el = (tag: string, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
     function render() {
       const first = $('d-first').value.trim(), last = $('d-last').value.trim();
@@ -559,25 +570,68 @@ const guidelinesUrl = '/community-guidelines';
       const focusList = [...checked('modalities[]').filter((x) => x !== 'Not modality specific'), ...checked('expertise[]'), $('d-focusother').value.trim()].filter(Boolean);
       const works = [1, 2, 3].map((n) => $(`d-w${n}-title`).value.trim()).filter(Boolean);
       const showPhoto = photoUrl && $('d-photo-ok').checked;
+      const s = state();
+      const personOn = s.has('full'), coOn = s.has('colist');
+      const both = personOn && coOn;
+      const orgName = $('d-org').value.trim();
+      const coType = ($('c-type') as unknown as HTMLSelectElement).value;
+      const coSub = [coType, $('c-hq').value.trim()].filter(Boolean).join(' · ');
+      const coAreas = checked('company_areas[]');
+      const coLooking = checked('company_looking_for[]');
+      const coOffers = $('c-offers').value.trim();
+      const coSite = $('d-orgsite').value.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+      const showLogo = logoUrl && checked('company_show[]').includes('Logo');
+      const coInitials = orgName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'CO';
+      document.querySelectorAll<HTMLElement>('.ds-live-t').forEach((n) => { n.textContent = both ? 'Your cards, live as you type' : coOn && !personOn ? 'Company card, live as you type' : 'Your card, live as you type'; });
+      document.querySelectorAll<HTMLElement>('.ds-live-h').forEach((n) => { n.textContent = both ? 'How you and your organization look in the directory.' : coOn && !personOn ? 'How the organization looks in the directory.' : 'This is how your card looks in the directory.'; });
       for (const p of previews) {
-        const av = el('div', 'avatar');
-        av.setAttribute('aria-hidden', 'true');
-        if (showPhoto) { const img = document.createElement('img'); img.src = photoUrl; img.alt = ''; av.append(img); } else av.textContent = initials;
-        const who = el('div');
-        who.append(el('div', 'ds-name', name + (cred ? `, ${cred}` : '')), el('div', 'muted', [sub, place].filter(Boolean).join(' · ') || 'Title, organization · City'));
-        const top = el('div', 'row');
-        top.style.cssText = 'gap:14px;flex-wrap:nowrap;';
-        top.append(av, who);
-        const head = el('p', 'ds-head', $('d-headline').value.trim() || 'Your one-line headline appears here.');
-        const chips = el('div', 'row');
-        chips.style.gap = '6px';
-        roleList.forEach((r) => chips.append(el('span', 'chip solid', r)));
-        focusList.forEach((f) => chips.append(el('span', 'chip', f)));
-        const foot = el('div', 'ds-foot');
-        if (works.length) foot.append(el('div', '', `Work · ${works.join(' · ')}`));
-        const open = checked('open_to[]');
-        if (open.length) foot.append(el('div', '', `Open to · ${open.join(', ')}`));
-        p.replaceChildren(top, head, ...(chips.childElementCount ? [chips] : []), ...(foot.childElementCount ? [foot] : []));
+        const out: HTMLElement[] = [];
+        if (personOn) {
+          const card = el('div', 'card ds-card');
+          const av = el('div', 'avatar');
+          av.setAttribute('aria-hidden', 'true');
+          if (showPhoto) { const img = document.createElement('img'); img.src = photoUrl; img.alt = ''; av.append(img); } else av.textContent = initials;
+          const who = el('div');
+          who.append(el('div', 'ds-name', name + (cred ? `, ${cred}` : '')), el('div', 'muted', [sub, place].filter(Boolean).join(' · ') || 'Title, organization · City'));
+          const top = el('div', 'row');
+          top.style.cssText = 'gap:14px;flex-wrap:nowrap;';
+          top.append(av, who);
+          const head = el('p', 'ds-head', $('d-headline').value.trim() || 'Your one-line headline appears here.');
+          const chips = el('div', 'row');
+          chips.style.gap = '6px';
+          roleList.forEach((r) => chips.append(el('span', 'chip solid', r)));
+          focusList.forEach((f) => chips.append(el('span', 'chip', f)));
+          const foot = el('div', 'ds-foot');
+          if (works.length) foot.append(el('div', '', `Work · ${works.join(' · ')}`));
+          const open = checked('open_to[]');
+          if (open.length) foot.append(el('div', '', `Open to · ${open.join(', ')}`));
+          card.append(top, head, ...(chips.childElementCount ? [chips] : []), ...(foot.childElementCount ? [foot] : []));
+          if (both) out.push(el('p', 'ds-cardtag', 'You'));
+          out.push(card);
+        }
+        if (coOn) {
+          const card = el('div', 'card ds-card');
+          const av = el('div', 'avatar ds-logo');
+          av.setAttribute('aria-hidden', 'true');
+          if (showLogo) { const img = document.createElement('img'); img.src = logoUrl; img.alt = ''; av.append(img); } else av.textContent = coInitials;
+          const who = el('div');
+          who.append(el('div', 'ds-name', orgName || 'Organization name'), el('div', 'muted', coSub || 'Type · Based in'));
+          const top = el('div', 'row');
+          top.style.cssText = 'gap:14px;flex-wrap:nowrap;';
+          top.append(av, who);
+          const head = el('p', 'ds-head', $('d-orgline').value.trim() || 'What it does, in one line, appears here.');
+          const chips = el('div', 'row');
+          chips.style.gap = '6px';
+          coAreas.slice(0, 5).forEach((a) => chips.append(el('span', 'chip', a)));
+          const foot = el('div', 'ds-foot');
+          if (coOffers) foot.append(el('div', '', `Offers · ${coOffers}`));
+          if (coLooking.length) foot.append(el('div', '', `Looking for · ${coLooking.join(', ')}`));
+          if (coSite) foot.append(el('div', '', coSite));
+          card.append(top, head, ...(chips.childElementCount ? [chips] : []), ...(foot.childElementCount ? [foot] : []));
+          if (both) out.push(el('p', 'ds-cardtag', 'Your organization'));
+          out.push(card);
+        }
+        p.replaceChildren(...out);
       }
     }
     form.addEventListener('input', render);
@@ -602,7 +656,11 @@ const guidelinesUrl = '/community-guidelines';
       photoUrl = f ? URL.createObjectURL(f) : '';
       render();
     });
-    fileCheck('d-logo', 'd-logo-msg', (f) => /^image\/(jpeg|png|webp|svg\+xml)$/.test(f.type), 'Please choose a JPG, PNG, WebP or SVG image under 5 MB.');
+    fileCheck('d-logo', 'd-logo-msg', (f) => /^image\/(jpeg|png|webp|svg\+xml)$/.test(f.type), 'Please choose a JPG, PNG, WebP or SVG image under 5 MB.', (f) => {
+      if (logoUrl) URL.revokeObjectURL(logoUrl);
+      logoUrl = f ? URL.createObjectURL(f) : '';
+      render();
+    });
     fileCheck('cq-file', 'cq-file-msg', (f) => /\.(pdf|docx?|pptx?)$/i.test(f.name), 'Please choose a PDF, Word or PowerPoint file under 5 MB.');
     fileCheck('q-cv', 'q-cv-msg', (f) => /\.(pdf|docx?)$/i.test(f.name), 'Please choose a PDF or Word file under 5 MB.');
 
@@ -684,7 +742,7 @@ const guidelinesUrl = '/community-guidelines';
 
   <style>
     .ds-layout { gap: 40px; align-items: flex-start; }
-    .ds-side { flex: 1 1 320px; min-width: 0; gap: 12px; font-size: 15px; position: sticky; top: 24px; }
+    .ds-side { flex: 1 1 320px; min-width: 0; gap: 12px; font-size: 15px; align-self: stretch; }
     .ds-form { flex: 999 1 560px; min-width: 0; }
     .ds-form b { color: var(--gold-text); font-weight: 600; }
     .ds-h { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 500; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -745,12 +803,7 @@ const guidelinesUrl = '/community-guidelines';
     .ds-chipbtn { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-2, #C8C9C2); background: #fff; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; cursor: pointer; }
     .ds-chipbtn:hover { border-color: var(--ink); color: var(--ink); }
     #ds-share-msg { word-break: break-all; }
-    .ds-preview-mobile { display: none; }
-    @media (max-width: 900px) {
-      .ds-side { position: static; }
-      .ds-preview-wrap { display: none; }
-      .ds-preview-mobile { display: block; }
-    }
+    @media (max-width: 900px) { .ds-preview-wrap { display: none; } }
     .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .mode { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid #C8C9C2; border-radius: 14px; background: var(--surface, #fff); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
     .mode:hover { border-color: var(--ink); }
@@ -801,5 +854,29 @@ const guidelinesUrl = '/community-guidelines';
       .modes.reqs .req .req-ic { grid-row: span 2; margin: 0; }
     }
     @media (prefers-reduced-motion: reduce) { .modes.reqs .req, .req-ic, .who-ic, .ds-go, .ds-go svg { transition: none; } .modes.reqs .req:hover, .ds-go:hover { transform: none; } .req:has(input:checked) .req-ic, .who:has(input:checked) .who-ic { transform: none; } }
+    /* Live preview: sticky beside the form on wide screens, a pinned button and sheet on phones */
+    .ds-preview-wrap { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding: 16px; border-radius: 18px; background: linear-gradient(160deg, #FFF4F1, #EAEBE4 70%); border: 1px solid #F2C6BE; box-shadow: 0 10px 28px rgba(117, 42, 50, .10); }
+    .ds-cards { display: flex; flex-direction: column; gap: 10px; }
+    .ds-cardtag { margin: 2px 0 -4px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+    .ds-logo { border-radius: 14px !important; background: var(--maroon, #752A32); }
+    .ds-logo img { object-fit: contain; background: #fff; }
+    .ds-preview-wrap { max-height: calc(100vh - 40px); overflow: auto; }
+    .ds-preview-wrap .ds-card { background: #fff; box-shadow: 0 6px 18px rgba(35, 31, 32, .08); }
+    .ds-live { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); }
+    .ds-dot { width: 9px; height: 9px; border-radius: 999px; background: #FF4930; box-shadow: 0 0 0 0 rgba(255, 73, 48, .5); animation: ds-pulse 1.8s ease-out infinite; }
+    @keyframes ds-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 73, 48, .5); } 80%, 100% { box-shadow: 0 0 0 9px rgba(255, 73, 48, 0); } }
+    .ds-peek { display: none; }
+    .ds-sheet { width: min(560px, 100vw); max-width: 100vw; max-height: 85vh; margin: auto auto 0; padding: 18px 16px 22px; border: 0; border-radius: 20px 20px 0 0; background: var(--ground, #E0E2D8); flex-direction: column; gap: 14px; }
+    .ds-sheet[open] { display: flex; }
+    .ds-sheet::backdrop { background: rgba(35, 31, 32, .45); }
+    .ds-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .ds-sheet-x { width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line-2, #C8C9C2); background: #fff; font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink); }
+    .ds-sheet .ds-card { background: #fff; }
+    @media (max-width: 900px) {
+      .ds-peek { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 0; border-radius: 999px; background: linear-gradient(120deg, #FF4930, #D74339 60%, #752A32); color: #fff; font: inherit; font-size: 15px; font-weight: 600; box-shadow: 0 10px 24px rgba(117, 42, 50, .35); cursor: pointer; }
+      .ds-peek svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .ds-peek.is-shut { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ds-dot { animation: none; } }
   </style>
 </Base>
