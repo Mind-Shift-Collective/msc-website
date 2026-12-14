@@ -121,7 +121,7 @@ const crumbs = {
         <div class="evp-box">
           <h2>Run this event?</h2>
           <p>Check your listing and tell us what to fix. You can also send a program or logo, share a discount for our members, or ask about a newsletter feature. It takes two minutes.</p>
-          <a class="btn" href={`/events/organizers/?event=${encodeURIComponent(e.id)}`}>Check or update this listing</a>
+          <a class="btn ghost evp-btn" href={`/events/organizers/?event=${encodeURIComponent(e.id)}`}>Check or update this listing</a>
           <p style="margin:14px 0 0;"><a href={`/events/badge/?event=${encodeURIComponent(e.id)}`}>Get a badge for your website</a> that links to this page.</p>
         </div>
         <div class="evp-box">
@@ -145,7 +145,7 @@ const crumbs = {
 
   <style>
     .evp { padding: 40px 0 72px; }
-    .evp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
+    .evp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: start; }
     .evp-crumb { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
     .evp-crumb a { color: var(--muted); }
     .evp h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 0 0 12px; }
@@ -158,11 +158,13 @@ const crumbs = {
     .evp-dl > div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; border-top: 1px solid rgba(35, 31, 32, 0.12); padding-top: 12px; }
     .evp-dl dt { font-weight: 600; }
     .evp-dl dd { margin: 0; }
-    .evp-side { display: grid; gap: 20px; }
-    .evp-box { background: var(--tint, #EAEBE4); border-radius: 16px; padding: 22px; }
-    .evp-box h2 { font-size: 20px; margin: 0 0 8px; }
-    .evp-box p { margin: 0 0 14px; }
-    .evp-rel { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    /* Sidebar stays quiet so the event itself leads: no filled panels, small headings, a ghost button. */
+    .evp-side { display: grid; gap: 28px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+    .evp-box { border-top: 1px solid rgba(35, 31, 32, 0.12); padding-top: 14px; }
+    .evp-box h2 { font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 6px; }
+    .evp-box p { margin: 0 0 12px; }
+    .evp-btn { min-height: 40px; padding: 8px 18px; font-size: 15px; }
+    .evp-rel { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
     .evp-rel li { display: grid; gap: 2px; }
     @media (max-width: 860px) {
       .evp-grid { grid-template-columns: 1fr; gap: 32px; }
