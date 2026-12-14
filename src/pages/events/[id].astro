@@ -6,12 +6,15 @@ import Base from '../../layouts/Base.astro';
 import events from '../../data/events.json';
 import { fmtRange } from '../../lib/dates.js';
 import EventActions from '../../components/EventActions.astro';
+import { PS27_ID, PS27_HUB, isPs27Side } from '../../lib/ps27.js';
 
 export function getStaticPaths() {
   return events.map((e) => ({ params: { id: e.id }, props: { e } }));
 }
 
 const { e } = Astro.props;
+// Psychedelic Science 2027 and the side events around it link to the week hub.
+const ps27 = e.id === PS27_ID ? 'main' : isPs27Side(e) ? 'side' : '';
 const SITE = 'https://www.mindshiftcollective.net';
 const url = `${SITE}/events/${e.id}/`;
 const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -84,6 +87,12 @@ const crumbs = {
         </p>
         {e.dateNote && <p class="evp-note">{e.dateNote}</p>}
         {e.focus && <p class="lede">{e.focus}</p>}
+        {ps27 && (
+          <a class="evp-hub" href={PS27_HUB}>
+            <span class="evp-hub-k">{ps27 === 'main' ? 'Plan the whole week' : 'Psychedelic Science 2027 week'}</span>
+            <span>{ps27 === 'main' ? 'Side events, mixers and parties around PS27 in Denver, day by day' : 'See everything else happening in Denver that week'} <span aria-hidden="true">→</span></span>
+          </a>
+        )}
 
         <div class="evp-actions">
           {(e.affiliate || e.website) && <a class="btn" data-click="website" data-affiliate={e.affiliate ? 'yes' : 'no'} href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? 'noopener sponsored' : 'noopener'}>Event website <span aria-hidden="true">↗</span></a>}
@@ -157,6 +166,9 @@ const crumbs = {
     .evp-when { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
     .evp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
     .evp-note { background: var(--tag); border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; }
+    .evp-hub { display: grid; gap: 2px; margin: 4px 0 0; padding: 12px 16px; border-left: 4px solid var(--gold); background: var(--surface); border-radius: 0 12px 12px 0; text-decoration: none; color: var(--ink); max-width: 640px; }
+    .evp-hub-k { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-text); }
+    .evp-hub:hover { background: var(--tag); color: var(--forest); }
     .evp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
     .going-slot { margin-bottom: 28px; }
     .evp-dl { display: grid; gap: 14px; margin: 0 0 24px; }
