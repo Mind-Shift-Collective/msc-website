@@ -209,6 +209,44 @@
   status = 200
   force = true
 
+# Presenter Series widget is public (partners embed it): builder, embed page, loader and feed.
+# The series page itself stays behind the soft launch.
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/presenter-series/share"
+  to = "/presenter-series/share"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/presenter-series/share/*"
+  to = "/presenter-series/share/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/presenter-series/embed"
+  to = "/presenter-series/embed"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/presenter-series/embed/*"
+  to = "/presenter-series/embed/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/presenter-series/embed.js"
+  to = "/presenter-series/embed.js"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/presenter-series/feed.json"
+  to = "/presenter-series/feed.json"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "https://www.mindshiftcollective.net/*"
   to = "/"
@@ -391,6 +429,44 @@
   status = 200
   force = true
 
+# Presenter Series widget is public (partners embed it): builder, embed page, loader and feed.
+# The series page itself stays behind the soft launch.
+[[redirects]]
+  from = "https://mindshiftcollective.net/presenter-series/share"
+  to = "/presenter-series/share"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/presenter-series/share/*"
+  to = "/presenter-series/share/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/presenter-series/embed"
+  to = "/presenter-series/embed"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/presenter-series/embed/*"
+  to = "/presenter-series/embed/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/presenter-series/embed.js"
+  to = "/presenter-series/embed.js"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/presenter-series/feed.json"
+  to = "/presenter-series/feed.json"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "https://mindshiftcollective.net/*"
   to = "/"
@@ -427,5 +503,24 @@
 
 [[headers]]
   for = "/events/embed/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors *"
+
+# Presenter Series widget (see src/pages/presenter-series/share.astro): other sites may load the
+# embed script, show the embed page in an iframe, and read the feed from the browser.
+[[headers]]
+  for = "/presenter-series/feed.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=900"
+
+[[headers]]
+  for = "/presenter-series/embed.js"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/presenter-series/embed/*"
   [headers.values]
     Content-Security-Policy = "frame-ancestors *"

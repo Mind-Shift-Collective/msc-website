@@ -3,7 +3,9 @@
     "To add a talk: copy the block in \"template\", paste it at the TOP of \"talks\" (newest first), and fill it in.",
     "Required: youtube (paste the full YouTube link), title, person, org. Everything else is optional; leave it out if you don't have it.",
     "The newest talk is shown large at the top unless another talk has \"featured\": true.",
-    "While \"talks\" is empty, the page shows the \"examples\" below, labeled as examples."
+    "While \"talks\" is empty, the page shows the \"examples\" below, labeled as examples.",
+    "For the embeddable widget (/presenter-series/share/), each talk can also have: \"orgTypes\" (any of nonprofit, company, clinic, research, policy, education, funder), \"topics\" (a short list, for example [\"Ketamine\", \"Veterans\"]) and \"collections\" (slugs from \"collections\" below). If \"orgTypes\" is left out, it is guessed from \"stage\" (Nonprofit, Clinic, or Seed and other funding stages for companies).",
+    "To give a partner, such as a fund, a widget of only its own organizations: add an entry to \"collections\" (for example \"some-fund\": {\"name\": \"Some Fund\"}) and add \"some-fund\" to the \"collections\" list of each of its talks. Its builder link is then /presenter-series/share/?collection=some-fund."
   ],
   "template": {
     "youtube": "https://www.youtube.com/watch?v=VIDEO_ID",
@@ -21,7 +23,21 @@
     ],
     "lens": "Clinical",
     "stage": "Seed",
-    "location": "City, ST"
+    "location": "City, ST",
+    "orgTypes": [
+      "company"
+    ],
+    "topics": [
+      "Topic"
+    ],
+    "collections": []
+  },
+  "collections": {
+    "_note": "Named groups for the widget. Entries marked \"example\": true are only used in the builder's preview while there are no real talks.",
+    "example-fund": {
+      "name": "Example fund",
+      "example": true
+    }
   },
   "talks": [],
   "examples": [
@@ -46,7 +62,18 @@
         "Policy briefings"
       ],
       "bg": "#24453A",
-      "accent": "#C8754A"
+      "accent": "#C8754A",
+      "orgTypes": [
+        "nonprofit",
+        "policy"
+      ],
+      "topics": [
+        "State programs",
+        "Psilocybin"
+      ],
+      "collections": [
+        "example-fund"
+      ]
     },
     {
       "slug": "riverbend-ibogaine",
@@ -66,7 +93,17 @@
         "Clinician training"
       ],
       "bg": "#24453A",
-      "accent": "#C9A227"
+      "accent": "#C9A227",
+      "orgTypes": [
+        "clinic"
+      ],
+      "topics": [
+        "Ibogaine",
+        "Safety"
+      ],
+      "collections": [
+        "example-fund"
+      ]
     },
     {
       "slug": "clearpath-coverage",
@@ -86,7 +123,14 @@
         "Payer pilot playbook"
       ],
       "bg": "#2E5E4E",
-      "accent": "#8E7CC3"
+      "accent": "#8E7CC3",
+      "orgTypes": [
+        "company"
+      ],
+      "topics": [
+        "Coverage",
+        "Billing"
+      ]
     },
     {
       "slug": "kindred-integration",
@@ -106,7 +150,17 @@
         "Outcomes data"
       ],
       "bg": "#3B2F4F",
-      "accent": "#C9A227"
+      "accent": "#C9A227",
+      "orgTypes": [
+        "company"
+      ],
+      "topics": [
+        "Integration",
+        "Outcomes"
+      ],
+      "collections": [
+        "example-fund"
+      ]
     }
   ]
 }
