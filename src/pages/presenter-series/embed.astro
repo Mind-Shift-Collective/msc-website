@@ -88,14 +88,14 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
             <p class="tk-by"><strong>{speakerOf(t)}</strong>{t.role && `, ${t.role}`}{t.org && <span> · {t.org}</span>}</p>
             {t.tagline && <p class="tk-line">{t.tagline}</p>}
             {t.offers.length > 0 && <p class="tk-offers"><span>Offers</span> {t.offers.join(' · ')}</p>}
-            <div class="tk-acts">
+            <div class="tk-acts" data-mail-host>
               <button type="button" class="heart" data-heart={t.id} data-label={t.title} aria-pressed="false" aria-label={`Heart ${t.title}`}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.9 1.3-1.8 3-2.9 5-2.9 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg><span class="hn"></span></button>
-              <a class="tk-intro" href={intro(t)} target="_top" data-link="intro">Request an introduction</a>
+              <a class="tk-intro" href={intro(t)} target="_top" data-link="intro" data-mail>Request an introduction</a>
               {t.website && <a class="tk-site" href={t.website} rel="noopener" data-link="website">Website</a>}
               <span class="tk-share" aria-label={`Share ${t.title}`}>
                 <span class="tk-share-l">Share</span>
                 <a href="#" data-share="linkedin" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.64-1.61-2.64-1.61 0-1.86 1.26-1.86 2.56v4.92h-4z"/></svg></a>
-                <a href="#" data-share="email" target="_top" aria-label="Share by email" title="Share by email"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 5.5h18v13H3z M3.5 6l8.5 7 8.5-7"/></svg></a>
+                <a href="#" data-share="email" data-mail target="_top" aria-label="Share by email" title="Share by email"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 5.5h18v13H3z M3.5 6l8.5 7 8.5-7"/></svg></a>
                 <button type="button" data-share="copy" aria-label="Copy link to this talk" title="Copy link"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span class="tk-copied" hidden>Copied</span></button>
               </span>
             </div>
@@ -121,6 +121,7 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
   </div>
 
   <script defer src="/presenter-series/hearts.js"></script>
+  <script defer src="/presenter-series/mail-menu.js"></script>
   <script is:inline define:vars={{ SITE, TYPE_SLUGS }}>
     (function () {
       var p = new URLSearchParams(location.search);
