@@ -134,6 +134,18 @@ const guidelinesUrl = '/community-guidelines';
           <small class="ds-hint" id="d-photo-msg">A clear, recent photo of your face, square if you have one. Without one, your card shows your initials.</small>
         </div>
 
+        <div class="ds-group ds-visbox" data-show="full quick">
+        <h2 class="ds-h"><span></span> Where your profile appears</h2>
+        <fieldset class="ds-vis">
+          <legend>Who should see your profile? <b aria-hidden="true">*</b></legend>
+          <p class="ds-hint" style="margin:0;">This is the biggest choice on the form. You can switch it later with the update link.</p>
+          <div class="modes vis">
+            <label class="mode"><input type="radio" name="visibility" value="internal" required /><svg class="vis-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="mode-t">Internal: members only</span><span class="mode-d">Only Mind Shift Collective members see your card. Not on the public website.</span></label>
+            <label class="mode"><input type="radio" name="visibility" value="external" /><svg class="vis-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="mode-t">External: public directory</span><span class="mode-d">Your card is on the public directory, so people new to the field can find you. Members see it too.</span></label>
+          </div>
+        </fieldset>
+        </div>
+
         <div class="ds-group" data-show="remove">
           <h2 class="ds-h"><span></span> What to remove</h2>
           <fieldset>
@@ -234,8 +246,8 @@ const guidelinesUrl = '/community-guidelines';
           <fieldset class="ds-vis">
             <legend>Where should the company listing appear? <b aria-hidden="true">*</b></legend>
             <div class="modes">
-              <label class="mode"><input type="radio" name="company_visibility" value="internal" required /><span class="mode-t">Internal</span><span class="mode-d">MSC members only. Not on the public website.</span></label>
-              <label class="mode"><input type="radio" name="company_visibility" value="external" /><span class="mode-t">External</span><span class="mode-d">On the public website, so newcomers can find it. Members see it too.</span></label>
+              <label class="mode"><input type="radio" name="company_visibility" value="internal" required /><svg class="vis-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="mode-t">Internal: members only</span><span class="mode-d">MSC members only. Not on the public website.</span></label>
+              <label class="mode"><input type="radio" name="company_visibility" value="external" /><svg class="vis-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="mode-t">External: public directory</span><span class="mode-d">On the public website, so newcomers can find it. Members see it too.</span></label>
             </div>
           </fieldset>
           <fieldset>
@@ -331,17 +343,6 @@ const guidelinesUrl = '/community-guidelines';
           <span>Your email is never shown. Anyone can press "Request an introduction" on your card, and MSC connects you by email if it's a fit.</span>
           <label class="check" style="margin-top:4px;"><input type="checkbox" name="slack_ok" value="yes" /> Members can also message me directly in the MSC Slack</label>
         </div>
-        </div>
-
-        <div class="ds-group" data-show="full quick">
-        <h2 class="ds-h"><span></span> Where your profile appears</h2>
-        <fieldset class="ds-vis">
-          <legend>Who should see your profile? <b aria-hidden="true">*</b></legend>
-          <div class="modes">
-            <label class="mode"><input type="radio" name="visibility" value="internal" required /><span class="mode-t">Internal</span><span class="mode-d">Only Mind Shift Collective members see your card. Not on the public website.</span></label>
-            <label class="mode"><input type="radio" name="visibility" value="external" /><span class="mode-t">External</span><span class="mode-d">Your card is on the public directory, so people new to the field can find you. Members see it too.</span></label>
-          </div>
-        </fieldset>
         </div>
 
         <div class="ds-group" data-show="full quick company">
@@ -676,6 +677,18 @@ const guidelinesUrl = '/community-guidelines';
     .ds-work.hidden { display: none !important; }
     .pills .ds-off span { opacity: .45; cursor: not-allowed; }
     .ds-vis.is-bad .mode { border-color: #D74339; }
+    .ds-visbox { padding: 4px 18px 18px; margin-top: 14px; border: 1px solid var(--line); border-left: 4px solid var(--maroon, #752A32); border-radius: 14px; background: var(--tint, #EAEBE4); }
+    .ds-visbox .ds-h { border-top: 0; margin-top: 0; }
+    .ds-visbox legend { font-size: 17px; }
+    .modes.vis .mode { padding: 18px 18px 18px 52px; min-height: 96px; border-width: 1.5px; background: #fff; }
+    .modes.vis .mode::before { content: ""; position: absolute; left: 18px; top: 20px; width: 18px; height: 18px; border-radius: 999px; border: 2px solid #B9BAB2; background: #fff; }
+    .modes.vis .mode:has(input:checked)::before { border-color: var(--maroon, #752A32); box-shadow: inset 0 0 0 4px #fff; background: var(--maroon, #752A32); }
+    .modes.vis .mode:has(input:checked) { border-color: var(--maroon, #752A32); box-shadow: inset 0 0 0 1px var(--maroon, #752A32); background: #FBF7F6; }
+    .modes.vis .mode-t { font-size: 17px; }
+    .modes.vis .mode-d { font-size: 14px; color: var(--ink-2); }
+    .vis-ic { position: absolute; right: 16px; top: 16px; width: 22px; height: 22px; fill: none; stroke: var(--ink-2); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .modes.vis .mode-t { padding-right: 28px; }
+    .modes.vis .mode:has(input:checked) .vis-ic { stroke: var(--maroon, #752A32); }
     .ds-intro { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--ground); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
     .ds-intro strong { color: var(--ink); font-size: 15px; }
     .ds-card { gap: 12px; }
