@@ -118,22 +118,27 @@ const crumbs = {
       </div>
 
       <aside class="evp-side">
-        <div class="evp-box">
+        <div class="evp-box evp-org">
+          <span class="evp-sun" aria-hidden="true"></span>
+          <p class="eyebrow">For organizers</p>
           <h2>Run this event?</h2>
           <p>Check your listing and tell us what to fix. You can also send a program or logo, share a discount for our members, or ask about a newsletter feature. It takes two minutes.</p>
-          <a class="btn" href={`/events/organizers/?event=${encodeURIComponent(e.id)}`}>Check or update this listing</a>
-          <p style="margin:14px 0 0;"><a href={`/events/badge/?event=${encodeURIComponent(e.id)}`}>Get a badge for your website</a> that links to this page.</p>
+          <a class="btn ghost evp-btn" href={`/events/organizers/?event=${encodeURIComponent(e.id)}`}>Check or update this listing</a>
+          <a class="evp-badge" href={`/events/badge/?event=${encodeURIComponent(e.id)}`}>
+            <img src="/brand/badge/msc-events-badge-light.png" alt="" width="120" height="40" loading="lazy" />
+            <span><strong>Get a badge</strong> for your website that links to this page.</span>
+          </a>
         </div>
-        <div class="evp-box">
-          <h2>About this calendar</h2>
+        <div class="evp-box evp-rule">
+          <p class="eyebrow">About this calendar</p>
           <p>Mind Shift Collective is a community of practice for people building the future of mental health and psychedelic medicine. We keep one free calendar of the conferences our members go to, so planning the year takes one page instead of twenty tabs.</p>
-          <a href="/events/">Browse all events</a>
+          <a class="evp-more" href="/events/">Browse all events <span aria-hidden="true">→</span></a>
         </div>
         {related.length > 0 && (
-          <div class="evp-box">
-            <h2>Similar upcoming events</h2>
+          <div class="evp-box evp-rule">
+            <p class="eyebrow">Similar upcoming events</p>
             <ul class="evp-rel">
-              {related.map((o) => <li><a href={`/events/${o.id}/`}>{o.name}</a><span class="muted">{fmtRange(o.start, o.end)}{o.city && <> · {o.city}</>}</span></li>)}
+              {related.map((o) => <li><a href={`/events/${o.id}/`}>{o.name}</a><span class="chip evp-date">{fmtRange(o.start, o.end)}{o.city && <> · {o.city}</>}</span></li>)}
             </ul>
           </div>
         )}
@@ -145,7 +150,7 @@ const crumbs = {
 
   <style>
     .evp { padding: 40px 0 72px; }
-    .evp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
+    .evp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: start; }
     .evp-crumb { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
     .evp-crumb a { color: var(--muted); }
     .evp h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 0 0 12px; }
@@ -158,12 +163,26 @@ const crumbs = {
     .evp-dl > div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; border-top: 1px solid rgba(35, 31, 32, 0.12); padding-top: 12px; }
     .evp-dl dt { font-weight: 600; }
     .evp-dl dd { margin: 0; }
-    .evp-side { display: grid; gap: 20px; }
-    .evp-box { background: var(--tint, #EAEBE4); border-radius: 16px; padding: 22px; }
-    .evp-box h2 { font-size: 20px; margin: 0 0 8px; }
-    .evp-box p { margin: 0 0 14px; }
-    .evp-rel { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-    .evp-rel li { display: grid; gap: 2px; }
+    /* Sidebar stays quiet so the event itself leads: no filled panels, small headings, a ghost button. */
+    /* Sidebar uses the site's own touches (orange eyebrows, orange top rules, a card with the faint sunburst) at a small size, so the event still leads. */
+    .evp-side { display: grid; gap: 32px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+    .evp-side .eyebrow { font-size: 12px; margin: 0 0 8px; }
+    .evp-box p { margin: 0 0 12px; }
+    .evp-rule { border-top: 1px solid var(--gold); padding-top: 16px; }
+    .evp-org { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 20px; }
+    .evp-org > *:not(.evp-sun) { position: relative; }
+    .evp-org h2 { font-family: var(--serif); font-size: 21px; font-weight: 500; line-height: 1.2; color: var(--ink); margin: 0 0 8px; }
+    .evp-sun { position: absolute; right: -70px; top: -60px; width: 220px; aspect-ratio: 900 / 718; background: #C8C9C2; opacity: .45; -webkit-mask: url("/brand/msc-mark.png") center / contain no-repeat; mask: url("/brand/msc-mark.png") center / contain no-repeat; animation: sun-spin 240s linear infinite; pointer-events: none; }
+    .evp-btn { min-height: 40px; padding: 8px 18px; font-size: 15px; background: var(--ground); }
+    .evp-badge { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+    .evp-badge img { flex: 0 0 auto; width: 96px; height: auto; border-radius: 4px; }
+    .evp-badge strong { color: var(--forest); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+    .evp-badge:hover strong { color: var(--forest-dark); }
+    .evp-more { font-weight: 500; }
+    .evp-rel { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+    .evp-rel li { display: grid; gap: 6px; justify-items: start; }
+    .evp-date { font-size: 12px; padding: 3px 10px; }
+    @media (prefers-reduced-motion: reduce) { .evp-sun { animation: none; } }
     @media (max-width: 860px) {
       .evp-grid { grid-template-columns: 1fr; gap: 32px; }
       .evp-dl > div { grid-template-columns: 1fr; gap: 4px; }
