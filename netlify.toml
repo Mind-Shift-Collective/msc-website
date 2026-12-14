@@ -209,53 +209,16 @@
   status = 200
   force = true
 
-# Presenter Series widget is public (partners embed it): builder, embed page, loader and feed.
-# The series page itself stays behind the soft launch.
+# Presenter Series is public: the series page, widget builder, embed page, loader and feed.
 [[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series/share"
-  to = "/presenter-series/share"
+  from = "https://www.mindshiftcollective.net/presenter-series"
+  to = "/presenter-series"
   status = 200
   force = true
 
 [[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series/share/*"
-  to = "/presenter-series/share/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series/embed"
-  to = "/presenter-series/embed"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series/embed/*"
-  to = "/presenter-series/embed/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series/embed.js"
-  to = "/presenter-series/embed.js"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series/samples/*"
-  to = "/presenter-series/samples/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series/hearts.js"
-  to = "/presenter-series/hearts.js"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series/feed.json"
-  to = "/presenter-series/feed.json"
+  from = "https://www.mindshiftcollective.net/presenter-series/*"
+  to = "/presenter-series/:splat"
   status = 200
   force = true
 
@@ -441,53 +404,16 @@
   status = 200
   force = true
 
-# Presenter Series widget is public (partners embed it): builder, embed page, loader and feed.
-# The series page itself stays behind the soft launch.
+# Presenter Series is public: the series page, widget builder, embed page, loader and feed.
 [[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series/share"
-  to = "/presenter-series/share"
+  from = "https://mindshiftcollective.net/presenter-series"
+  to = "/presenter-series"
   status = 200
   force = true
 
 [[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series/share/*"
-  to = "/presenter-series/share/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series/embed"
-  to = "/presenter-series/embed"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series/embed/*"
-  to = "/presenter-series/embed/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series/embed.js"
-  to = "/presenter-series/embed.js"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series/samples/*"
-  to = "/presenter-series/samples/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series/hearts.js"
-  to = "/presenter-series/hearts.js"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series/feed.json"
-  to = "/presenter-series/feed.json"
+  from = "https://mindshiftcollective.net/presenter-series/*"
+  to = "/presenter-series/:splat"
   status = 200
   force = true
 
