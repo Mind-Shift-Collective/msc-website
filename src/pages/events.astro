@@ -154,7 +154,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
           <div class="ev-list">
             {mo.list.length === 0 && <p class="muted" style="margin:6px 0;">No conferences listed this month yet.</p>}
             {mo.list.map((e) => (
-              <article id={e.id} data-event class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end={e.end} data-month={mo.key} data-search={searchText(e)}>
+              <article id={e.id} data-event data-event-id={e.id} data-event-name={e.name} data-event-from="calendar" class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end={e.end} data-month={mo.key} data-search={searchText(e)}>
                 {(() => { const t = dateTile(e); return (
                   <div class="ev-date" aria-label={fmtRange(e.start, e.end)}>
                     <span class="ev-dmon">{t.mon}</span>
@@ -172,21 +172,21 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
                     <span class="tag going-tag hidden" data-going={e.id}></span>
                     <span class="tag past hidden">Past</span>
                   </div>
-                  <h3><a class="ev-link" href={`/events/${e.id}/`}>{e.name}</a></h3>
+                  <h3><a class="ev-link" data-click="page" href={`/events/${e.id}/`}>{e.name}</a></h3>
                   <p class="ev-meta">{e.city}{e.org && <> · {e.org}</>}</p>
                   {e.focus && <p class="ev-focus">{e.focus}</p>}
                   <div class="ev-actions">
-                    {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website <span aria-hidden="true">↗</span></a>}
-                    <button type="button" class="btn going" data-id={e.id} data-name={e.name}>I'm going</button>
+                    {(e.affiliate || e.website) && <a class="btn" data-click="website" data-affiliate={e.affiliate ? "yes" : "no"} href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website <span aria-hidden="true">↗</span></a>}
+                    <button type="button" class="btn going" data-click="going" data-id={e.id} data-name={e.name}>I'm going</button>
                     <details class="calmenu">
                       <summary class="btn ghost">Add to calendar</summary>
                       <div class="calpop">
-                        <a href={gcal(e)} target="_blank" rel="noopener">Google Calendar</a>
-                        <a href={outlook(e)} target="_blank" rel="noopener">Outlook</a>
-                        <button type="button" class="ics" data-name={e.name} data-start={e.start} data-end={e.end} data-loc={e.city} data-url={e.website}>Apple or other (.ics file)</button>
+                        <a data-click="calendar" data-cal="Google Calendar" href={gcal(e)} target="_blank" rel="noopener">Google Calendar</a>
+                        <a data-click="calendar" data-cal="Outlook" href={outlook(e)} target="_blank" rel="noopener">Outlook</a>
+                        <button type="button" class="ics" data-click="calendar" data-cal="Apple or other" data-name={e.name} data-start={e.start} data-end={e.end} data-loc={e.city} data-url={e.website}>Apple or other (.ics file)</button>
                       </div>
                     </details>
-                    <button type="button" class="ev-more" aria-expanded="false">Details</button>
+                    <button type="button" class="ev-more" data-click="details" aria-expanded="false">Details</button>
                   </div>
                   <div class="going-slot"></div>
                   <div class="ev-panel" hidden>
@@ -215,7 +215,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
           <div class="ev-mlabel"><span class="ev-mname">Dates</span><span class="ev-myear">to be announced</span></div>
           <div class="ev-list">
             {tba.map((e) => (
-              <article id={e.id} data-event class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end="" data-month="tba" data-search={searchText(e)}>
+              <article id={e.id} data-event data-event-id={e.id} data-event-name={e.name} data-event-from="calendar" class={`ev-card ${catClass(e.category)}`} data-cat={e.category} data-format={e.format} data-region={e.region} data-group={e.group} data-aud={audKey(e)} data-free={e.free ? '1' : ''} data-end="" data-month="tba" data-search={searchText(e)}>
                 <div class="ev-date tba">
                   <span class="ev-dmon">Dates</span>
                   <span class="ev-dday">TBA</span>
@@ -227,12 +227,12 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
                     {e.group && <span class="tag gold">{e.group}</span>}
                     {e.verified && <span class="tag plain" title={`Confirmed by the organizer, ${fmtDay(e.verified)}`}>✓ Confirmed</span>}
                   </div>
-                  <h3><a class="ev-link" href={`/events/${e.id}/`}>{e.name}</a></h3>
+                  <h3><a class="ev-link" data-click="page" href={`/events/${e.id}/`}>{e.name}</a></h3>
                   <p class="ev-meta">{e.city}{e.org && <> · {e.org}</>}</p>
                   <p class="ev-focus">{e.dateNote}{e.focus && <>. {e.focus}</>}</p>
                   <div class="ev-actions">
-                    {(e.affiliate || e.website) && <a class="btn" href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website <span aria-hidden="true">↗</span></a>}
-                    <button type="button" class="ev-more" aria-expanded="false">Details</button>
+                    {(e.affiliate || e.website) && <a class="btn" data-click="website" data-affiliate={e.affiliate ? "yes" : "no"} href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? "noopener sponsored" : "noopener"}>Event website <span aria-hidden="true">↗</span></a>}
+                    <button type="button" class="ev-more" data-click="details" aria-expanded="false">Details</button>
                   </div>
                   <div class="ev-panel" hidden>
                     <dl class="ev-dl">
