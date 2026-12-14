@@ -1,0 +1,230 @@
+---
+// The embeddable calendar: other websites show this page in an iframe, through
+// /events/embed.js (auto height) or a plain <iframe>. Build the code at /events/share/.
+// Standalone page, no site header or footer. Lives under /events/ so it is public on
+// the real domain during the soft launch (see netlify.toml).
+//
+// URL options (all optional): type (psychedelic | psychedelic-mental-health | mental-health),
+// region, format, audience, q (keywords, all must match), limit (number of events),
+// theme (light | dark | auto), title (heading; "none" hides it), site (the host site's
+// domain, set by embed.js), frame (id for auto height, set by embed.js).
+//
+// Every event links to its own MSC page; the footer credits Mind Shift Collective.
+// Past events are hidden in the browser, so the list stays current between builds.
+import events from '../../data/events.json';
+import { audiencesFor } from '../../lib/audiences.js';
+import { SITE, TYPES, typeLabel, typeSlug, byDate } from '../../lib/feed.js';
+
+const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ML = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dated = events.filter((e) => e.start).sort(byDate);
+const keys = [...new Set(dated.map((e) => e.start.slice(0, 7)))].sort();
+const months = keys.map((k) => {
+  const [y, m] = k.split('-').map(Number);
+  return { key: k, label: `${ML[m - 1]} ${y}`, list: dated.filter((e) => e.start.startsWith(k)) };
+});
+const tile = (e) => {
+  const [, sm, sd] = e.start.split('-').map(Number);
+  const [, em, ed] = (e.end || e.start).split('-').map(Number);
+  return { mon: sm === em ? MS[sm - 1] : `${MS[sm - 1]}–${MS[em - 1]}`, day: sd === ed && sm === em ? `${sd}` : `${sd}–${ed}` };
+};
+const searchText = (e) => [e.name, e.org, e.city, e.region, e.topic, e.focus, e.audience, e.category, e.group, e.format].join(' ').toLowerCase();
+const catClass = (c) => ({ 'Psychedelic': 'c-psy', 'Psychedelic + mental health': 'c-mix', 'Mental & behavioral health': 'c-mh' }[c] || 'c-mh');
+const TYPE_MAP = Object.fromEntries(TYPES.map((t) => [t.slug, t.value]));
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Events calendar · Mind Shift Collective</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href={`${SITE}/events/`} />
+  <base target="_blank" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" />
+  <script is:inline>
+    // Theme before first paint, so a dark site never flashes white.
+    (function () {
+      var t = new URLSearchParams(location.search).get('theme');
+      if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+    })();
+  </script>
+  <!-- Umami Cloud (MSC account): cookieless counts, real domain only. No automatic page views;
+       the script below sends one "Calendar embed view" per load, with the host site. -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="1020bf39-c207-4f6f-a7f4-4b54b48388f2" data-domains="www.mindshiftcollective.net,mindshiftcollective.net" data-auto-track="false"></script>
+</head>
+<body>
+  <div class="cal" id="cal">
+    <header class="cal-head" id="head">
+      <h1 id="title">Upcoming psychedelic &amp; mental health events</h1>
+    </header>
+
+    <div class="cal-list" id="list">
+      {months.map((mo) => (
+        <section class="cal-month" data-month={mo.key}>
+          <h2>{mo.label}</h2>
+          {mo.list.map((e) => { const t = tile(e); return (
+            <a class={`ev ${catClass(e.category)}`} href={`${SITE}/events/${e.id}/`} data-id={e.id} data-name={e.name} data-type={typeSlug(e.category)} data-region={e.region} data-format={e.format} data-aud={audiencesFor(e).join('|')} data-end={e.end || e.start} data-search={searchText(e)}>
+              <span class="ev-date"><span class="ev-mon">{t.mon}</span><span class="ev-day">{t.day}</span></span>
+              <span class="ev-body">
+                <span class="ev-name">{e.name}</span>
+                <span class="ev-meta">{[e.city, e.format !== 'In person' ? e.format : ''].filter(Boolean).join(' · ')}</span>
+                <span class="ev-type"><i class="dot"></i>{typeLabel(e.category)}</span>
+              </span>
+              <span class="ev-go" aria-hidden="true">›</span>
+            </a>
+          ); })}
+        </section>
+      ))}
+      <p class="cal-none" id="none" hidden>No upcoming events match right now. <a id="none-link" href={`${SITE}/events/`}>See the full calendar</a>.</p>
+    </div>
+
+    <footer class="cal-foot">
+      <a class="powered" id="powered" href={`${SITE}/events/`} title="Mind Shift Collective events calendar">
+        <span>Powered by</span>
+        <img src={`${SITE}/brand/msc-logo.png`} alt="Mind Shift Collective" width="92" height="20" />
+      </a>
+      <span class="foot-links">
+        <a id="more" href={`${SITE}/events/`}>Full calendar</a>
+        <a id="submit" href={`${SITE}/events/organizers/?type=new`}>Add your event</a>
+      </span>
+    </footer>
+  </div>
+
+  <script is:inline define:vars={{ SITE, TYPE_MAP }}>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var opt = {
+        type: p.get('type') || '', region: p.get('region') || '', format: p.get('format') || '',
+        audience: p.get('audience') || '', q: (p.get('q') || '').trim().toLowerCase(),
+        limit: parseInt(p.get('limit') || '0', 10) || 0, title: p.get('title'), frame: p.get('frame') || '',
+      };
+      var site = (p.get('site') || '').toLowerCase().replace(/[^a-z0-9.-]/g, '');
+      if (!site && document.referrer) { try { site = new URL(document.referrer).hostname; } catch (e) {} }
+      if (!site) site = 'unknown';
+
+      if (opt.title !== null) {
+        var t = opt.title.trim();
+        if (!t || t.toLowerCase() === 'none') document.getElementById('head').hidden = true;
+        else document.getElementById('title').textContent = t.slice(0, 120);
+      }
+
+      var today = new Date();
+      today = new Date(today.getTime() - today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      var words = opt.q ? opt.q.split(/\s+/).filter(Boolean) : [];
+      var match = function (el) {
+        var d = el.dataset;
+        if (d.end < today) return false;
+        if (opt.type && d.type !== opt.type) return false;
+        if (opt.region && d.region !== opt.region) return false;
+        if (opt.format && d.format !== opt.format) return false;
+        if (opt.audience && (d.aud || '').split('|').indexOf(opt.audience) < 0) return false;
+        for (var i = 0; i < words.length; i++) if (d.search.indexOf(words[i]) < 0) return false;
+        return true;
+      };
+
+      var all = [].slice.call(document.querySelectorAll('.ev'));
+      var hits = all.filter(match);
+      var shown = opt.limit ? hits.slice(0, opt.limit) : hits;
+      all.forEach(function (el) { el.hidden = shown.indexOf(el) < 0; });
+      [].forEach.call(document.querySelectorAll('.cal-month'), function (m) {
+        var first = m.querySelector('.ev:not([hidden])');
+        m.hidden = !first;
+        if (first) first.classList.add('first');
+      });
+      document.getElementById('none').hidden = hits.length > 0;
+
+      // Links back to MSC carry the host site, so visits show by source in Umami.
+      var utm = 'utm_source=' + encodeURIComponent(site) + '&utm_medium=embed&utm_campaign=events-calendar';
+      var full = new URLSearchParams();
+      if (opt.type && TYPE_MAP[opt.type]) full.set('cat', TYPE_MAP[opt.type]);
+      if (opt.format) full.set('format', opt.format);
+      if (opt.region) full.set('region', opt.region);
+      if (opt.audience) full.set('group', opt.audience);
+      if (opt.q) full.set('q', opt.q);
+      var fullUrl = SITE + '/events/?' + (full.toString() ? full.toString() + '&' : '') + utm;
+      document.getElementById('more').href = fullUrl;
+      document.getElementById('none-link').href = fullUrl;
+      if (hits.length > shown.length) document.getElementById('more').textContent = 'See all ' + hits.length + ' events';
+      document.getElementById('powered').href = SITE + '/events/?' + utm;
+      document.getElementById('submit').href = SITE + '/events/organizers/?type=new&' + utm;
+      all.forEach(function (el) { el.href = el.href.split('?')[0] + '?' + utm; });
+
+      // Counts in Umami (real domain only): one view per load, and each click with the host site.
+      var track = function (name, data) { try { window.umami && window.umami.track(name, data); } catch (e) {} };
+      var filters = ['type', 'region', 'format', 'audience', 'q'].filter(function (k) { return opt[k]; }).map(function (k) { return k + '=' + opt[k]; }).join(', ') || 'none';
+      window.addEventListener('load', function () { track('Calendar embed view', { site: site, filters: filters, events: String(shown.length) }); });
+      document.addEventListener('click', function (ev) {
+        var a = ev.target.closest && ev.target.closest('a');
+        if (!a) return;
+        if (a.classList.contains('ev')) track('Conference page', { conference: a.dataset.name, id: a.dataset.id, from: 'embed', site: site });
+        else track('Calendar embed link', { link: a.id || 'other', site: site });
+      });
+
+      // Tell embed.js how tall the calendar is, so the iframe fits without a scrollbar.
+      if (opt.frame && window.parent !== window) {
+        var last = 0;
+        var send = function () {
+          var h = Math.ceil(document.getElementById('cal').getBoundingClientRect().height);
+          if (h !== last) { last = h; window.parent.postMessage({ type: 'msc-events:height', frame: opt.frame, height: h }, '*'); }
+        };
+        if (window.ResizeObserver) new ResizeObserver(send).observe(document.getElementById('cal'));
+        window.addEventListener('load', send);
+        if (document.fonts) document.fonts.ready.then(send);
+        send();
+      }
+    })();
+  </script>
+
+  <style is:global>
+    :root { --bg: #FFFFFF; --ink: #231F20; --ink-2: #4A4546; --muted: #6B6767; --line: #DCDDD6; --hover: #F4F4F0; --accent: #752A32; --logo: none; }
+    [data-theme=dark] { --bg: #1E1B1C; --ink: #F1F1EC; --ink-2: #D3D3CC; --muted: #A7A39F; --line: #3A3536; --hover: #2A2627; --accent: #FF8A78; --logo: invert(1); }
+    .c-psy { --c: #8E7CC3; --cbg: #EEEAF7; --cink: #4A3D78; }
+    .c-mix { --c: #3E8E8A; --cbg: #E2F0EF; --cink: #1F5552; }
+    .c-mh  { --c: #2E5E4E; --cbg: #E3ECE7; --cink: #1E4337; }
+    [data-theme=dark] .c-psy { --c: #A897DA; --cbg: #2E2840; --cink: #D9D0F4; }
+    [data-theme=dark] .c-mix { --c: #5DB3AE; --cbg: #1F3433; --cink: #BFE6E3; }
+    [data-theme=dark] .c-mh  { --c: #6FA896; --cbg: #21302A; --cink: #C6E2D7; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { font-family: "DM Sans", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.45; }
+    [hidden] { display: none !important; }
+    .cal { padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+    .cal-head h1 { font-family: "Fira Sans", system-ui, sans-serif; font-weight: 500; font-size: 20px; line-height: 1.25; margin: 0 0 6px; }
+    .cal-month h2 { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+    .ev { display: grid; grid-template-columns: 58px 1fr auto; gap: 14px; align-items: center; padding: 10px 8px; margin: 0 -8px; border-radius: 10px; color: inherit; text-decoration: none; }
+    .ev { border-top: 1px solid var(--line); }
+    .ev.first, .ev:hover, .ev:hover + .ev { border-top-color: transparent; }
+    .ev:hover { background: var(--hover); }
+    .ev:hover .ev-name { text-decoration: underline; }
+    .ev:focus-visible { outline: 3px solid #FF4930; outline-offset: 1px; }
+    .ev-date { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; background: var(--cbg); color: var(--cink); }
+    .ev-mon { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ev-day { font-family: "Fira Sans", system-ui, sans-serif; font-size: 17px; font-weight: 500; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ev-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .ev-name { font-family: "Fira Sans", system-ui, sans-serif; font-weight: 500; font-size: 16px; line-height: 1.3; }
+    .ev-meta { color: var(--muted); font-size: 14px; }
+    .ev-type { font-size: 12.5px; color: var(--ink-2); display: inline-flex; align-items: center; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--c); margin-right: 6px; }
+    .ev-go { color: var(--muted); font-size: 22px; line-height: 1; padding-right: 2px; }
+    .cal-none { color: var(--muted); margin: 12px 0; }
+    .cal-none a { color: var(--accent); }
+    .cal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+    .powered { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; }
+    .powered img { height: 20px; width: auto; filter: var(--logo); }
+    .powered:hover span { color: var(--ink); }
+    .foot-links { display: inline-flex; gap: 14px; }
+    .foot-links a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .foot-links a:hover { text-decoration: underline; }
+    @media (max-width: 380px) {
+      .cal { padding: 14px 12px 12px; }
+      .ev { grid-template-columns: 50px 1fr; gap: 10px; }
+      .ev-go { display: none; }
+      .ev-name { font-size: 15px; }
+    }
+  </style>
+</body>
+</html>
