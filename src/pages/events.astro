@@ -68,7 +68,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       <p class="eyebrow">Events calendar</p>
       <h1 style="font-size:clamp(40px,6vw,58px);">Where the field gathers, <em style="color:var(--forest);">month by month.</em></h1>
       <p class="lede">Psychedelic science, clinical and industry conferences, plus the mental and behavioral health meetings our members show up to. One place to plan the year instead of twenty browser tabs.</p>
-      <p class="muted" style="margin:0;font-size:15px;"><strong style="color:var(--ink);">{events.length} events</strong> across {REGIONS.length} regions · Updated {updated} · <a href="/archive">MSC Live Events Archive</a> for past Builder Series and Community Calls</p>
+      <p class="muted" style="margin:0;font-size:15px;"><strong style="color:var(--ink);">{events.length} events</strong> across {REGIONS.length} regions · Updated {updated} · <a href="/archive">MSC Live Events Archive</a> for past Builder Series and Community Calls · <a href="/events/share/">Put this calendar on your site</a></p>
       <nav class="ev-tabs" aria-label="Events views"><a href="/events" aria-current="page">Conferences</a><a href="/events/webinars">Webinars</a></nav>
       <LinkDrop kind="conference" />
     </div>
@@ -260,6 +260,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
 
       <div class="ev-foot">
         <p class="muted">Listings are free and neutral, and affiliate links are labeled. Details come from event organizers. Always confirm dates and prices on the event website before booking.</p>
+        <p class="muted">Share it: <a href="/events/share/">put this calendar on your site</a>, subscribe in <a href="/events/share/#subscribe">Google, Apple or Outlook calendar</a>, or use the <a href="/events/feed.json">open data feed</a>.</p>
       </div>
     </div>
   </section>
@@ -471,6 +472,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       if (state.month !== 'all') p.set('month', state.month);
       if (state.free) p.set('free', '1');
       if (state.past) p.set('past', '1');
+      // Keep campaign tags (from the embed, badge or emails) so the visit counts its source.
+      for (const [k, v] of params) if (k.startsWith('utm_')) p.set(k, v);
       history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
     }
 

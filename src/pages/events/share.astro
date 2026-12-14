@@ -1,0 +1,244 @@
+---
+// "Put the calendar on your site": builder for the embeddable events calendar, plus the
+// calendar subscribe feeds and the open data feed. Like a university calendar's widget
+// builder: pick filters, see a live preview, copy one snippet.
+// Lives under /events/ so it is public on the real domain during the soft launch.
+import Base from '../../layouts/Base.astro';
+import Sunburst from '../../components/Sunburst.astro';
+import events from '../../data/events.json';
+import { AUDIENCES } from '../../lib/audiences.js';
+import { SITE, TYPES, REGION_ORDER, FORMATS } from '../../lib/feed.js';
+
+const REGIONS = REGION_ORDER.filter((r) => events.some((e) => e.region === r));
+const url = `${SITE}/events/share/`;
+const ics = `${SITE}/events/calendar.ics`;
+const webcal = (u) => u.replace(/^https:/, 'webcal:');
+const gcal = (u) => `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal(u))}`;
+const outlook = (u, name) => `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(u)}&name=${encodeURIComponent(name)}`;
+const feeds = [
+  { label: 'Every event', u: ics, name: 'Mind Shift Collective events' },
+  ...TYPES.map((t) => ({ label: t.label, u: `${SITE}/events/calendar/${t.slug}.ics`, name: `MSC events: ${t.label}` })),
+];
+---
+<Base title="Put the events calendar on your site" current="/events" index canonical={url} description="Show the Mind Shift Collective events calendar on your website, filtered for your audience. Free, always current, one line of code. Plus calendar subscribe links and an open data feed.">
+  <section class="has-sun" style="padding-top:40px;padding-bottom:40px;">
+    <Sunburst side="right" size="min(820px, 70vw)" top="260px" />
+    <div class="wrap stack" style="gap:14px;max-width:1200px;">
+      <p class="eyebrow" style="margin:0;">Share the calendar</p>
+      <h1 style="font-size:clamp(34px,4.5vw,46px);">Put the events calendar on your site</h1>
+      <p class="lede" style="font-size:18px;">Show upcoming psychedelic and mental health events on your website, filtered to what your audience cares about. It updates on its own, and every event links to its page on our <a href="/events/">events calendar</a>.</p>
+      <div class="sh-how">
+        <div><strong>Free</strong><span>No cost and no sign-up. Small "Powered by Mind Shift Collective" credit.</span></div>
+        <div><strong>Always current</strong><span>New events show up on your site as soon as we list them. Past events drop off.</span></div>
+        <div><strong>One shared calendar</strong><span>Organizers submit once and appear on every site that shows the calendar.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0;padding-bottom:56px;">
+    <div class="wrap sh-grid">
+      <div class="sh-panel">
+        <fieldset>
+          <legend>1. Choose what to show</legend>
+          <div class="sh-fields">
+            <div class="field"><label for="o-type">Type</label>
+              <select id="o-type" data-k="type"><option value="">All types</option>{TYPES.map((t) => <option value={t.slug}>{t.label}</option>)}</select></div>
+            <div class="field"><label for="o-region">Region</label>
+              <select id="o-region" data-k="region"><option value="">Anywhere</option>{REGIONS.map((r) => <option>{r}</option>)}</select></div>
+            <div class="field"><label for="o-format">Format</label>
+              <select id="o-format" data-k="format"><option value="">Any format</option>{FORMATS.map((f) => <option>{f}</option>)}</select></div>
+            <div class="field"><label for="o-audience">Audience</label>
+              <select id="o-audience" data-k="audience"><option value="">Any audience</option>{AUDIENCES.map(([a]) => <option>{a}</option>)}</select></div>
+            <div class="field wide"><label for="o-q">Keywords <span class="muted" style="font-weight:400;">(optional)</span></label>
+              <input id="o-q" data-k="q" type="text" placeholder="ketamine, ibogaine, veterans…" autocomplete="off" /></div>
+            <div class="field"><label for="o-limit">How many</label>
+              <select id="o-limit" data-k="limit"><option value="5">Next 5</option><option value="10" selected>Next 10</option><option value="20">Next 20</option><option value="">All upcoming</option></select></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Match your site</legend>
+          <div class="sh-fields">
+            <div class="field wide"><label for="o-title">Heading</label>
+              <input id="o-title" data-k="title" type="text" maxlength="120" value="Upcoming psychedelic & mental health events" />
+              <span class="muted sh-hint">Leave it empty to show no heading.</span></div>
+            <div class="field"><label for="o-theme">Colors</label>
+              <select id="o-theme" data-k="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Match the visitor's device</option></select></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Copy the code and paste it into your site</legend>
+          <div class="pills sh-modes" role="radiogroup" aria-label="Kind of code">
+            <label><input type="radio" name="mode" value="script" checked /><span>Auto-fit (recommended)</span></label>
+            <label><input type="radio" name="mode" value="iframe" /><span>iframe only</span></label>
+          </div>
+          <textarea id="code" rows="7" readonly spellcheck="false" aria-label="Embed code"></textarea>
+          <p class="muted sh-hint" id="mode-note"></p>
+          <div class="row" style="gap:10px;">
+            <button type="button" class="btn" id="copy">Copy code</button>
+            <button type="button" class="btn ghost" id="copylink">Copy link only</button>
+          </div>
+          <p class="muted sh-status" id="status" role="status" aria-live="polite"></p>
+        </fieldset>
+
+        <details class="sh-help">
+          <summary>Where do I paste it?</summary>
+          <ul>
+            <li><strong>WordPress:</strong> add a Custom HTML block and paste.</li>
+            <li><strong>Squarespace:</strong> add a Code block and paste.</li>
+            <li><strong>Wix:</strong> Add, Embed code, Embed HTML, then paste. If it doesn't show, use the iframe code.</li>
+            <li><strong>Webflow:</strong> drag in an Embed element and paste.</li>
+            <li><strong>Notion, Google Sites and similar:</strong> use "Copy link only" and add it as an embed.</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="sh-preview">
+        <div class="row between" style="align-items:baseline;margin-bottom:10px;">
+          <p class="eyebrow" style="margin:0;">Live preview</p>
+          <span class="muted" style="font-size:13px;">This is what your visitors see.</span>
+        </div>
+        <div class="sh-stage" id="stage">
+          <iframe id="preview" title="Preview of the embedded events calendar" src="/events/embed/?limit=10&frame=preview" scrolling="no"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="subscribe" style="padding-top:56px;padding-bottom:64px;">
+    <div class="wrap sh-more">
+      <div class="stack" style="gap:12px;">
+        <p class="eyebrow" style="margin:0;">Subscribe in your calendar</p>
+        <h2 style="font-size:30px;">Follow along in Google, Apple or Outlook</h2>
+        <p style="color:var(--ink-2);">Add the calendar once and new events appear in your own calendar as we list them.</p>
+        <div class="sh-feeds">
+          {feeds.map((f) => (
+            <div class="sh-feed">
+              <strong>{f.label}</strong>
+              <span class="row" style="gap:6px 14px;">
+                <a href={gcal(f.u)} target="_blank" rel="noopener" data-sub="Google">Google</a>
+                <a href={webcal(f.u)} data-sub="Apple">Apple</a>
+                <a href={outlook(f.u, f.name)} target="_blank" rel="noopener" data-sub="Outlook">Outlook</a>
+                <button type="button" class="linkish" data-copy={f.u}>Copy link</button>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="stack" style="gap:12px;">
+        <p class="eyebrow" style="margin:0;">Open data feed</p>
+        <h2 style="font-size:30px;">For newsletters, directories and developers</h2>
+        <p style="color:var(--ink-2);">Every listed event as JSON: name, dates, place, format, type, topics, audiences and its page on our site. It updates with every change to the calendar.</p>
+        <p><a class="btn ghost" href="/events/feed.json" target="_blank" rel="noopener">Open the JSON feed</a></p>
+        <p class="muted" style="margin:0;">Free to use. Please credit Mind Shift Collective and link each event to its page (the <code>url</code> field). Running an event? <a href="/events/organizers/?type=new">Add it once</a> and it shows up everywhere the calendar does. Questions: <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <script define:vars={{ SITE }}>
+    const $ = (id) => document.getElementById(id);
+    const opts = [...document.querySelectorAll('[data-k]')];
+    const DEFAULT_TITLE = $('o-title').value;
+    const code = $('code');
+    const status = $('status');
+    const preview = $('preview');
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // Chosen options. The heading is only sent when it differs from the default; empty means none.
+    const chosen = () => {
+      const o = {};
+      for (const el of opts) {
+        const k = el.dataset.k; const v = el.value.trim();
+        if (k === 'title') { if (v !== DEFAULT_TITLE) o.title = v || 'none'; continue; }
+        if (k === 'theme' && v === 'light') continue;
+        if (v) o[k] = v;
+      }
+      return o;
+    };
+    const mode = () => document.querySelector('input[name="mode"]:checked').value;
+    const embedUrl = (o, base = SITE) => `${base}/events/embed/${Object.keys(o).length ? '?' + new URLSearchParams(o) : ''}`;
+
+    function render() {
+      const o = chosen();
+      if (mode() === 'script') {
+        const attrs = Object.entries(o).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
+        code.value = `<div data-msc-events${attrs}>\n  <a href="${SITE}/events/">Psychedelic and mental health events calendar by Mind Shift Collective</a>\n</div>\n<script src="${SITE}/events/embed.js" async></` + `script>`;
+        $('mode-note').textContent = 'Grows to fit the events, with no scrollbar. Works in most website builders.';
+      } else {
+        code.value = `<iframe src="${esc(embedUrl(o))}" title="Events calendar by Mind Shift Collective" width="100%" height="640" style="border:0;" loading="lazy"></iframe>`;
+        $('mode-note').textContent = 'For sites that block scripts. Fixed height of 640 pixels; change the number to fit, and longer lists scroll inside.';
+      }
+      const src = embedUrl({ ...o, frame: 'preview' }, '');
+      if (preview.getAttribute('src') !== src) preview.setAttribute('src', src);
+      $('stage').classList.toggle('dark', o.theme === 'dark');
+      status.textContent = '';
+    }
+
+    // Fit the preview to the calendar's height.
+    window.addEventListener('message', (ev) => {
+      const d = ev.data;
+      if (ev.source === preview.contentWindow && d && d.type === 'msc-events:height' && d.frame === 'preview') preview.style.height = `${d.height + 2}px`;
+    });
+
+    const track = (name, data) => { try { window.umami?.track(name, data); } catch {} };
+    async function copy(text, done) {
+      try { await navigator.clipboard.writeText(text); }
+      catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      status.textContent = done;
+    }
+
+    let timer;
+    for (const el of opts) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { clearTimeout(timer); timer = setTimeout(render, el.tagName === 'INPUT' ? 300 : 0); });
+    document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener('change', render));
+    $('copy').addEventListener('click', () => { copy(code.value, 'Copied. Paste it into your site.'); track('Calendar embed code copied', { mode: mode(), filters: new URLSearchParams(chosen()).toString() || 'none' }); });
+    $('copylink').addEventListener('click', () => { const o = chosen(); copy(embedUrl(o), 'Link copied.'); track('Calendar embed code copied', { mode: 'link', filters: new URLSearchParams(o).toString() || 'none' }); });
+    code.addEventListener('focus', () => code.select());
+    for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => { copy(b.dataset.copy, ''); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy link'), 1800); track('Calendar subscribe', { calendar: 'Copy link', feed: b.dataset.copy.split('/').pop() }); });
+    for (const a of document.querySelectorAll('[data-sub]')) a.addEventListener('click', () => track('Calendar subscribe', { calendar: a.dataset.sub, feed: a.closest('.sh-feed').querySelector('strong').textContent }));
+    render();
+  </script>
+
+  <style>
+    .sh-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 32px; margin-top: 6px; }
+    .sh-how > div { display: grid; gap: 2px; border-top: 1px solid var(--gold); padding-top: 10px; }
+    .sh-how span { color: var(--ink-2); font-size: 15px; }
+    .sh-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+    .sh-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 24px; }
+    .sh-panel fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .sh-panel legend { font-family: var(--serif); font-size: 20px; font-weight: 500; padding: 0; margin-bottom: 12px; }
+    .sh-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+    .sh-fields .field { flex: none; gap: 6px; }
+    .sh-fields .wide { grid-column: 1 / -1; }
+    .sh-fields select, .sh-fields input { width: 100%; }
+    .sh-hint { font-size: 13px; margin: 0; }
+    .sh-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sh-modes label { font-weight: 500; cursor: pointer; }
+    .sh-modes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .sh-modes span { display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; background: var(--ground); }
+    .sh-modes input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .sh-modes input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+    #code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.5; background: var(--ground); width: 100%; resize: vertical; }
+    .sh-status { min-height: 1.5em; margin: 0; font-size: 14px; }
+    .sh-help summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+    .sh-help ul { margin: 10px 0 0; padding-left: 20px; font-size: 15px; display: grid; gap: 4px; }
+    .sh-preview { position: sticky; top: 24px; }
+    .sh-stage { background: #fff; border: 1px dashed var(--line); border-radius: 20px; padding: 24px; transition: background .2s ease; }
+    .sh-stage.dark { background: #141213; }
+    .sh-stage iframe { display: block; width: 100%; height: 640px; border: 0; background: transparent; }
+    .sh-more { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .sh-feeds { display: grid; gap: 0; margin-top: 4px; }
+    .sh-feed { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
+    .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--forest); text-decoration: underline; cursor: pointer; }
+    code { font-size: 14px; background: var(--ground); padding: 1px 6px; border-radius: 6px; }
+    @media (max-width: 960px) {
+      .sh-grid, .sh-more { grid-template-columns: 1fr; gap: 32px; }
+      .sh-preview { position: static; }
+    }
+    @media (max-width: 520px) {
+      .sh-fields { grid-template-columns: 1fr; }
+      .sh-panel { padding: 20px; }
+      .sh-stage { padding: 12px; }
+    }
+  </style>
+</Base>

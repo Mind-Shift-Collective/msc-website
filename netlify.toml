@@ -250,3 +250,36 @@
   to = "/"
   status = 302
   force = true
+
+# Shareable events calendar (see src/pages/events/share.astro): other sites may load the
+# embed script, show the embed page in an iframe, and read the feeds from the browser.
+[[headers]]
+  for = "/events/feed.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=900"
+
+[[headers]]
+  for = "/events/calendar.ics"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Content-Type = "text/calendar; charset=utf-8"
+    Cache-Control = "public, max-age=900"
+
+[[headers]]
+  for = "/events/calendar/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Content-Type = "text/calendar; charset=utf-8"
+    Cache-Control = "public, max-age=900"
+
+[[headers]]
+  for = "/events/embed.js"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/events/embed/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors *"
