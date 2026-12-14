@@ -49,14 +49,14 @@
   "talks": [],
   "examples": [
     {
-      "slug": "joinsafar-beyond-the-session",
+      "slug": "safar-beyond-the-session",
       "featured": true,
       "title": "Go beyond the session",
       "person": "",
       "role": "",
-      "org": "JoinSafar",
+      "org": "Safar",
       "hero": "Safar",
-      "initials": "JS",
+      "initials": "SA",
       "mono": "S",
       "lens": "Integration",
       "stage": "Public benefit corporation",
@@ -68,8 +68,8 @@
         "Outcome tracking"
       ],
       "website": "https://www.joinsafar.com/",
-      "bg": "#24453A",
-      "accent": "#C8754A",
+      "bg": "#0E1727",
+      "accent": "#E8944A",
       "orgTypes": [
         "company"
       ],
@@ -80,7 +80,7 @@
       "collections": [
         "example-fund"
       ],
-      "image": "/presenter-series/samples/joinsafar.jpg"
+      "image": "/presenter-series/samples/safar.jpg"
     },
     {
       "slug": "sabba-teams-ready-on-day-one",
@@ -101,8 +101,8 @@
         "University curricula"
       ],
       "website": "https://www.sabba.com",
-      "bg": "#3A2E4F",
-      "accent": "#D99A4E",
+      "bg": "#1B2D31",
+      "accent": "#C9A25A",
       "orgTypes": [
         "education",
         "company"
@@ -136,8 +136,8 @@
         "Clinical care"
       ],
       "website": "https://pearlpsychedelicinstitute.org",
-      "bg": "#5A2A27",
-      "accent": "#E3B261",
+      "bg": "#4A5578",
+      "accent": "#A8956A",
       "orgTypes": [
         "nonprofit",
         "clinic",
