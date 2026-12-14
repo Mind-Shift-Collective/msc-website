@@ -1,8 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import companies from '../../data/companies.json';
-// Only companies with a signed Company Listing Consent on file (consentDate set) are listed.
-const sorted = companies.filter((c) => c.consentDate).sort((a, b) => a.name.localeCompare(b.name));
+// Only companies with a signed Company Listing Consent on file (consentDate set) are listed,
+// and never internal (members only) listings.
+const sorted = companies.filter((c) => c.consentDate && c.visibility !== 'internal').sort((a, b) => a.name.localeCompare(b.name));
 ---
 <Base title="Companies represented" current="/companies" description="The clinics, research groups, startups, funders and nonprofits where Mind Shift Collective members do their work.">
   <section style="padding-top:104px;padding-bottom:56px;">
@@ -23,6 +24,7 @@ const sorted = companies.filter((c) => c.consentDate).sort((a, b) => a.name.loca
         <div class="grid">
           {sorted.map((c) => (
             <article class="card">
+              {c.logo && <img src={c.logo} alt="" style="max-height:40px;max-width:160px;object-fit:contain;align-self:flex-start;" />}
               <h2 style="font-size:22px;margin:0;">{c.url ? <a href={c.url} rel="noopener">{c.name}</a> : c.name}</h2>
               {c.about && <p style="margin:0;color:var(--ink-2);">{c.about}</p>}
               {c.members && c.members.length > 0 && (
@@ -32,7 +34,7 @@ const sorted = companies.filter((c) => c.consentDate).sort((a, b) => a.name.loca
           ))}
         </div>
       )}
-      <p style="margin-top:32px;color:var(--ink-2);">Want your organization listed? A person authorized to act for it can <a href="/companies/consent">give consent here</a>. To change or remove a listing, email <a href="mailto:hello@mindshiftcollective.net?subject=%5BMSC%20Companies%5D%20Listing%20update">hello@mindshiftcollective.net</a>.</p>
+      <p style="margin-top:32px;color:var(--ink-2);">Want your organization listed? A person authorized to act for it can <a href="/directory/submit/?type=company">list it here</a>. To change or remove a listing, email <a href="mailto:hello@mindshiftcollective.net?subject=%5BMSC%20Companies%5D%20Listing%20update">hello@mindshiftcollective.net</a>.</p>
     </div>
   </section>
 </Base>

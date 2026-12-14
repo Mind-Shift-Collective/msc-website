@@ -2,72 +2,113 @@
 import Base from '../../layouts/Base.astro';
 import Sunburst from '../../components/Sunburst.astro';
 
-// "Members of Mind Shift" directory listing form. Submissions go to Netlify Forms
-// (form name: directory-listing) and the hello@ notification. Nothing is published
-// until MSC reviews it and adds the card to src/data/members.json.
+// "Members of Mind Shift" directory form: people, their companies, updates and removals.
+// Submissions go to Netlify Forms (form name: directory-listing) and the hello@
+// notification. Nothing is published until MSC reviews it and adds the card to
+// src/data/members.json (people) or src/data/companies.json (organizations).
 // Keep this lean: only what a professional listing needs. No health, treatment,
-// legal status, ID or financial questions.
+// legal status, ID or financial questions. Field keys are documented in docs/directory-data.md.
+//
+// Which parts show is set by data-show: a list of states, any of which shows the part.
+// States: full (person, full form), quick (person, link or CV), company (organization only),
+// remove (take something down), colist (a company listing is on). "quick+colist" means both.
 const roles = ['Founder', 'Builder', 'Clinician', 'Therapist', 'Researcher', 'Funder', 'Consultant', 'Educator', 'Operator', 'Policy & legal', 'Pharma & drug development', 'Media', 'Other'];
 // Fixed lists (not free text) so listings can be filtered now and matched later.
 const modalities = ['Ketamine', 'Esketamine (Spravato)', 'Psilocybin', 'MDMA', 'Ibogaine', '5-MeO-DMT', 'LSD', 'Non-drug and breathwork', 'Not modality specific'];
 const expertise = ['Clinical care', 'Integration', 'Research', 'Clinical trials', 'Drug development', 'Clinic operations', 'Payers', 'Compounding', 'Regulatory', 'Policy', 'Training', 'Tech & AI', 'Investing', 'Fundraising', 'Marketing & growth', 'Veterans', 'Harm reduction', 'Indigenous & traditional practice'];
 const regions = ['US and Canada', 'Latin America', 'UK and Ireland', 'Europe', 'Africa', 'Middle East', 'Asia', 'Australia and New Zealand'];
 const lookingForTags = ['Co-founder', 'Clinical partner', 'Research partner', 'Funding', 'Advisors', 'Pilot sites or customers', 'Hiring', 'A new role', 'Referral partners', 'Mentorship', 'Speaking', 'Policy allies'];
+const companyLookingFor = ['Clinical partners', 'Research partners', 'Funding', 'Customers or pilot sites', 'Referral partners', 'Hiring', 'Advisors', 'Distribution partners', 'Policy allies'];
 const openTo = ['Advising', 'Collaborating', 'Speaking', 'Mentoring', 'Research partnerships', 'Investing', 'Hiring', 'Being hired', 'Press and media'];
 const workTypes = ['Company or product', 'Publication or study', 'Talk or podcast', 'Program or clinic', 'Article or writing', 'Other'];
+const companyTypes = ['Clinic or practice', 'Startup or company', 'Pharma or biotech', 'Research group or university', 'Funder or investor', 'Nonprofit or advocacy', 'Training or education', 'Services or consulting', 'Media', 'Other'];
+const companySizes = ['Just me', '2 to 10', '11 to 50', '51 to 200', '201 or more'];
+const companyShow = ['Logo', 'Website', 'Description and what it offers', 'Links to the members who work there'];
+// Same terms as the Company Listing Consent page (/companies/consent). Change both together.
+const companyTermsVersion = '2026-11-15';
+const companyTerms = [
+  ['Permission.', 'You allow Mind Shift Health, Inc., which operates Mind Shift Collective ("MSC"), to show the items you select on mindshiftcollective.net, including the directory, the Companies Represented page and member cards, to the audience you choose.'],
+  ['Authority.', 'You confirm you are authorized to grant this permission for the organization named.'],
+  ['No endorsement.', 'A listing means a member works with or at the organization. It is not an endorsement by MSC or by the organization, and it does not make the organization a partner or sponsor.'],
+  ['Marks.', "You grant MSC a non-exclusive, royalty-free, revocable license to display the organization's name and logo for this listing only. The organization keeps all rights to its marks. MSC will not alter the logo except to resize it."],
+  ['Accuracy.', 'You will tell us if anything changes. We may edit descriptions for length and clarity and will check major changes with you.'],
+  ['Withdrawal.', 'You can withdraw consent at any time with "Remove" on this form or by emailing hello@mindshiftcollective.net. We will remove the listing within 10 business days.'],
+  ['Privacy.', 'Your information is handled under our Privacy Policy. We keep a record of this consent while the listing is live and for two years after it is removed.'],
+];
+const SITE = 'https://www.mindshiftcollective.net';
+const shareUrl = `${SITE}/directory/submit/`;
+const shareCompanyUrl = `${SITE}/directory/submit/?type=company`;
+const shareMail = `mailto:?subject=${encodeURIComponent('Get listed in the Mind Shift Collective directory')}&body=${encodeURIComponent(`The Mind Shift Collective directory is where people new to psychedelic medicine and mental health find who to work with. You can add yourself, your company, or both, and choose what shows:\n\n${shareUrl}\n\nTo list a company only:\n${shareCompanyUrl}\n`)}`;
 const termsUrl = '/terms';
 const privacyUrl = '/privacy';
 const guidelinesUrl = '/community-guidelines';
 ---
-<Base title="Add your directory listing" current="/directory" index canonical="https://www.mindshiftcollective.net/directory/submit/" description="Members of Mind Shift Collective: add or update your listing in the directory of trusted, cross-disciplinary people building psychedelic medicine and mental health care.">
+<Base title="Add your directory listing" current="/directory" index canonical="https://www.mindshiftcollective.net/directory/submit/" description="Add yourself, your company, or both to the Mind Shift Collective directory of trusted, cross-disciplinary people and organizations building psychedelic medicine and mental health care.">
   <section class="has-sun" style="padding-top:40px;padding-bottom:56px;">
     <Sunburst side="left" size="min(820px, 70vw)" top="300px" />
     <div class="wrap row ds-layout">
       <aside class="stack ds-side">
         <p class="eyebrow" style="margin:0;">Members of Mind Shift</p>
-        <h1 style="font-size:clamp(34px,4.5vw,46px);">Add your directory listing</h1>
-        <p style="color:var(--ink-2);">The directory is where people new to psychedelic medicine and mental health find who to work with. It shows the cross-disciplinary team behind the field: founders, clinicians, researchers, funders, policy people and builders, each referred and reviewed.</p>
+        <h1 style="font-size:clamp(34px,4.5vw,46px);" id="ds-title">Add your directory listing</h1>
+        <p style="color:var(--ink-2);">The directory is where people new to psychedelic medicine and mental health find who to work with and which organizations to engage with. It shows the cross-disciplinary team behind the field: founders, clinicians, researchers, funders, policy people and builders, each referred and reviewed.</p>
         <div class="howlist">
           <h2>How it works</h2>
-          <div><strong>About 8 minutes</strong><span>Only the starred fields are required. You can send an update any time.</span></div>
+          <div><strong>You, your company, or both</strong><span>List yourself, and add your company or organization in the same form if you lead or represent it. Or list a company on its own.</span></div>
           <div><strong>Reviewed before it goes up</strong><span>We check every listing and email you before it appears. Nothing is published automatically.</span></div>
-          <div><strong>You choose what shows</strong><span>Your email stays private, and people ask MSC for an introduction. Pick which links appear, and whether your card is internal (members only) or external (public website).</span></div>
-          <div><strong>Legal, above-ground work only</strong><span>Listings describe lawful professional work. Please leave out health details or anything you would not want public.</span></div>
+          <div><strong>You choose what shows</strong><span>Each thing we show has its own checkbox. Your email stays private, and people ask MSC for an introduction. Pick internal (members only) or external (public website).</span></div>
+          <div><strong>Change or remove it any time</strong><span>Use "Update" or "Remove" at the top of this form, or email hello@mindshiftcollective.net.</span></div>
         </div>
 
         <div class="ds-preview-wrap">
           <p class="eyebrow" style="margin:8px 0 10px;">Your card, as you type</p>
           <div class="card ds-card" data-preview aria-live="polite"></div>
         </div>
-        <p class="muted" style="margin:0;">Want to change or remove a listing instead? Choose "Update" below, or email <a href="mailto:hello@mindshiftcollective.net?subject=Directory%20listing">hello@mindshiftcollective.net</a>.</p>
+
+        <div class="ds-share">
+          <strong>Share this form</strong>
+          <span>Know someone, or a company, that belongs here? Send them the link.</span>
+          <div class="ds-share-row">
+            <button type="button" class="ds-chipbtn" data-copy={shareUrl}>Copy link</button>
+            <button type="button" class="ds-chipbtn" data-copy={shareCompanyUrl}>Copy company link</button>
+            <button type="button" class="ds-chipbtn" id="ds-share-native" hidden>Share</button>
+            <a class="ds-chipbtn" href={shareMail}>Email it</a>
+          </div>
+          <small class="ds-hint" id="ds-share-msg" aria-live="polite"></small>
+        </div>
       </aside>
 
       <form class="panel compact ds-form" name="directory-listing" method="POST" action="/thank-you?f=directory" data-netlify="true" netlify-honeypot="fax_number" enctype="multipart/form-data">
         <input type="hidden" name="form-name" value="directory-listing" />
-        <input type="hidden" name="schema_version" value="1" />
-        <input type="hidden" name="subject" value="[MSC Directory] New listing submission" id="ds-subject" />
+        <input type="hidden" name="schema_version" value="2" />
+        <input type="hidden" name="subject" value="[MSC Directory] New listing" id="ds-subject" />
         <p class="hidden"><label>Leave this empty <input name="fax_number" tabindex="-1" autocomplete="off" /></label></p>
 
-        <div class="modes" role="radiogroup" aria-label="Is this a new listing or an update?">
-          <label class="mode"><input type="radio" name="request_type" value="new" checked data-subject="[MSC Directory] New listing submission" /><span class="mode-t">New listing</span><span class="mode-d">First time in the directory</span></label>
-          <label class="mode"><input type="radio" name="request_type" value="update" data-subject="[MSC Directory] Listing update" /><span class="mode-t">Update my listing</span><span class="mode-d">Change details on your card. Fill in what changed.</span></label>
+        <div class="modes three" role="radiogroup" aria-label="What would you like to do?">
+          <label class="mode"><input type="radio" name="request_type" value="new" checked /><span class="mode-t">New listing</span><span class="mode-d">First time in the directory</span></label>
+          <label class="mode"><input type="radio" name="request_type" value="update" /><span class="mode-t">Update</span><span class="mode-d">Change details. Fill in what changed.</span></label>
+          <label class="mode"><input type="radio" name="request_type" value="remove" /><span class="mode-t">Remove</span><span class="mode-d">Take down a listing, a company or a photo</span></label>
         </div>
 
-        <div class="modes ds-howto" role="radiogroup" aria-label="How would you like to send your details?">
+        <div class="modes" role="radiogroup" aria-label="What are you listing?" data-show="full quick company">
+          <label class="mode"><input type="radio" name="listing_type" value="person" checked /><span class="mode-t">Me</span><span class="mode-d">Your profile as a person. You can add your company too.</span></label>
+          <label class="mode"><input type="radio" name="listing_type" value="company" /><span class="mode-t">A company only</span><span class="mode-d">An organization you are authorized to list, without a personal profile.</span></label>
+        </div>
+
+        <div class="modes" role="radiogroup" aria-label="How would you like to send your details?" data-show="full quick">
           <label class="mode"><input type="radio" name="submission_mode" value="full" checked /><span class="mode-t">Fill in my listing</span><span class="mode-d">About 8 minutes. You write your card and see it as you go.</span></label>
           <label class="mode"><input type="radio" name="submission_mode" value="quick" /><span class="mode-t">Quick: send a link or CV</span><span class="mode-d">About 1 minute. We draft your listing and check it with you.</span></label>
         </div>
 
-        <h2 class="ds-h"><span>1</span> You</h2>
+        <h2 class="ds-h"><span></span> You</h2>
         <div class="row">
           <div class="field"><label for="d-first">First name <b aria-hidden="true">*</b></label><input id="d-first" name="first_name" type="text" required autocomplete="given-name" maxlength="60" /></div>
           <div class="field"><label for="d-last">Last name <b aria-hidden="true">*</b></label><input id="d-last" name="last_name" type="text" required autocomplete="family-name" maxlength="60" /></div>
         </div>
         <div class="row">
-          <div class="field ds-full"><label for="d-cred">Credentials <small>(optional, shown after your name)</small></label><input id="d-cred" name="credentials" type="text" maxlength="60" placeholder="e.g. PharmD, LCSW, PhD" /></div>
+          <div class="field" data-show="full"><label for="d-cred">Credentials <small>(optional, shown after your name)</small></label><input id="d-cred" name="credentials" type="text" maxlength="60" placeholder="e.g. PharmD, LCSW, PhD" /></div>
           <div class="field"><label for="d-email">Email <b aria-hidden="true">*</b> <small>(private, never shown)</small></label><input id="d-email" name="email" type="email" required autocomplete="email" maxlength="120" /></div>
         </div>
-        <div class="ds-full ds-group">
+        <div class="ds-group" data-show="full">
         <div class="row">
           <div class="field"><label for="d-city">City <b aria-hidden="true">*</b></label><input id="d-city" name="city" type="text" required autocomplete="address-level2" maxlength="60" placeholder="e.g. Denver" /></div>
           <div class="field"><label for="d-region">State, province or country <b aria-hidden="true">*</b></label><input id="d-region" name="region" type="text" required maxlength="60" placeholder="e.g. CO, or Netherlands" /></div>
@@ -87,14 +128,28 @@ const guidelinesUrl = '/community-guidelines';
           </div>
         </fieldset>
         </div>
-        <div class="field">
+        <div class="field" data-show="full quick">
           <label for="d-photo">Headshot <small>(optional, JPG, PNG or WebP, up to 5 MB)</small></label>
           <input id="d-photo" name="headshot" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
           <small class="ds-hint" id="d-photo-msg">A clear, recent photo of your face, square if you have one. Without one, your card shows your initials.</small>
         </div>
 
-        <div class="ds-quick ds-group">
-          <h2 class="ds-h"><span>2</span> Your link or CV</h2>
+        <div class="ds-group" data-show="remove">
+          <h2 class="ds-h"><span></span> What to remove</h2>
+          <fieldset>
+            <legend>Remove <b aria-hidden="true">*</b></legend>
+            <label class="check"><input type="radio" name="remove_what" value="profile" required /> <span>My profile</span></label>
+            <label class="check"><input type="radio" name="remove_what" value="company" /> <span>My company's listing</span></label>
+            <label class="check"><input type="radio" name="remove_what" value="both" /> <span>My profile and my company's listing</span></label>
+            <label class="check"><input type="radio" name="remove_what" value="photo" /> <span>Only my photo</span></label>
+          </fieldset>
+          <div class="field"><label for="r-co">Company name <small>(if you're removing a company)</small></label><input id="r-co" name="remove_company_name" type="text" maxlength="80" /></div>
+          <div class="field"><label for="r-note">Anything we should know <small>(optional)</small></label><textarea id="r-note" name="remove_note" rows="2" maxlength="500"></textarea></div>
+          <label class="check"><input type="checkbox" name="remove_confirm" value="yes" required /> <span>Please remove what I picked. I'm the person listed, or authorized to act for the company. MSC will confirm by email and take it down within 10 business days.</span></label>
+        </div>
+
+        <div class="ds-group" data-show="quick">
+          <h2 class="ds-h"><span></span> Your link or CV</h2>
           <p class="ds-hint" style="margin:-4px 0 0;">Send a link, a CV, or both. We'll draft your listing from it and email it to you to approve before it goes up.</p>
           <div class="field"><label for="q-link">LinkedIn or website</label><input id="q-link" name="quick_link" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="linkedin.com/in/yourname" data-url /></div>
           <div class="field">
@@ -105,22 +160,102 @@ const guidelinesUrl = '/community-guidelines';
           <div class="field"><label for="q-note">Anything you'd like us to highlight <small>(optional)</small></label><textarea id="q-note" name="quick_note" rows="2" maxlength="500"></textarea></div>
         </div>
 
-        <div class="ds-full ds-group">
-        <h2 class="ds-h"><span>2</span> Your organization</h2>
-        <div class="row">
-          <div class="field"><label for="d-title">Title <b aria-hidden="true">*</b></label><input id="d-title" name="title" type="text" required autocomplete="organization-title" maxlength="80" placeholder="e.g. Co-founder and CEO" /></div>
-          <div class="field"><label for="d-org">Organization <b aria-hidden="true">*</b> <small>(or "Independent")</small></label><input id="d-org" name="organization" type="text" required autocomplete="organization" maxlength="80" /></div>
+        <div class="ds-group" data-show="full quick company">
+        <h2 class="ds-h"><span></span> <span class="ds-t" data-person="Your company or organization" data-company="The organization">Your company or organization</span></h2>
+        <fieldset data-show="full quick" class="ds-colq">
+          <legend>Would you like your company or organization listed in the directory too? <b aria-hidden="true">*</b></legend>
+          <p class="ds-hint" style="margin:0 0 6px;">Many members lead or represent an organization. A company listing helps newcomers find organizations to work with. It needs your OK as someone authorized to list it.</p>
+          <div class="pills">
+            <label><input type="radio" name="list_company" value="yes" required /><span>Yes, list it</span></label>
+            <label><input type="radio" name="list_company" value="no" /><span>No, just me</span></label>
+            <label><input type="radio" name="list_company" value="already" /><span>It's already listed</span></label>
+          </div>
+        </fieldset>
+        <div class="row" data-show="full company quick+colist">
+          <div class="field"><label for="d-title"><span class="ds-t" data-person="Title" data-company="Your title there">Title</span> <b aria-hidden="true">*</b></label><input id="d-title" name="title" type="text" required autocomplete="organization-title" maxlength="80" placeholder="e.g. Co-founder and CEO" /></div>
+          <div class="field"><label for="d-org"><span class="ds-t" data-person="Organization" data-company="Organization name">Organization</span> <b aria-hidden="true">*</b> <small class="ds-t" data-person='(or "Independent")' data-company="(as it should appear)">(or "Independent")</small></label><input id="d-org" name="organization" type="text" required autocomplete="organization" maxlength="80" /></div>
         </div>
-        <div class="field"><label for="d-orgline">What your organization does, in one line</label><input id="d-orgline" name="organization_description" type="text" maxlength="160" data-max="160" placeholder="e.g. Ketamine-assisted therapy clinics across the Mountain West" /></div>
-        <div class="field"><label for="d-orgsite">Company website</label><input id="d-orgsite" name="company_website" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="company.com" data-url /></div>
-        <div class="field">
-          <label for="d-logo">Company logo or image <small>(optional, JPG, PNG, WebP or SVG, up to 5 MB)</small></label>
+        <div class="field" data-show="full company quick+colist"><label for="d-orgline">What it does, in one line <b aria-hidden="true" data-show="colist">*</b></label><input id="d-orgline" name="organization_description" type="text" maxlength="160" data-max="160" placeholder="e.g. Ketamine-assisted therapy clinics across the Mountain West" /></div>
+        <div class="field" data-show="full company quick+colist"><label for="d-orgsite">Website <b aria-hidden="true" data-show="colist">*</b></label><input id="d-orgsite" name="company_website" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="company.com" data-url /></div>
+        <div class="field" data-show="full company quick+colist">
+          <label for="d-logo">Logo or image <small>(optional, JPG, PNG, WebP or SVG, up to 5 MB)</small></label>
           <input id="d-logo" name="company_logo" type="file" accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml" />
-          <small class="ds-hint" id="d-logo-msg">Shown with your organization on your profile.</small>
+          <small class="ds-hint" id="d-logo-msg">Shown with the organization if you tick "Logo" below.</small>
         </div>
-        <div class="field"><label for="d-others">Other organizations, boards or affiliations <small>(optional)</small></label><input id="d-others" name="other_affiliations" type="text" maxlength="200" placeholder="e.g. Board member, Pearl Institute; Advisor, Acme Health" /></div>
+        <div class="field" data-show="full"><label for="d-others">Other organizations, boards or affiliations <small>(optional)</small></label><input id="d-others" name="other_affiliations" type="text" maxlength="200" placeholder="e.g. Board member, Pearl Institute; Advisor, Acme Health" /></div>
 
-        <h2 class="ds-h"><span>3</span> Your listing</h2>
+        <div class="ds-colist ds-group" data-show="colist">
+          <p class="ds-sub">Company listing</p>
+          <div class="row">
+            <div class="field"><label for="c-type">Type of organization <b aria-hidden="true">*</b></label>
+              <select id="c-type" name="company_type" required>
+                <option value="">Choose one</option>
+                {companyTypes.map((t) => <option value={t}>{t}</option>)}
+              </select>
+            </div>
+            <div class="field"><label for="c-size">Team size</label>
+              <select id="c-size" name="company_size">
+                <option value="">Choose one</option>
+                {companySizes.map((t) => <option value={t}>{t}</option>)}
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="c-hq">Based in <b aria-hidden="true">*</b></label><input id="c-hq" name="company_location" type="text" required maxlength="80" placeholder="e.g. Austin, TX, or Remote" /></div>
+            <div class="field"><label for="c-area">Region</label>
+              <select id="c-area" name="company_region_group">
+                <option value="">Choose one</option>
+                {regions.map((r) => <option value={r}>{r}</option>)}
+                <option value="Global">Global</option>
+              </select>
+            </div>
+          </div>
+          <fieldset>
+            <legend>Areas <small>(up to 5)</small></legend>
+            <div class="pills" data-limit="5" id="c-areas">
+              {expertise.map((f) => <label><input type="checkbox" name="company_areas[]" value={f} /><span>{f}</span></label>)}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Modalities <small>(any that apply)</small></legend>
+            <div class="pills">
+              {modalities.map((f) => <label><input type="checkbox" name="company_modalities[]" value={f} /><span>{f}</span></label>)}
+            </div>
+          </fieldset>
+          <div class="field"><label for="c-about">About the organization <small>(2 or 3 sentences)</small></label><textarea id="c-about" name="company_about" rows="3" maxlength="500" data-max="500" placeholder="Who you serve, what you do, and where."></textarea></div>
+          <div class="field"><label for="c-offers">What it offers people and partners</label><textarea id="c-offers" name="company_offers" rows="2" maxlength="300" data-max="300" placeholder="e.g. Clinic licensing support, provider training, research partnerships"></textarea></div>
+          <fieldset>
+            <legend>What it's looking for <small>(any that apply)</small></legend>
+            <div class="pills">
+              {companyLookingFor.map((o) => <label><input type="checkbox" name="company_looking_for[]" value={o} /><span>{o}</span></label>)}
+            </div>
+          </fieldset>
+          <div class="field"><label for="c-members">MSC members who work there <small>(optional, we'll confirm with them)</small></label><input id="c-members" name="company_members" type="text" maxlength="200" placeholder="e.g. Jane Doe, Sam Lee" /></div>
+          <fieldset class="ds-vis">
+            <legend>Where should the company listing appear? <b aria-hidden="true">*</b></legend>
+            <div class="modes">
+              <label class="mode"><input type="radio" name="company_visibility" value="internal" required /><span class="mode-t">Internal</span><span class="mode-d">MSC members only. Not on the public website.</span></label>
+              <label class="mode"><input type="radio" name="company_visibility" value="external" /><span class="mode-t">External</span><span class="mode-d">On the public website, so newcomers can find it. Members see it too.</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>What may we show? <small>(the name always shows; tick each item you're happy to share)</small></legend>
+            {companyShow.map((label) => <label class="check"><input type="checkbox" name="company_show[]" value={label} /> <span>{label}</span></label>)}
+          </fieldset>
+          <details class="ds-terms">
+            <summary>Company Listing Consent terms (version {companyTermsVersion})</summary>
+            <ol>{companyTerms.map(([t, d]) => <li><strong>{t}</strong> {d}</li>)}</ol>
+          </details>
+          <input type="hidden" name="company_terms_version" value={companyTermsVersion} />
+          <input type="hidden" name="company_signed_date" id="c-date" value="" />
+          <label class="check"><input type="checkbox" name="consent_company_listing" value="I consent" required /> <span>List this organization in the directory, showing its name and the items I ticked, to the audience I chose.</span></label>
+          <label class="check"><input type="checkbox" name="consent_company_authorized" value="yes" required /> <span>I'm authorized to grant this permission for the organization, and I agree to the Company Listing Consent terms above.</span></label>
+          <div class="field"><label for="c-sig">Type your full name as your signature <b aria-hidden="true">*</b></label><input id="c-sig" name="company_signature" type="text" required maxlength="120" autocomplete="name" /></div>
+        </div>
+        </div>
+
+        <div class="ds-group" data-show="full">
+        <h2 class="ds-h"><span></span> Your listing</h2>
         <fieldset>
           <legend>Your roles <b aria-hidden="true">*</b> <small>(up to 3, the first is your main one)</small></legend>
           <div class="pills" data-limit="3" id="d-roles">
@@ -162,7 +297,7 @@ const guidelinesUrl = '/community-guidelines';
           </div>
         </fieldset>
 
-        <h2 class="ds-h"><span>4</span> Show your work</h2>
+        <h2 class="ds-h"><span></span> Show your work</h2>
         <p class="ds-hint" style="margin:-4px 0 0;">Up to three things that show what you do: a company, a study, a talk, a program. Each needs a title and a public link. Optional, but it is what newcomers look at first.</p>
         {[1, 2, 3].map((n) => (
           <div class={`ds-work${n > 1 ? ' hidden' : ''}`} data-work={n}>
@@ -179,15 +314,11 @@ const guidelinesUrl = '/community-guidelines';
           </div>
         ))}
         <button type="button" class="o-manual" id="d-addwork">Add another highlight</button>
-        </div>
 
-        <h2 class="ds-h"><span data-n-full="5" data-n-quick="3">5</span> <span class="ds-t" data-full="Links and visibility" data-quick="Where your listing appears">Links and visibility</span></h2>
-        <div class="ds-full ds-group">
+        <h2 class="ds-h"><span></span> Links</h2>
         <div class="field"><label for="d-li">LinkedIn <b aria-hidden="true">*</b> <small>(helps us confirm it's you)</small></label><input id="d-li" name="linkedin_url" type="text" required inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="linkedin.com/in/yourname" data-url /></div>
         <div class="field"><label for="d-site">Personal website <small>(optional)</small></label><input id="d-site" name="personal_website" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourname.com" data-url /></div>
-        <div class="row">
-          <div class="field"><label for="d-social">One more profile <small>(optional: Substack, Bluesky, X, YouTube, Google Scholar)</small></label><input id="d-social" name="other_profile_url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://" data-url /></div>
-        </div>
+        <div class="field"><label for="d-social">One more profile <small>(optional: Substack, Bluesky, X, YouTube, Google Scholar)</small></label><input id="d-social" name="other_profile_url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://" data-url /></div>
         <fieldset>
           <legend>Show on my card</legend>
           <label class="check"><input type="checkbox" name="show_links[]" value="LinkedIn" checked /> LinkedIn</label>
@@ -201,50 +332,75 @@ const guidelinesUrl = '/community-guidelines';
           <label class="check" style="margin-top:4px;"><input type="checkbox" name="slack_ok" value="yes" /> Members can also message me directly in the MSC Slack</label>
         </div>
         </div>
+
+        <div class="ds-group" data-show="full quick">
+        <h2 class="ds-h"><span></span> Where your profile appears</h2>
         <fieldset class="ds-vis">
-          <legend>Where should your listing appear? <b aria-hidden="true">*</b></legend>
+          <legend>Who should see your profile? <b aria-hidden="true">*</b></legend>
           <div class="modes">
             <label class="mode"><input type="radio" name="visibility" value="internal" required /><span class="mode-t">Internal</span><span class="mode-d">Only Mind Shift Collective members see your card. Not on the public website.</span></label>
             <label class="mode"><input type="radio" name="visibility" value="external" /><span class="mode-t">External</span><span class="mode-d">Your card is on the public directory, so people new to the field can find you. Members see it too.</span></label>
           </div>
         </fieldset>
-        <fieldset>
-          <legend>Introductions and matching <b aria-hidden="true">*</b></legend>
-          <label class="check"><input type="radio" name="match_opt_in" value="anyone" required /> <span>Suggest me to members and to people outside MSC who are looking for someone like me</span></label>
-          <label class="check"><input type="radio" name="match_opt_in" value="members" /> <span>Suggest me to MSC members only</span></label>
-          <label class="check"><input type="radio" name="match_opt_in" value="none" /> <span>Don't suggest me. I'll reach out myself.</span></label>
-          <small class="ds-hint">MSC always asks you before sharing your email with anyone.</small>
-        </fieldset>
+        </div>
 
-        <h2 class="ds-h"><span data-n-full="6" data-n-quick="4">6</span> Membership</h2>
+        <div class="ds-group" data-show="full quick company">
+        <h2 class="ds-h"><span></span> Membership</h2>
         <fieldset>
           <legend>Are you a member of Mind Shift Collective? <b aria-hidden="true">*</b></legend>
           <label class="check"><input type="radio" name="member_status" value="member" required /> Yes, I'm in the MSC Slack</label>
           <label class="check"><input type="radio" name="member_status" value="requested" /> I've requested to join</label>
-          <label class="check"><input type="radio" name="member_status" value="not_yet" /> Not yet <small class="ds-hint">(we'll send you the join form, listings are for members)</small></label>
+          <label class="check"><input type="radio" name="member_status" value="not_yet" /> Not yet <small class="ds-hint">(we'll send you the join form; listings are for members and their organizations)</small></label>
         </fieldset>
         <div class="row">
           <div class="field"><label for="d-ref">Who referred you? <small>(a current member, optional)</small></label><input id="d-ref" name="referred_by" type="text" maxlength="80" /></div>
-          <div class="field"><label for="d-since">Member since <small>(year, optional)</small></label><input id="d-since" name="member_since" type="text" inputmode="numeric" maxlength="4" pattern="(19|20)[0-9]{2}" placeholder="e.g. 2025" /></div>
+          <div class="field" data-show="full quick"><label for="d-since">Member since <small>(year, optional)</small></label><input id="d-since" name="member_since" type="text" inputmode="numeric" maxlength="4" pattern="(19|20)[0-9]{2}" placeholder="e.g. 2025" /></div>
         </div>
         <div class="field"><label for="d-note">Anything else for the reviewers <small>(optional, not shown)</small></label><textarea id="d-note" name="note_to_reviewers" rows="2" maxlength="500"></textarea></div>
+        </div>
 
-        <div class="ds-full">
+        <div data-show="full">
         <div class="ds-preview-mobile">
           <p class="eyebrow" style="margin:8px 0 10px;">Your card preview</p>
           <div class="card ds-card" data-preview></div>
         </div>
         </div>
 
-        <div class="stack" style="gap:6px;border-top:1px solid #EDE8DD;padding-top:12px;">
-          <label class="check"><input type="checkbox" name="consent_listing" value="I consent" required /> <span>I consent to Mind Shift Collective showing the details above in its member directory, to the audience I chose. I can change or remove my listing any time by emailing hello@mindshiftcollective.net.</span></label>
-          <label class="check"><input type="checkbox" name="consent_accurate" value="yes" required /> <span>This listing is about me, and the details and photo are mine to share.</span></label>
-          <label class="check"><input type="checkbox" name="consent_lawful" value="yes" required /> <span>My listing describes legal, above-ground work only, and follows the <a href={guidelinesUrl} target="_blank" rel="noopener">community guidelines</a>.</span></label>
-          <label class="check"><input type="checkbox" name="consent_terms_privacy" value="I agree" required /> <span>I agree to the <a href={termsUrl} target="_blank" rel="noopener">Terms</a> and the <a href={privacyUrl} target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+        <div class="ds-group" data-show="full quick company">
+        <h2 class="ds-h"><span></span> Your choices</h2>
+        <div class="ds-datause">
+          <strong>How we use your information</strong>
+          <ul>
+            <li><b>What shows:</b> only what you tick below, to the audience you picked. External means anyone on mindshiftcollective.net. Internal means MSC members only.</li>
+            <li><b>What stays private:</b> your email, CV, notes to reviewers and anything you don't tick. Only the small MSC team that reviews listings sees them.</li>
+            <li><b>Introductions:</b> people ask MSC for an introduction. We ask you before we share your email with anyone.</li>
+            <li><b>Matching:</b> only if you say yes below. We use your roles, expertise, what you offer and what you're looking for to suggest people and organizations to each other.</li>
+            <li><b>Later:</b> if MSC opens a members' portal, your listing moves there with the same choices. We'll ask you before using it in any other way.</li>
+            <li><b>Never:</b> we don't sell or rent your information or use it for advertising.</li>
+            <li><b>Change or remove:</b> any time, with "Update" or "Remove" at the top of this form, or by emailing hello@mindshiftcollective.net. We take things down within 10 business days. Details are in our <a href={privacyUrl} target="_blank" rel="noopener">Privacy Policy</a>.</li>
+          </ul>
+        </div>
+        <p class="ds-hint" style="margin:0;">Each box below is a separate choice, and none are ticked for you.</p>
+        <div class="stack ds-consents" style="gap:8px;">
+          <label class="check" data-show="full quick"><input type="checkbox" name="consent_profile" value="I consent" required /> <span>Show my profile in the directory, with the details and links above, to the audience I chose.</span></label>
+          <label class="check" data-show="full quick"><input type="checkbox" name="consent_photo" value="I consent" id="d-photo-ok" /> <span>Show the headshot I uploaded on my profile. <small class="ds-hint">(Needed only if you uploaded one.)</small></span></label>
+          <div data-show="full quick" class="ds-match">
+            <label class="check"><input type="checkbox" name="consent_matching" value="I consent" id="d-match" /> <span>Use my details to suggest introductions and matches. <small class="ds-hint">(Optional.)</small></span></label>
+            <div class="ds-match-who" id="d-match-who">
+              <label class="check"><input type="radio" name="match_opt_in" value="members" /> <span>With MSC members only</span></label>
+              <label class="check"><input type="radio" name="match_opt_in" value="anyone" /> <span>With members and with people outside MSC who are looking for someone like me</span></label>
+            </div>
+            <input type="hidden" name="match_opt_in" value="none" id="d-match-none" />
+          </div>
+          <label class="check" data-show="colist"><input type="checkbox" name="consent_company_matching" value="I consent" /> <span>Suggest the organization to people looking for a partner like it. <small class="ds-hint">(Optional.)</small></span></label>
+          <label class="check"><input type="checkbox" name="consent_accurate" value="yes" required /> <span>The details, photos and logos I'm sending are accurate and mine to share.</span></label>
+          <label class="check"><input type="checkbox" name="consent_lawful" value="yes" required /> <span>This listing describes legal, above-ground work only, and follows the <a href={guidelinesUrl} target="_blank" rel="noopener">community guidelines</a>.</span></label>
+          <label class="check"><input type="checkbox" name="consent_terms_privacy" value="I agree" required /> <span>I've read how my information is used, and I agree to the <a href={termsUrl} target="_blank" rel="noopener">Terms</a> and the <a href={privacyUrl} target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+        </div>
         </div>
         <div class="o-errors" id="d-errors" role="alert" hidden></div>
         <button class="btn" type="submit" style="align-self:flex-start;" id="d-submit">Send for review</button>
-        <p class="muted" style="margin:0;font-size:13px;">We review listings by hand, usually within a week, and email you before anything goes live.</p>
+        <p class="muted" style="margin:0;font-size:13px;" id="d-after">We review listings by hand, usually within a week, and email you before anything goes live.</p>
       </form>
     </div>
   </section>
@@ -252,40 +408,85 @@ const guidelinesUrl = '/community-guidelines';
   <script>
     const form = document.querySelector('form[name="directory-listing"]') as HTMLFormElement;
     const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
-
-    // New listing or update: the email subject tells hello@ which one it is.
     const radio = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value || '';
-    const setSubject = () => {
-      $('ds-subject').value = radio('submission_mode') === 'quick' ? '[MSC Directory] Quick submission (link or CV)'
-        : radio('request_type') === 'update' ? '[MSC Directory] Listing update' : '[MSC Directory] New listing submission';
-    };
-    form.querySelectorAll<HTMLInputElement>('input[name="request_type"]').forEach((r) => r.addEventListener('change', setSubject));
+    const checked = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((b) => b.value);
 
-    // Full listing or quick (link or CV). Hidden fields are switched off so they don't block sending.
-    const setMode = () => {
-      const quick = radio('submission_mode') === 'quick';
-      form.classList.toggle('is-quick', quick);
-      document.querySelector('.ds-side')?.classList.toggle('is-quick', quick);
-      form.querySelectorAll<HTMLElement>('.ds-full').forEach((box) => box.querySelectorAll<HTMLInputElement>('input,select,textarea').forEach((i) => { i.disabled = quick; }));
-      form.querySelectorAll<HTMLElement>('.ds-quick').forEach((box) => box.querySelectorAll<HTMLInputElement>('input,select,textarea').forEach((i) => { i.disabled = !quick; }));
-      form.querySelectorAll<HTMLElement>('[data-n-full]').forEach((n) => { n.textContent = (quick ? n.dataset.nQuick : n.dataset.nFull) || ''; });
-      form.querySelectorAll<HTMLElement>('.ds-t').forEach((t) => { t.textContent = (quick ? t.dataset.quick : t.dataset.full) || ''; });
-      ($('d-submit') as unknown as HTMLButtonElement).textContent = quick ? 'Send my details' : 'Send for review';
-      setSubject();
-      // Re-apply the pick limits on roles and expertise.
-      document.querySelectorAll<HTMLElement>('[data-limit]').forEach((g) => g.dispatchEvent(new Event('change')));
+    // Deep links: ?type=company, ?mode=quick, ?request=update or ?request=remove.
+    const params = new URLSearchParams(location.search);
+    const pick = (name: string, value: string | null) => { const r = value && form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`); if (r) r.checked = true; };
+    if (params.get('type') === 'company') pick('listing_type', 'company');
+    if (params.get('mode') === 'quick') pick('submission_mode', 'quick');
+    pick('request_type', params.get('request'));
+
+    // The current state: full, quick, company or remove, plus colist when a company listing is on.
+    const state = () => {
+      const s = new Set<string>();
+      const req = radio('request_type');
+      const mode = req === 'remove' ? 'remove' : radio('listing_type') === 'company' ? 'company' : radio('submission_mode') === 'quick' ? 'quick' : 'full';
+      s.add(mode);
+      if (mode === 'company' || ((mode === 'full' || mode === 'quick') && radio('list_company') === 'yes')) s.add('colist');
+      return s;
     };
-    form.querySelectorAll<HTMLInputElement>('input[name="submission_mode"]').forEach((r) => r.addEventListener('change', setMode));
+    const shows = (rule: string, s: Set<string>) => rule.split(' ').some((alt) => alt.split('+').every((t) => s.has(t)));
+
+    // Hidden parts are switched off so they are not sent and don't block sending.
+    const parts = [...form.querySelectorAll<HTMLElement>('[data-show]')];
+    function setState() {
+      const s = state();
+      const mode = [...s].find((m) => m !== 'colist') || 'full';
+      const on = new Map<HTMLElement, boolean>();
+      for (const el of parts) {
+        const parent = el.parentElement?.closest<HTMLElement>('[data-show]');
+        const vis = shows(el.dataset.show || '', s) && (!parent || on.get(parent) !== false);
+        on.set(el, vis);
+        el.classList.toggle('is-off', !vis);
+      }
+      for (const field of form.querySelectorAll<HTMLInputElement>('input,select,textarea')) {
+        if (field.type === 'hidden' && !field.closest('[data-show]')) continue;
+        field.disabled = !!field.closest('.is-off');
+      }
+      form.classList.toggle('is-quick', mode === 'quick');
+      document.querySelector('.ds-side')?.classList.toggle('no-preview', mode !== 'full');
+      // Words that change between a person and a company.
+      const co = mode === 'company';
+      form.querySelectorAll<HTMLElement>('.ds-t').forEach((t) => { t.textContent = (co ? t.dataset.company : t.dataset.person) || ''; });
+      const req = radio('request_type');
+      $('ds-title').textContent = mode === 'remove' ? 'Change or remove a listing' : co ? (req === 'update' ? 'Update a company listing' : 'List your organization') : req === 'update' ? 'Update your directory listing' : 'Add your directory listing';
+      // Number the sections that are showing.
+      let n = 0;
+      form.querySelectorAll<HTMLElement>('.ds-h').forEach((h) => { if (!h.closest('.is-off')) (h.firstElementChild as HTMLElement).textContent = String(++n); });
+      // Email subject for hello@, the button and the thank-you page.
+      const what = mode === 'remove' ? 'Removal request' : co ? 'Company listing' : mode === 'quick' ? 'Quick submission (link or CV)' : 'Listing';
+      const prefix = mode === 'remove' ? '' : req === 'update' ? 'Update: ' : 'New: ';
+      $('ds-subject').value = `[MSC Directory] ${prefix}${what}${s.has('colist') && !co ? ' + company' : ''}`;
+      ($('d-submit') as unknown as HTMLButtonElement).textContent = mode === 'remove' ? 'Send removal request' : mode === 'quick' ? 'Send my details' : co ? 'Send for review' : 'Send for review';
+      $('d-after').textContent = mode === 'remove' ? 'We confirm by email and take it down within 10 business days.' : 'We review listings by hand, usually within a week, and email you before anything goes live.';
+      form.action = `/thank-you?f=${mode === 'remove' ? 'directory-remove' : co ? 'directory-company' : 'directory'}`;
+      // Re-apply the pick limits and the matching choice.
+      document.querySelectorAll<HTMLElement>('[data-limit]').forEach((g) => g.dispatchEvent(new Event('change')));
+      syncMatch();
+      render();
+    }
+
+    // Matching: the audience choice opens only when the box is ticked. Unticked sends "none".
+    const matchBox = $('d-match');
+    function syncMatch() {
+      const yes = matchBox.checked && !matchBox.disabled;
+      $('d-match-who').classList.toggle('is-shut', !yes);
+      form.querySelectorAll<HTMLInputElement>('#d-match-who input').forEach((r) => { r.disabled = !yes; r.required = yes; });
+      $('d-match-none').disabled = yes || matchBox.disabled;
+    }
+    matchBox.addEventListener('change', syncMatch);
 
     // Pill groups with a limit: once full, the rest are greyed out.
     for (const group of document.querySelectorAll<HTMLElement>('[data-limit]')) {
       const limit = Number(group.dataset.limit);
       const boxes = [...group.querySelectorAll('input')] as HTMLInputElement[];
-      const sync = () => {
+      group.addEventListener('change', () => {
+        if (group.closest('.is-off')) return;
         const n = boxes.filter((b) => b.checked).length;
         boxes.forEach((b) => { b.disabled = !b.checked && n >= limit; b.parentElement?.classList.toggle('ds-off', b.disabled); });
-      };
-      group.addEventListener('change', sync);
+      });
     }
     // "Other" role shows a short text box.
     const otherRole = document.querySelector<HTMLInputElement>('#d-roles input[value="Other"]')!;
@@ -327,7 +528,6 @@ const guidelinesUrl = '/community-guidelines';
     const previews = [...document.querySelectorAll<HTMLElement>('[data-preview]')];
     let photoUrl = '';
     const el = (tag: string, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
-    const checked = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((b) => b.value);
     function render() {
       const first = $('d-first').value.trim(), last = $('d-last').value.trim();
       const name = [first, last].filter(Boolean).join(' ') || 'Your name';
@@ -338,10 +538,11 @@ const guidelinesUrl = '/community-guidelines';
       const roleList = checked('roles[]').map((r) => (r === 'Other' ? $('d-otherrole').value.trim() || 'Other' : r));
       const focusList = [...checked('modalities[]').filter((x) => x !== 'Not modality specific'), ...checked('expertise[]'), $('d-focusother').value.trim()].filter(Boolean);
       const works = [1, 2, 3].map((n) => $(`d-w${n}-title`).value.trim()).filter(Boolean);
+      const showPhoto = photoUrl && $('d-photo-ok').checked;
       for (const p of previews) {
         const av = el('div', 'avatar');
         av.setAttribute('aria-hidden', 'true');
-        if (photoUrl) { const img = document.createElement('img'); img.src = photoUrl; img.alt = ''; av.append(img); } else av.textContent = initials;
+        if (showPhoto) { const img = document.createElement('img'); img.src = photoUrl; img.alt = ''; av.append(img); } else av.textContent = initials;
         const who = el('div');
         who.append(el('div', 'ds-name', name + (cred ? `, ${cred}` : '')), el('div', 'muted', [sub, place].filter(Boolean).join(' · ') || 'Title, organization · City'));
         const top = el('div', 'row');
@@ -360,67 +561,57 @@ const guidelinesUrl = '/community-guidelines';
       }
     }
     form.addEventListener('input', render);
-    form.addEventListener('change', render);
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (['request_type', 'listing_type', 'submission_mode', 'list_company'].includes(t.name)) setState(); else render();
+    });
 
-    // Photo: check type and size, show it in the preview.
-    const photo = $('d-photo');
-    const photoMsg = $('d-photo-msg');
-    const photoHint = photoMsg.textContent;
-    photo.addEventListener('change', () => {
-      const f = photo.files?.[0];
+    // File checks: type and size, with the message under the field.
+    const fileCheck = (id: string, msgId: string, ok: (f: File) => boolean, bad: string, after?: (f?: File) => void) => {
+      const input = $(id), msg = $(msgId), hint = msg.textContent;
+      input.addEventListener('change', () => {
+        let f = input.files?.[0];
+        msg.textContent = hint;
+        msg.style.color = '';
+        if (f && (f.size > 5 * 1024 * 1024 || !ok(f))) { input.value = ''; f = undefined; msg.textContent = bad; msg.style.color = 'var(--red)'; }
+        after?.(f);
+      });
+    };
+    fileCheck('d-photo', 'd-photo-msg', (f) => /^image\/(jpeg|png|webp)$/.test(f.type), 'Please choose a JPG, PNG or WebP image under 5 MB.', (f) => {
       if (photoUrl) URL.revokeObjectURL(photoUrl);
-      photoUrl = '';
-      photoMsg.textContent = photoHint;
-      photoMsg.style.color = '';
-      if (f && (f.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(f.type))) {
-        photo.value = '';
-        photoMsg.textContent = 'Please choose a JPG, PNG or WebP image under 5 MB.';
-        photoMsg.style.color = 'var(--red)';
-      } else if (f) photoUrl = URL.createObjectURL(f);
+      photoUrl = f ? URL.createObjectURL(f) : '';
       render();
     });
-    // Company logo: same size and type check.
-    const logo = $('d-logo');
-    const logoMsg = $('d-logo-msg');
-    const logoHint = logoMsg.textContent;
-    logo.addEventListener('change', () => {
-      const f = logo.files?.[0];
-      logoMsg.textContent = logoHint;
-      logoMsg.style.color = '';
-      if (f && (f.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp|svg\+xml)$/.test(f.type))) {
-        logo.value = '';
-        logoMsg.textContent = 'Please choose a JPG, PNG, WebP or SVG image under 5 MB.';
-        logoMsg.style.color = 'var(--red)';
-      }
-    });
-    // CV: PDF or Word, under 5 MB.
-    const cv = $('q-cv');
-    const cvMsg = $('q-cv-msg');
-    const cvHint = cvMsg.textContent;
-    cv.addEventListener('change', () => {
-      const f = cv.files?.[0];
-      cvMsg.textContent = cvHint;
-      cvMsg.style.color = '';
-      if (f && (f.size > 5 * 1024 * 1024 || !/\.(pdf|docx?)$/i.test(f.name))) {
-        cv.value = '';
-        cvMsg.textContent = 'Please choose a PDF or Word file under 5 MB.';
-        cvMsg.style.color = 'var(--red)';
-      }
-    });
-    if (new URLSearchParams(location.search).get('mode') === 'quick') (form.querySelector('input[name="submission_mode"][value="quick"]') as HTMLInputElement).checked = true;
-    setMode();
-    render();
+    fileCheck('d-logo', 'd-logo-msg', (f) => /^image\/(jpeg|png|webp|svg\+xml)$/.test(f.type), 'Please choose a JPG, PNG, WebP or SVG image under 5 MB.');
+    fileCheck('q-cv', 'q-cv-msg', (f) => /\.(pdf|docx?)$/i.test(f.name), 'Please choose a PDF or Word file under 5 MB.');
+
+    // Share: copy the clean link, or use the phone's share sheet.
+    const shareMsg = $('ds-share-msg');
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+      const url = b.dataset.copy || '';
+      try { await navigator.clipboard.writeText(url); shareMsg.textContent = `Copied: ${url}`; }
+      catch { shareMsg.textContent = url; }
+    }));
+    const native = $('ds-share-native') as unknown as HTMLButtonElement;
+    if (navigator.share) {
+      native.hidden = false;
+      native.addEventListener('click', () => navigator.share({ title: 'Mind Shift Collective directory', text: 'Add yourself or your company to the Mind Shift Collective directory.', url: 'https://www.mindshiftcollective.net/directory/submit/' }).catch(() => {}));
+    }
+
+    $('c-date').value = new Date().toISOString().slice(0, 10);
+    setState();
 
     // Our own check, so a missed field is listed next to the button instead of a small browser bubble.
     form.noValidate = true;
     const errBox = $('d-errors') as unknown as HTMLElement;
     const labelFor = (el: HTMLElement) => {
       const box = el.closest('label.check');
-      if (box && !el.closest('fieldset')) return 'Tick: ' + (box.textContent || '').trim();
+      if (box && !el.closest('fieldset')) return 'Tick: ' + (box.textContent || '').trim().replace(/\s*\(.*\)\s*$/, '');
       const fs = el.closest('fieldset');
       if (fs) return (fs.querySelector('legend')?.firstChild?.textContent || '').trim();
+      if (el.closest('.ds-match-who')) return 'Matching: choose who can be suggested you';
       const l = form.querySelector(`label[for="${el.id}"]`);
-      return (l?.firstChild?.textContent || el.getAttribute('name') || 'A required field').trim();
+      return (l?.textContent || el.getAttribute('name') || 'A required field').replace(/\*.*$/s, '').trim();
     };
     const clearBad = () => form.querySelectorAll('.is-bad').forEach((x) => x.classList.remove('is-bad'));
     const hideErr = () => { if (!errBox.hidden) { clearBad(); errBox.hidden = true; } };
@@ -429,22 +620,27 @@ const guidelinesUrl = '/community-guidelines';
     form.addEventListener('submit', (ev) => {
       clearBad();
       for (const i of form.querySelectorAll<HTMLInputElement>('[data-url]')) i.value = fixUrl(i.value);
+      const s = state();
       const bad: { el: HTMLElement; msg: string }[] = [];
       const need = (ok: boolean, el: HTMLElement, msg: string) => { if (!ok) bad.push({ el, msg }); };
-      const quick = radio('submission_mode') === 'quick';
-      if (quick) need(!!$('q-link').value.trim() || !!$('q-cv').files?.length, $('q-link'), 'Your link or CV: add a link or upload a file');
-      else {
+      if (s.has('quick')) need(!!$('q-link').value.trim() || !!$('q-cv').files?.length, $('q-link'), 'Your link or CV: add a link or upload a file');
+      if (s.has('full')) {
         need(checked('roles[]').length > 0, $('d-roles'), 'Your roles: pick at least one');
         need(checked('expertise[]').length > 0 || !!$('d-focusother').value.trim(), $('d-focus'), 'Expertise: pick at least one');
+        for (const n of [1, 2, 3]) {
+          const t = $(`d-w${n}-title`), l = $(`d-w${n}-link`);
+          if (!!t.value.trim() !== !!l.value.trim()) need(false, t.value.trim() ? l : t, `Highlight ${n}: add both a title and a link`);
+        }
+      }
+      if ((s.has('full') || s.has('quick')) && $('d-photo').files?.length) need($('d-photo-ok').checked, $('d-photo-ok'), 'Tick: show the headshot you uploaded, or remove the photo');
+      if (s.has('colist')) {
+        need(!!$('d-orgline').value.trim(), $('d-orgline'), 'What the organization does, in one line');
+        need(!!$('d-orgsite').value.trim(), $('d-orgsite'), 'The organization\'s website');
       }
       const total = [...form.querySelectorAll<HTMLInputElement>('input[type=file]')].filter((i) => !i.disabled).flatMap((i) => [...(i.files || [])]).reduce((n, f) => n + f.size, 0);
       need(total <= 8 * 1024 * 1024, $('d-photo'), 'Files: together they need to be under 8 MB');
       for (const i of form.querySelectorAll<HTMLInputElement>('[data-url]')) if (!i.disabled && i.value && !isUrl(i.value)) need(false, i, `${labelFor(i)}: check the link`);
       if (!$('d-li').disabled && $('d-li').value && !/linkedin\.com\//i.test($('d-li').value)) need(false, $('d-li'), 'LinkedIn: use your linkedin.com profile link');
-      for (const n of quick ? [] : [1, 2, 3]) {
-        const t = $(`d-w${n}-title`), l = $(`d-w${n}-link`);
-        if (!!t.value.trim() !== !!l.value.trim()) need(false, t.value.trim() ? l : t, `Highlight ${n}: add both a title and a link`);
-      }
       for (const field of [...form.elements] as HTMLInputElement[]) {
         if (!field.willValidate || field.disabled || field.checkValidity()) continue;
         if (field.type === 'radio' && bad.some((b) => (b.el as HTMLInputElement).name === field.name)) continue;
@@ -487,8 +683,27 @@ const guidelinesUrl = '/community-guidelines';
     .ds-head { font-size: 15px; color: var(--ink-2); }
     .ds-foot { border-top: 1px solid #EDE8DD; padding-top: 10px; font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
     .ds-group { display: flex; flex-direction: column; gap: 12px; }
-    .ds-form.is-quick .ds-full, .ds-form:not(.is-quick) .ds-quick, .ds-side.is-quick .ds-preview-wrap { display: none !important; }
-    .ds-howto { margin-top: 4px; }
+    .is-off, .ds-side.no-preview .ds-preview-wrap { display: none !important; }
+    .modes.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ds-sub { margin: 6px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); }
+    .ds-colist { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground); }
+    .ds-colq .pills { margin-top: 2px; }
+    .ds-terms { font-size: 14px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: #fff; }
+    .ds-terms summary { cursor: pointer; font-weight: 500; color: var(--ink); }
+    .ds-terms ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .ds-datause { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 12px; background: var(--ground); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+    .ds-datause strong { color: var(--ink); font-size: 15px; }
+    .ds-datause ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.5; }
+    .ds-datause li b { color: var(--ink); font-weight: 600; }
+    .ds-match { display: flex; flex-direction: column; gap: 6px; }
+    .ds-match-who { display: flex; flex-direction: column; gap: 6px; padding-left: 28px; }
+    .ds-match-who.is-shut { display: none; }
+    .ds-share { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface, #fff); font-size: 14px; color: var(--ink-2); }
+    .ds-share strong { color: var(--ink); font-size: 15px; }
+    .ds-share-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .ds-chipbtn { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-2, #C8C9C2); background: #fff; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; cursor: pointer; }
+    .ds-chipbtn:hover { border-color: var(--ink); color: var(--ink); }
+    #ds-share-msg { word-break: break-all; }
     .ds-preview-mobile { display: none; }
     @media (max-width: 900px) {
       .ds-side { position: static; }
@@ -503,7 +718,7 @@ const guidelinesUrl = '/community-guidelines';
     .mode:has(input:focus-visible) { outline: 2px solid var(--blue, #62A1F8); outline-offset: 2px; }
     .mode-t { font-weight: 600; font-size: 15px; color: var(--ink); }
     .mode-d { font-size: 13px; color: var(--muted); line-height: 1.4; }
-    @media (max-width: 640px) { .modes { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .modes, .modes.three { grid-template-columns: 1fr; } }
     .howlist { display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid var(--line, #D8D6CC); }
     .howlist h2 { font-size: 18px; margin: 16px 0 4px; }
     .howlist div { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line, #D8D6CC); }
