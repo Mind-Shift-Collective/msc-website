@@ -1,0 +1,213 @@
+# Member directory data
+
+The "Members of Mind Shift" directory starts from one form, `/directory/submit/`
+(Netlify form `directory-listing`, page `src/pages/directory/submit.astro`).
+One form covers four paths:
+
+- a person, full form (`listing_type=person`, `submission_mode=full`), with an optional company listing;
+- a person, quick link or CV (`submission_mode=quick`), with an optional company listing;
+- a company only (`listing_type=company`, link `/directory/submit/?type=company`);
+- a removal (`request_type=remove`, link `/directory/submit/?request=remove`).
+
+Submissions land in Netlify Forms and the hello@ notification. The subject says
+which path it is, for example "[MSC Directory] New: Listing + company",
+"[MSC Directory] New: Company listing", "[MSC Directory] Update: Listing" or
+"[MSC Directory] Removal request". Nothing is published until MSC reviews a
+submission and adds the card to `src/data/members.json` (people) or
+`src/data/companies.json` (organizations).
+
+Shareable links (clean, no tracking): `/directory/submit/`,
+`/directory/submit/?type=company`, `/directory/submit/?mode=quick`,
+`/directory/submit/?request=update`. The form page has Copy link, Copy company
+link, Share and Email it buttons.
+
+The field keys below are stable. A later member portal, a sheet import or a
+matching tool can read submissions by these keys. If a field changes meaning,
+raise `schema_version`.
+
+## Submission fields (schema_version 2)
+
+Only the fields for the chosen path are sent. Hidden parts are switched off.
+
+Visibility: **private** means MSC only, never shown on the site.
+
+| Key | Type | Required | Values | Visibility |
+| --- | --- | --- | --- | --- |
+| schema_version | string | yes (hidden) | "2" | private |
+| request_type | enum | yes | new, update, remove | private |
+| listing_type | enum | yes (not on remove) | person, company | private |
+| submission_mode | enum | person only | full, quick | private |
+| first_name, last_name | string (60) | yes | | public |
+| credentials | string (60) | no | e.g. PharmD, LCSW | public |
+| email | email | yes | | **private, never shown** |
+| city | string (60) | yes | | public |
+| region | string (60) | yes | state, province or country | public |
+| region_group | enum | yes | US and Canada, Latin America, UK and Ireland, Europe, Africa, Middle East, Asia, Australia and New Zealand | public |
+| work_mode | enum | no | local, remote, both | public |
+| headshot | image file (5 MB) | no | JPG, PNG, WebP | public only with consent_photo |
+| quick_link, cv_file, quick_note | url, PDF or Word (5 MB), string (500) | quick path: link or CV | | **private** (CV never published) |
+| remove_what | enum | remove path | profile, company, both, photo | private |
+| remove_company_name, remove_note, remove_confirm | string, string, "yes" | confirm required | | private |
+| list_company | enum | person paths | yes, no, already | private |
+| title | string (80) | full, company, or quick with a company | | public |
+| organization | string (80) | same | or "Independent" | public |
+| organization_description | string (160) | yes if a company is listed | | public |
+| company_website | url | yes if a company is listed | | public if in show_links / company_show |
+| company_logo | image file (5 MB) | no | JPG, PNG, WebP, SVG | public only if company_show has Logo |
+| other_affiliations | string (200) | no | | private until reviewed |
+| roles[] | enum list, 1 to 3 | yes | Founder, Builder, Clinician, Therapist, Researcher, Funder, Consultant, Educator, Operator, Policy & legal, Pharma & drug development, Media, Other | public |
+| role_other | string (40) | if Other | | public |
+| modalities[] | enum list | no | Ketamine, Esketamine (Spravato), Psilocybin, MDMA, Ibogaine, 5-MeO-DMT, LSD, Non-drug and breathwork, Not modality specific | public |
+| expertise[] | enum list, 1 to 5 | yes | Clinical care, Integration, Research, Clinical trials, Drug development, Clinic operations, Payers, Compounding, Regulatory, Policy, Training, Tech & AI, Investing, Fundraising, Marketing & growth, Veterans, Harm reduction, Indigenous & traditional practice | public |
+| expertise_other | string (60) | no | candidate for the fixed list | private until reviewed |
+| headline | string (140) | yes | | public |
+| bio | string (700) | yes | | public |
+| looking_for_tags[] | enum list | no | Co-founder, Clinical partner, Research partner, Funding, Advisors, Pilot sites or customers, Hiring, A new role, Referral partners, Mentorship, Speaking, Policy allies | public |
+| can_help_with | string (300) | yes | "What I offer" | public |
+| looking_for | string (300) | no | | public |
+| open_to[] | enum list | no | Advising, Collaborating, Speaking, Mentoring, Research partnerships, Investing, Hiring, Being hired, Press and media | public |
+| highlight_N_title, highlight_N_type, highlight_N_url, highlight_N_note (N = 1 to 3) | string, enum, url, string | no (title and url together) | type: Company or product, Publication or study, Talk or podcast, Program or clinic, Article or writing, Other | public |
+| linkedin_url | url | yes | linkedin.com | public if in show_links |
+| personal_website | url | no | | public if in show_links |
+| other_profile_url | url | no | Substack, Bluesky, X, YouTube, Scholar | public if in show_links |
+| show_links[] | enum list | no | LinkedIn, Personal website, Company website, Other profile | private |
+| slack_ok | "yes" or empty | no | members may DM in Slack | private |
+| visibility | enum | person paths | internal (MSC members only), external (public website) | private |
+| consent_matching | "I consent" or empty | no | unticked by default | private |
+| match_opt_in | enum | always sent on person paths | members, anyone (only when consent_matching is ticked), none | private |
+| member_status | enum | yes | member, requested, not_yet | private |
+| referred_by | string (80) | no | | private |
+| member_since | year | no | | public |
+| note_to_reviewers | string (500) | no | | private |
+| consent_profile | "I consent" | person paths | show my profile to the audience I chose | private |
+| consent_photo | "I consent" or empty | if a headshot was uploaded | show my headshot | private |
+| consent_accurate, consent_lawful, consent_terms_privacy | "yes" / "I agree" | yes (not on remove) | Netlify stores the submission time | private |
+
+Every consent box starts unticked. The form shows a plain "How we use your
+information" panel right above them.
+
+### Company listing fields (sent when list_company=yes or listing_type=company)
+
+| Key | Type | Required | Values | Visibility |
+| --- | --- | --- | --- | --- |
+| company_type | enum | yes | Clinic or practice, Startup or company, Pharma or biotech, Research group or university, Funder or investor, Nonprofit or advocacy, Training or education, Services or consulting, Media, Other | public |
+| company_size | enum | no | Just me, 2 to 10, 11 to 50, 51 to 200, 201 or more | public |
+| company_location | string (80) | yes | city and region, or Remote | public |
+| company_region_group | enum | no | the region list plus Global | public |
+| company_areas[] | enum list, up to 5 | no | same list as expertise | public |
+| company_modalities[] | enum list | no | same list as modalities | public |
+| company_about | string (500) | no | | public if company_show has Description |
+| company_offers | string (300) | no | | public if company_show has Description |
+| company_looking_for[] | enum list | no | Clinical partners, Research partners, Funding, Customers or pilot sites, Referral partners, Hiring, Advisors, Distribution partners, Policy allies | public |
+| company_members | string (200) | no | names to confirm | private until confirmed |
+| company_visibility | enum | yes | internal, external | private |
+| company_show[] | enum list | no, all unticked by default | Logo, Website, Description and what it offers, Links to the members who work there | private |
+| consent_company_listing | "I consent" | yes | list the name and ticked items | private |
+| consent_company_authorized | "yes" | yes | authorized, agrees to the Company Listing Consent terms | private |
+| company_signature | string (120) | yes | typed full name | private |
+| company_signed_date, company_terms_version | date, "2026-11-15" | hidden | | private |
+| consent_company_matching | "I consent" or empty | no | suggest the organization to people looking for a partner | private |
+
+The company terms on the form are the same as `/companies/consent`. Change both together.
+
+The form asks for nothing about health, treatment history, legal or immigration
+status, government IDs or money.
+
+## From submission to card (src/data/members.json)
+
+```json
+{
+  "slug": "first-last",
+  "name": "First Last",
+  "credentials": "PharmD",
+  "initials": "FL",
+  "photo": "/members/photos/first-last.jpg",
+  "city": "Denver, CO",
+  "regionGroup": "US and Canada",
+  "headline": "...",
+  "roles": ["Founder"],
+  "otherRole": "",
+  "modalities": ["Ketamine"],
+  "focus": ["Payers", "Policy"],
+  "bio": "...",
+  "helpWith": "...",
+  "lookingFor": "...",
+  "lookingForTags": ["Research partner"],
+  "openTo": ["Advising"],
+  "highlights": [{ "title": "...", "type": "Publication or study", "link": "https://...", "note": "Lead author" }],
+  "website": "https://personal-site",
+  "linkedin": "https://www.linkedin.com/in/...",
+  "otherProfile": "",
+  "companies": [{ "name": "...", "line": "...", "website": "https://...", "logo": "/members/logos/org.png" }],
+  "slackOk": false,
+  "visibility": "external",
+  "matchOptIn": "anyone",
+  "memberSince": "2025"
+}
+```
+
+- `focus` is what the directory filters on: expertise plus modalities (leave out "Not modality specific").
+- Leave a link out of the card when the member did not tick it in show_links.
+- Email never goes in members.json. Keep it with the submission (Netlify Forms or the sheet).
+- `visibility: "internal"` keeps a member off `/directory`, off their public profile page and out of the sample feed. The site has no members-only view yet, so internal listings are stored but not shown anywhere until member sign-in exists.
+- Uploaded headshots and logos are in the Netlify submission. Save the approved image under `public/members/photos/` or `public/members/logos/`.
+
+## From submission to company (src/data/companies.json)
+
+```json
+{
+  "slug": "org-name",
+  "name": "Org Name",
+  "url": "https://org.com",
+  "logo": "/members/logos/org-name.png",
+  "type": "Clinic or practice",
+  "location": "Austin, TX",
+  "regionGroup": "US and Canada",
+  "areas": ["Clinical care"],
+  "modalities": ["Ketamine"],
+  "about": "...",
+  "offers": "...",
+  "lookingFor": ["Research partners"],
+  "members": [{ "slug": "first-last", "name": "First Last" }],
+  "visibility": "external",
+  "show": ["Logo", "Website"],
+  "matchOptIn": true,
+  "consentDate": "2026-12-14",
+  "termsVersion": "2026-11-15"
+}
+```
+
+- `/companies` lists an organization only when `consentDate` is set and `visibility` is not `internal`.
+- Leave out `logo`, `url`, `about`/`offers` or `members` when they are not in `show`.
+- The signer's name and email stay with the submission, never in companies.json.
+
+## Removals
+
+A removal request (`request_type=remove`) names what to take down. Confirm by
+email from the address on file, remove the entry from members.json or
+companies.json (and any saved image), and publish within 10 business days.
+Then delete the old submissions in Netlify Forms, as the Privacy Policy says.
+
+## Ready for matching later
+
+Matching (for members, or an outsider describing what they need) can compare:
+- what someone needs (`looking_for_tags`, `looking_for`) against what others offer (`expertise`, `modalities`, `roles`, `open_to`, `can_help_with`);
+- `region_group` and `work_mode` for location fit;
+- only people whose `match_opt_in` allows it (`anyone` for outsiders, `anyone` or `members` for members);
+- organizations by `company_type`, `company_areas`, `company_offers` and `company_looking_for`, only when `consent_company_matching` is ticked.
+
+The tag fields come from fixed lists, so they compare cleanly. The free-text
+fields give a matcher the nuance. MSC still makes each introduction by email.
+
+## Member badge
+
+`/directory/badge/` gives members a "Member of Mind Shift Collective" badge
+(images in `public/brand/badge/msc-member-badge-light.png` and `-dark.png`) that
+links to their profile with `utm_source=badge&utm_medium=referral&utm_campaign=member-<slug>`.
+Only external listings are offered. Each public profile links to its own badge page.
+For the approval email, link straight to the member's badge:
+https://www.mindshiftcollective.net/directory/badge/?member=<slug>
+
+Member profiles (`/members/<slug>/`) and `/directory` are still preview-only during
+the soft launch, so a badge link lands on the join page on the real domain until
+full launch opens those pages.

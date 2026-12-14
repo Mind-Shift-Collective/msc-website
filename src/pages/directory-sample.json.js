@@ -17,7 +17,7 @@ const pick = (m) => ({
 });
 
 export function GET() {
-  return new Response(JSON.stringify({ sample: true, members: members.map(pick) }), {
+  return new Response(JSON.stringify({ sample: true, members: members.filter((m) => m.visibility !== 'internal').map(pick) }), {
     headers: { 'Content-Type': 'application/json' },
   });
 }

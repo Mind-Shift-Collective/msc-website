@@ -114,4 +114,4 @@ The bottom of /events has a small "drop the link" form (`event-suggestion`). Sug
 - Page: /events/badge. Organizers pick their event and a light or dark style, then copy one line of code (a plain image and link, no script). Images live in public/brand/badge/.
 - The badge links to the event's own page with `utm_source=badge&utm_medium=referral&utm_campaign=<event id>`, so visits from badges show up by event in Umami.
 - `?event=<id>` preselects the event. Every event page links to it from the "Run this event?" box, and the outreach template above offers it.
-- Member badges wait until directory listings are live (members only show there if they opt in).
+- Member badges: see docs/directory-data.md (page /directory/badge, external listings only).

@@ -136,6 +136,79 @@
   status = 200
   force = true
 
+# Directory listing form and the policy pages it links to are public.
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/badge"
+  to = "/directory/badge"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/badge/*"
+  to = "/directory/badge/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/submit"
+  to = "/directory/submit"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/submit/*"
+  to = "/directory/submit/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/terms"
+  to = "/terms"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/terms/*"
+  to = "/terms/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/community-guidelines"
+  to = "/community-guidelines"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/community-guidelines/*"
+  to = "/community-guidelines/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/cookies"
+  to = "/cookies"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/cookies/*"
+  to = "/cookies/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/accessibility"
+  to = "/accessibility"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/accessibility/*"
+  to = "/accessibility/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "https://www.mindshiftcollective.net/*"
   to = "/"
@@ -242,6 +315,79 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/apple-touch-icon.png"
   to = "/apple-touch-icon.png"
+  status = 200
+  force = true
+
+# Directory listing form and the policy pages it links to are public.
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/badge"
+  to = "/directory/badge"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/badge/*"
+  to = "/directory/badge/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/submit"
+  to = "/directory/submit"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/submit/*"
+  to = "/directory/submit/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/terms"
+  to = "/terms"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/terms/*"
+  to = "/terms/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/community-guidelines"
+  to = "/community-guidelines"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/community-guidelines/*"
+  to = "/community-guidelines/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/cookies"
+  to = "/cookies"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/cookies/*"
+  to = "/cookies/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/accessibility"
+  to = "/accessibility"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/accessibility/*"
+  to = "/accessibility/:splat"
   status = 200
   force = true
 
