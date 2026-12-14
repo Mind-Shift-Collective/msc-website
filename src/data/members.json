@@ -13,28 +13,58 @@
     ],
     "focus": [
       "Ketamine",
-      "Payers",
       "Compounding",
-      "Policy"
+      "Payers",
+      "Regulatory",
+      "Policy",
+      "Fundraising"
     ],
-    "bio": "Nick is a pharmacist (PharmD, BCPS) whose career runs from emergency medicine and ICU high-dose ketamine to running 503A compounding pharmacy operations. He co-founded Meeko Health, which credentialed more than 100 clinics into a national psychedelic therapy network and brought ketamine and TMS care to employers. He founded Mind Shift Collective and serves on the board of Pearl Institute in Western North Carolina.",
-    "helpWith": "Compounding regulation, payer and TPA infrastructure, building clinic networks, and pharmaceutical commercialization.",
-    "lookingFor": "[What Nick is looking for right now]",
+    "bio": "Nick is a pharmacist (PharmD, BCPS) who works at the edges of what healthcare is willing to try, building companies, networks and care models with founders and executives. He entered compounding in 2011, and his background spans emergency medicine, ICU high-dose ketamine, 503A compounding, digital health and psychedelic-assisted care. He co-founded Meeko Health, which credentialed more than 100 clinics into a national ketamine network and built an employer channel, and he built Good Health Co, a consumer health brand. He co-founded Mind Shift Collective, serves on the board of Pearl Institute, and consults nationally through Clinical to Commercial.",
+    "helpWith": "Go-to-market strategy and the clinical-to-commercial build, regulatory navigation across compounding, telehealth and multi-state work, payer and TPA infrastructure, building clinic networks, fundraising preparation, and clinician-to-clinician consults on medication safety and tapering.",
+    "lookingFor": "Consulting and fractional leadership engagements with early-stage healthtech and mental health companies, plus advisory and board roles at the frontier of mental health and psychedelic medicine.",
     "openTo": [
       "Advising",
-      "Collaborating"
+      "Collaborating",
+      "Speaking"
     ],
-    "website": "https://www.mindshiftcollective.net",
-    "linkedin": "",
+    "website": "https://www.clinicaltocommercial.net",
+    "linkedin": "https://www.linkedin.com/in/pharmacistnick/",
     "youtube": "",
     "companies": [
       {
         "name": "Mind Shift Collective",
         "line": "A referral-based community of practice for builders in mental health and psychedelic medicine.",
         "website": "https://www.mindshiftcollective.net"
+      },
+      {
+        "name": "Clinical to Commercial",
+        "line": "Nick's consulting practice: GTM strategy, regulatory navigation and embedded build support for early-stage healthtech and mental health companies.",
+        "website": "https://www.clinicaltocommercial.net"
       }
     ],
-    "memberSince": "2025"
+    "memberSince": "2025",
+    "credentials": "PharmD, BCPS",
+    "highlights": [
+      {
+        "title": "Clinical to Commercial",
+        "type": "Company or product",
+        "link": "https://www.clinicaltocommercial.net",
+        "note": "Consulting and fractional leadership"
+      },
+      {
+        "title": "The Road to Reimbursement",
+        "type": "Article or writing",
+        "link": "https://www.clinicaltocommercial.net/road-to-reimbursement",
+        "note": "The five gates psychedelic-assisted therapy must pass to reach mainstream reimbursement"
+      },
+      {
+        "title": "Psychedelic Medicine Beyond the Molecule",
+        "type": "Talk or podcast",
+        "link": "https://www.amodaia.com/psychedelic-medicine-beyond-the-molecule",
+        "note": "The Green Line podcast, Episode 4"
+      }
+    ],
+    "slackOk": true
   },
   {
     "slug": "david-drapkin",
