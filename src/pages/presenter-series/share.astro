@@ -71,7 +71,7 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
           </div>
 
           <div id="pick-box" hidden>
-            {!hasTalks && <p class="sh-hint sh-note">No talks are published yet, so these are the example talks. Picks of examples only show in the preview; come back to pick real talks once they're out.</p>}
+            {!hasTalks && <p class="sh-hint sh-note">No talks are published yet, so these are sample talks. Picks of samples only show in the preview; come back to pick real talks once they're out.</p>}
             <input id="pick-q" type="search" placeholder="Search by title, person or organization" aria-label="Search talks" autocomplete="off" />
             <ul class="sh-picks" id="picks">
               {pool.map((t) => (
@@ -131,7 +131,7 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
           <p class="eyebrow" style="margin:0;">Live preview</p>
           <span class="muted" style="font-size:13px;">This is what your visitors see.</span>
         </div>
-        {!hasTalks && <p class="sh-demo" id="demo-note">The preview shows example talks so you can see the look. On your site, real talks appear as they're published.</p>}
+        {!hasTalks && <p class="sh-demo" id="demo-note">The preview shows sample talks so you can see the look. On your site, real talks appear as they're published.</p>}
         <div class="sh-stage" id="stage">
           <iframe id="preview" title="Preview of the embedded talks" src={`/presenter-series/embed/?frame=preview${hasTalks ? '' : '&demo=1'}`} scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen></iframe>
         </div>

@@ -69,6 +69,7 @@ export function normalize(t, { example = false } = {}) {
     hero: t.hero || (t.org || '').split(/\s+/)[0],
     initials: t.initials || initialsOf(t.person || t.org),
     color: t.bg || '',
+    image: t.image || '',
     website: t.website || '',
     linkedin: t.linkedin || '',
     member: t.member || '',

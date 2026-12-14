@@ -72,11 +72,13 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
               <span class="tk-play" aria-hidden="true"><svg width="54" height="38" viewBox="0 0 68 48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#FF4930"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span>
               <span class="tk-dur">5:00</span>
             </button>
+          ) : t.image ? (
+            <div class="tk-media img"><img src={t.image} alt={`${t.org} title slide${t.example ? ', marked Sample' : ''}`} loading="lazy" width="1280" height="720" /></div>
           ) : (
             <div class="tk-media still" style={`--tc:${t.color || palette[i % palette.length]}`} aria-hidden="true">
               <span class="tk-word">{t.hero}</span>
               <span class="tk-dur">5:00</span>
-              {t.example && <span class="tk-ex">Example</span>}
+              {t.example && <span class="tk-ex">Sample</span>}
               <span class="tk-pip">{t.initials}</span>
             </div>
           )}
@@ -298,6 +300,7 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
     .tk-acts { margin: auto 0 0; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; font-size: 14px; }
     .tk-intro { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14px; text-decoration: none; border: 1.5px solid var(--ink); }
     .tk-intro:hover { background: transparent; color: var(--ink); }
+    .tk-media.img img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .tk-site { display: inline-flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: 999px; color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; border: 1.5px solid var(--line, rgba(0,0,0,.18)); }
     .tk-site:hover { border-color: var(--ink); }
     .heart { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; min-width: 38px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line, rgba(0,0,0,.18)); background: transparent; color: var(--ink); font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; }

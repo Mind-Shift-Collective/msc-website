@@ -6,7 +6,8 @@
     "While \"talks\" is empty, the page shows the \"examples\" below, labeled as examples.",
     "For the embeddable widget (/presenter-series/share/), each talk can also have: \"orgTypes\" (any of nonprofit, company, clinic, research, policy, education, funder), \"topics\" (a short list, for example [\"Ketamine\", \"Veterans\"]) and \"collections\" (slugs from \"collections\" below). If \"orgTypes\" is left out, it is guessed from \"stage\" (Nonprofit, Clinic, or Seed and other funding stages for companies).",
     "To give a partner, such as a fund, a widget of only its own organizations: add an entry to \"collections\" (for example \"some-fund\": {\"name\": \"Some Fund\"}) and add \"some-fund\" to the \"collections\" list of each of its talks. Its builder link is then /presenter-series/share/?collection=some-fund.",
-    "Optional \"website\" (the organization's own site) shows under Connect with \"Request an introduction\". Leave \"person\" empty until a speaker is confirmed; cards then say \"Speaker to be announced\"."
+    "Optional \"website\" (the organization's own site) shows under Connect with \"Request an introduction\". Leave \"person\" empty until a speaker is confirmed; cards then say \"Speaker to be announced\".",
+    "Optional \"image\": a still for talks without a video yet, such as a title slide made from the presenter template."
   ],
   "template": {
     "youtube": "https://www.youtube.com/watch?v=VIDEO_ID",
@@ -59,7 +60,7 @@
       "mono": "S",
       "lens": "Integration",
       "stage": "Public benefit corporation",
-      "month": "Example",
+      "month": "Sample",
       "tagline": "Transformation doesn't end when the session does. Support for clients between psychedelic therapy sessions.",
       "offer": "A continuity of care platform with client check-ins and daily outcome tracking between sessions, for practitioners, clinics and retreat centers.",
       "offers": [
@@ -78,7 +79,8 @@
       ],
       "collections": [
         "example-fund"
-      ]
+      ],
+      "image": "/presenter-series/samples/joinsafar.jpg"
     },
     {
       "slug": "sabba-teams-ready-on-day-one",
@@ -91,7 +93,7 @@
       "mono": "S",
       "lens": "Workforce",
       "stage": "Public benefit corporation",
-      "month": "Example",
+      "month": "Sample",
       "tagline": "Breakthrough medicines require teams ready on day one. Simulation training for clinical teams.",
       "offer": "Simulation training where clinicians practice the hard moments with lifelike patients, plus courses and university curricula. Partner pilots are open now.",
       "offers": [
@@ -111,7 +113,8 @@
       ],
       "collections": [
         "example-fund"
-      ]
+      ],
+      "image": "/presenter-series/samples/sabba.jpg"
     },
     {
       "slug": "pearl-trauma-care-mainstream",
@@ -125,7 +128,7 @@
       "location": "Waynesville, NC",
       "lens": "Clinical",
       "stage": "Nonprofit",
-      "month": "Example",
+      "month": "Sample",
       "tagline": "Clinical care, research and clinician training for trauma, from a nonprofit clinic in Western North Carolina.",
       "offer": "Trainings and mentoring for clinicians, and care for veterans, first responders, healthcare workers and community members.",
       "offers": [
@@ -145,7 +148,8 @@
         "Ketamine",
         "Training"
       ],
-      "collections": []
+      "collections": [],
+      "image": "/presenter-series/samples/pearl.jpg"
     }
   ]
 }

@@ -242,6 +242,12 @@
   force = true
 
 [[redirects]]
+  from = "https://www.mindshiftcollective.net/presenter-series/samples/*"
+  to = "/presenter-series/samples/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "https://www.mindshiftcollective.net/presenter-series/hearts.js"
   to = "/presenter-series/hearts.js"
   status = 200
@@ -471,6 +477,12 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/presenter-series/embed.js"
   to = "/presenter-series/embed.js"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/presenter-series/samples/*"
+  to = "/presenter-series/samples/:splat"
   status = 200
   force = true
 
