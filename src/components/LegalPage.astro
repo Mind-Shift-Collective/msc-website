@@ -4,8 +4,8 @@
 // Mind Shift Collective shared drive (1. Legal/Finance > Website policies). Edit there first.
 import Base from '../layouts/Base.astro';
 
-interface Props { title: string; eyebrow?: string; description: string; path: string; updated: string; draft?: boolean }
-const { title, eyebrow = 'Policies', description, path, updated, draft = true } = Astro.props;
+interface Props { title: string; eyebrow?: string; description: string; path: string; updated: string }
+const { title, eyebrow = 'Policies', description, path, updated } = Astro.props;
 const pages = [
   ['/terms', 'Terms of use'],
   ['/privacy', 'Privacy policy'],
@@ -15,7 +15,6 @@ const pages = [
 ];
 ---
 <Base title={title} current={path} description={description} canonical={`https://www.mindshiftcollective.net${path}`}>
-  {draft && <div class="notice">Draft for review. Not yet in effect.</div>}
   <section class="lp">
     <div class="wrap lp-in">
       <nav class="lp-nav" aria-label="Policies">
