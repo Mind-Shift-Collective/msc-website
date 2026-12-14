@@ -1554,14 +1554,23 @@
   "venue": "Colorado Convention Center",
   "format": "In person",
   "group": "",
-  "focus": "",
-  "about": "8,000+ expected attendees",
+  "focus": "Theme: Bridging Promise & Practice. Workshops on May 3 and 4, then three days of stages, the Exhibit Hall, art and activations.",
+  "about": "MAPS expects about 10,000 people, with 600 presenters across 12 tracks and 200+ exhibitors.",
   "audience": "Researchers, clinicians, policymakers, advocates, cultural leaders, industry and community leaders",
-  "price": "Tiered pricing; early-bird available",
+  "price": "Tiered passes (Community, Practitioner, Industry). Prices rise with each release.",
   "free": false,
   "website": "https://psychedelicscience.org/",
   "pick": false,
-  "deadlines": [],
+  "deadlines": [
+   {
+    "label": "Art, film and activation submissions close",
+    "date": "Jan 10, 2027"
+   },
+   {
+    "label": "Next price increase (Community and Practitioner passes)",
+    "date": "Jan 11, 2027"
+   }
+  ],
   "going": []
  },
  {
@@ -1848,6 +1857,30 @@
   "price": "See event site",
   "free": false,
   "website": "https://www.hmpglobalevents.com/portfolio/psych-congress-portfolio",
+  "pick": false,
+  "deadlines": [],
+  "going": []
+ },
+ {
+  "id": "psychedelic-playhouse-2027",
+  "name": "Psychedelic Playhouse 2027",
+  "category": "Psychedelic",
+  "topic": "Psychedelic Community / Culture / Networking",
+  "org": "District216",
+  "start": "2027-05-05",
+  "end": "2027-05-05",
+  "dateNote": "Wednesday evening, 5 PM to 1 AM Mountain Time, during Psychedelic Science 2027.",
+  "city": "Denver, CO",
+  "region": "United States",
+  "venue": "Jonas Bros Building, 1037 N Broadway",
+  "format": "In person",
+  "group": "",
+  "focus": "An off-site evening gathering during Psychedelic Science 2027, about five minutes from the convention center.",
+  "about": "Discussion panels, a fireside chat, workshops, live comedy, DJs (Kat Walsh & Friends), experiential art, networking, food and elixirs, with risk reduction on site. Schedule still to come.",
+  "audience": "People across the psychedelic field: practitioners, builders, creatives and community",
+  "price": "See event site",
+  "free": false,
+  "website": "https://events.humanitix.com/psychedelic-playhouse-2027",
   "pick": false,
   "deadlines": [],
   "going": []

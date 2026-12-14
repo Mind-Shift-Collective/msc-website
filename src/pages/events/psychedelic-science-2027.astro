@@ -1,0 +1,316 @@
+---
+// Psychedelic Science 2027 hub: the conference week in Denver and everything around it.
+// Side events come from src/data/events.json (any Denver event that week, see src/lib/ps27.js),
+// so a new side event shows here, with its own page, on the next build.
+// Conference facts below are from psychedelicscience.org and maps.org, checked Dec 14, 2026.
+import Base from '../../layouts/Base.astro';
+import Sunburst from '../../components/Sunburst.astro';
+import events from '../../data/events.json';
+import { fmtRange } from '../../lib/dates.js';
+import { PS27_ID, PS27_HUB, isPs27Side } from '../../lib/ps27.js';
+
+const SITE = 'https://www.mindshiftcollective.net';
+const url = `${SITE}${PS27_HUB}`;
+const ps = events.find((e) => e.id === PS27_ID);
+const side = events.filter(isPs27Side).sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
+
+// The week, one row per day. "conf" is what MAPS runs that day at the Colorado Convention Center.
+const days = [
+  { iso: '2027-05-01', label: 'Sat', date: 'May 1', conf: [], note: 'The weekend before' },
+  { iso: '2027-05-02', label: 'Sun', date: 'May 2', conf: ['Registration opens, 12 to 8 PM', 'One two-day workshop opens in the evening'], note: 'Arrival day' },
+  { iso: '2027-05-03', label: 'Mon', date: 'May 3', conf: ['Workshops, half day and full day'], note: 'Workshop day 1' },
+  { iso: '2027-05-04', label: 'Tue', date: 'May 4', conf: ['Workshops, half day and full day'], note: 'Workshop day 2' },
+  { iso: '2027-05-05', label: 'Wed', date: 'May 5', conf: ['Stages and Exhibit Hall, 9 AM to 6 PM', 'Art and activations'], note: 'Main program day 1' },
+  { iso: '2027-05-06', label: 'Thu', date: 'May 6', conf: ['Stages and Exhibit Hall, 9 AM to 6 PM', 'Art and activations'], note: 'Main program day 2' },
+  { iso: '2027-05-07', label: 'Fri', date: 'May 7', conf: ['Stages, 9 AM to 6 PM', 'Exhibit Hall, 9 AM to 3 PM'], note: 'Closing day' },
+].map((d) => ({ ...d, events: side.filter((e) => e.start === d.iso || (e.start < '2027-05-01' && d.iso === '2027-05-01')) }));
+
+const facts = [
+  { k: 'When', v: 'May 3 to 7, 2027' },
+  { k: 'Where', v: 'Colorado Convention Center, Denver' },
+  { k: 'Theme', v: 'Bridging Promise & Practice' },
+  { k: 'Scale', v: 'About 10,000 people, 600 presenters, 200+ exhibitors' },
+];
+
+const dates = [
+  { d: 'Jan 10, 2027', t: 'Art, film and activation submissions to PS27 close' },
+  { d: 'Jan 11, 2027', t: 'Next price increase for Community and Practitioner passes' },
+  { d: 'May 2, 2027', t: 'Registration desk opens at the convention center, 12 to 8 PM' },
+  { d: 'May 3 to 7, 2027', t: 'Psychedelic Science 2027' },
+];
+
+const faq = [
+  { q: 'When and where is Psychedelic Science 2027?', a: 'MAPS holds Psychedelic Science 2027 from May 3 to 7, 2027, at the Colorado Convention Center in Denver. Workshops run May 3 and 4. Stages and the Exhibit Hall run May 5 to 7.' },
+  { q: 'What is happening around PS27?', a: 'Dinners, mixers, panels, parties and gatherings across Denver all week. MAPS says its community partners will host evening events each night. We list every side event we can confirm on this page, day by day.' },
+  { q: 'How do I list a side event?', a: 'Add it with our free organizer form, or drop us the link. Listings are free and neutral. Each one gets its own page and appears on this week view.' },
+  { q: 'Is this page run by MAPS?', a: 'No. This is an independent community guide from Mind Shift Collective. For tickets, the agenda and official updates, go to psychedelicscience.org.' },
+];
+
+const ld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: 'Psychedelic Science 2027',
+    startDate: '2027-05-03',
+    endDate: '2027-05-07',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    eventStatus: 'https://schema.org/EventScheduled',
+    location: { '@type': 'Place', name: 'Colorado Convention Center', address: 'Denver, CO' },
+    organizer: { '@type': 'Organization', name: 'MAPS', url: 'https://maps.org/' },
+    url: 'https://psychedelicscience.org/',
+    description: 'MAPS conference on psychedelic research, medicine, policy and culture. Theme: Bridging Promise & Practice.',
+  },
+  ...(side.length ? [{
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Side events during Psychedelic Science 2027 in Denver',
+    itemListElement: side.map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/events/${e.id}/`, name: e.name })),
+  }] : []),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Events', item: `${SITE}/events/` },
+      { '@type': 'ListItem', position: 2, name: 'Psychedelic Science 2027', item: url },
+    ],
+  },
+];
+---
+<Base title="Psychedelic Science 2027 in Denver: side events and the full week" current="/events" index canonical={url} description="Psychedelic Science 2027, May 3 to 7 in Denver: the conference at a glance plus every side event, party, meetup and dinner around it, day by day. List yours free.">
+  {ld.map((x) => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
+
+  <section class="ps-hero has-sun">
+    <Sunburst size="min(900px, 78vw)" top="46%" />
+    <div class="wrap stack">
+      <p class="ps-crumb"><a href="/events/">Events calendar</a> <span aria-hidden="true">›</span> Psychedelic Science 2027</p>
+      <p class="eyebrow">Denver · May 3 to 7, 2027</p>
+      <h1>Psychedelic Science 2027, <em>and everything around it.</em></h1>
+      <p class="lede">MAPS brings the field to Denver for five days. This page gathers the side events, mixers, dinners and parties happening around it, day by day, so you can plan the whole week in one place.</p>
+      <div class="ps-actions">
+        <a class="btn" href="#week">See the week</a>
+        <a class="btn ghost" href="#host">List your side event</a>
+        <a class="ps-official" href="https://psychedelicscience.org/" target="_blank" rel="noopener">Official PS27 site <span aria-hidden="true">↗</span></a>
+      </div>
+      <dl class="ps-facts">
+        {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section id="week" class="ps-week">
+    <div class="wrap">
+      <div class="ps-head">
+        <p class="eyebrow">The week, day by day</p>
+        <h2>What's on in Denver</h2>
+        <p class="ps-sub">Each day shows the conference program next to the side events we've confirmed. Every side event has its own page. {side.length > 0 ? `${side.length} listed so far.` : ''}</p>
+      </div>
+
+      <ol class="ps-days">
+        {days.map((d) => (
+          <li class={`ps-day${d.conf.length ? '' : ' quiet'}`} id={`day-${d.iso}`}>
+            <div class="ps-date">
+              <span class="ps-dow">{d.label}</span>
+              <span class="ps-dd">{d.date}</span>
+              <span class="ps-dnote">{d.note}</span>
+            </div>
+            <div class="ps-conf">
+              <p class="ps-col">At the conference</p>
+              {d.conf.length ? (
+                <ul>{d.conf.map((c) => <li>{c}</li>)}</ul>
+              ) : (
+                <p class="ps-none">No PS27 program this day.</p>
+              )}
+            </div>
+            <div class="ps-side">
+              <p class="ps-col">Around town</p>
+              {d.events.map((e) => (
+                <article class="ps-card" data-event>
+                  <h3><a href={`/events/${e.id}/`}>{e.name}</a></h3>
+                  <p class="ps-meta">{[e.dateNote && /\d/.test(e.dateNote) ? e.dateNote.replace(/,? during Psychedelic Science 2027\.?$/i, '').replace(/^\w+day (evening|morning|afternoon), /i, '') : (e.end && e.end !== e.start ? fmtRange(e.start, e.end) : ''), e.venue && !/to be announced|not specified/i.test(e.venue) ? e.venue : '', e.org].filter(Boolean).join(' · ')}</p>
+                  {(e.focus || e.about) && <p class="ps-about">{e.focus || e.about}</p>}
+                  <p class="ps-links">
+                    <a href={`/events/${e.id}/`}>Details</a>
+                    {e.website && <a href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? 'noopener sponsored' : 'noopener'}>Event website <span aria-hidden="true">↗</span></a>}
+                  </p>
+                </article>
+              ))}
+              {d.events.length === 0 && (
+                <a class="ps-open" href="#host">Nothing listed yet. <strong>Hosting something this day?</strong></a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="ps-foot">MAPS says its community partners will host evening events across Denver each night of the conference. We add each one here as it's announced. Times are Mountain Time.</p>
+    </div>
+  </section>
+
+  <section id="host" class="ps-host-wrap">
+    <div class="wrap ps-host-grid">
+      <div class="ps-host">
+        <span class="ps-sun" aria-hidden="true"></span>
+        <p class="eyebrow">For hosts</p>
+        <h2>Hosting something during PS27?</h2>
+        <p>Dinners, mixers, panels, workshops, screenings and parties are all welcome, as long as they're legal and above ground. Listing is free and neutral. Your event gets its own page, a spot on this week view, and a badge you can put on your site.</p>
+        <div class="ps-host-actions">
+          <a class="btn" href="/events/organizers/?type=new">Add your side event</a>
+          <button type="button" class="btn ghost ps-drop-open" aria-expanded="false" aria-controls="ps-drop">Just drop us the link</button>
+        </div>
+        <form id="ps-drop" class="ps-drop" name="event-suggestion" method="POST" action="/thank-you?f=suggest" data-netlify="true" netlify-honeypot="sg_website" hidden>
+          <input type="hidden" name="form-name" value="event-suggestion" />
+          <input type="hidden" name="subject" value="[MSC Events] Suggested link" />
+          <p class="hidden"><label>Leave this empty <input name="sg_website" /></label></p>
+          <div class="ps-drop-row">
+            <input name="Link" type="url" required placeholder="Paste the event link (https://…)" aria-label="Event link" />
+            <input name="Note" type="text" placeholder="Day and time (optional)" aria-label="Day and time (optional)" />
+            <button class="btn" type="submit">Send</button>
+          </div>
+          <p class="ps-msg" role="status"></p>
+        </form>
+      </div>
+
+      <div class="ps-dates">
+        <p class="eyebrow">Dates to know</p>
+        <ul>
+          {dates.map((x) => <li><span class="chip">{x.d}</span><span>{x.t}</span></li>)}
+        </ul>
+        <p class="ps-small">From <a href="https://psychedelicscience.org/" target="_blank" rel="noopener">psychedelicscience.org</a>. Check prices and deadlines there before you book.</p>
+        {ps && <a class="ps-more" href={`/events/${ps.id}/`}>Conference listing <span aria-hidden="true">→</span></a>}
+      </div>
+    </div>
+  </section>
+
+  <section class="ps-faq">
+    <div class="wrap">
+      <p class="eyebrow">Questions</p>
+      <h2>About PS27 and this page</h2>
+      <div class="ps-qs">
+        {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+      <p class="ps-small">Mind Shift Collective is a community of practice for people building the future of mental health and psychedelic medicine. We're not affiliated with MAPS. <a href="/events/">Browse the full events calendar</a>.</p>
+    </div>
+  </section>
+
+  <script>
+    for (const box of document.querySelectorAll('.ps-host')) {
+      const open = box.querySelector('.ps-drop-open') as HTMLButtonElement;
+      const form = box.querySelector('.ps-drop') as HTMLFormElement;
+      const msg = box.querySelector('.ps-msg') as HTMLElement;
+      const link = form.querySelector('input[name=Link]') as HTMLInputElement;
+      const note = form.querySelector('input[name=Note]') as HTMLInputElement;
+      open.addEventListener('click', () => {
+        form.hidden = !form.hidden;
+        open.setAttribute('aria-expanded', String(!form.hidden));
+        if (!form.hidden) link.focus();
+      });
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!link.value) { msg.textContent = 'Paste a link first.'; link.focus(); return; }
+        if (!link.checkValidity()) { msg.textContent = 'That link should start with https://'; link.focus(); return; }
+        msg.textContent = 'Sending…';
+        const data = new FormData(form);
+        // Mark it so it's easy to spot in the Submissions tab.
+        data.set('Note', ['PS27 side event', note.value.trim()].filter(Boolean).join(': '));
+        try {
+          const r = await fetch('/thank-you/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data as any).toString() });
+          if (!r.ok) throw new Error(String(r.status));
+          form.reset();
+          msg.textContent = "Thanks, we've got it. We'll check the details and add it to the week.";
+        } catch {
+          msg.textContent = 'That did not go through. Please try again, or email hello@mindshiftcollective.net.';
+        }
+      });
+    }
+  </script>
+
+  <style>
+    .ps-hero { padding: 40px 0 48px; }
+    .ps-crumb { font-size: 14px; color: var(--muted); margin: 0; }
+    .ps-crumb a { color: var(--muted); }
+    .ps-hero h1 { font-size: clamp(38px, 5.8vw, 60px); line-height: 1.06; max-width: 900px; margin: 0; }
+    .ps-hero h1 em { color: var(--forest); }
+    .ps-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 8px; }
+    .ps-official { font-weight: 500; margin-left: 6px; }
+    .ps-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 28px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+    .ps-facts > div { padding: 18px 20px; border-left: 1px solid var(--line); }
+    .ps-facts > div:first-child { border-left: 0; }
+    .ps-facts dt { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-text); font-weight: 600; margin-bottom: 6px; }
+    .ps-facts dd { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 1.3; color: var(--ink); }
+
+    .ps-week { padding: 24px 0 64px; }
+    .ps-head h2, .ps-host h2, .ps-faq h2 { font-size: clamp(28px, 3.4vw, 36px); margin: 0 0 8px; }
+    .ps-sub { color: var(--ink-2); max-width: 720px; margin: 0 0 24px; }
+    .ps-days { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .ps-day { display: grid; grid-template-columns: 132px minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 0 28px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 16px; padding: 20px 22px; }
+    .ps-day.quiet { border-left-color: var(--line-2); background: transparent; }
+    .ps-date { display: flex; flex-direction: column; gap: 2px; }
+    .ps-dow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-text); }
+    .ps-dd { font-family: var(--serif); font-size: 28px; line-height: 1.1; color: var(--ink); }
+    .ps-dnote { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .ps-col { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+    .ps-conf ul { margin: 0; padding-left: 18px; color: var(--ink-2); display: grid; gap: 4px; }
+    .ps-none { margin: 0; color: var(--muted); font-size: 15px; }
+    .ps-side { display: grid; gap: 10px; align-content: start; border-left: 1px solid var(--line); padding-left: 24px; }
+    .ps-card { background: var(--ground); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    .ps-card h3 { font-size: 19px; margin: 0 0 4px; line-height: 1.25; }
+    .ps-card h3 a { color: var(--ink); text-decoration: none; }
+    .ps-card h3 a:hover { color: var(--forest); text-decoration: underline; }
+    .ps-meta { margin: 0; font-size: 14px; color: var(--muted); }
+    .ps-about { margin: 8px 0 0; font-size: 15px; color: var(--ink-2); }
+    .ps-links { display: flex; gap: 16px; margin: 10px 0 0; font-size: 14px; font-weight: 500; }
+    .ps-open { display: block; padding: 12px 14px; border: 1px dashed var(--line-2); border-radius: 12px; color: var(--muted); font-size: 15px; text-decoration: none; }
+    .ps-open strong { color: var(--forest); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+    .ps-open:hover { border-color: var(--forest); }
+    .ps-foot { color: var(--muted); font-size: 15px; margin: 16px 0 0; max-width: 760px; }
+
+    .ps-host-wrap { padding: 8px 0 64px; }
+    .ps-host-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .ps-host { position: relative; overflow: hidden; background: var(--ink); color: #fff; border-radius: 22px; padding: 36px; }
+    .ps-host > *:not(.ps-sun) { position: relative; }
+    .ps-host .eyebrow { color: var(--gold-light); }
+    .ps-host h2 { color: #fff; }
+    .ps-host p { color: #D9DED9; max-width: 560px; }
+    .ps-sun { position: absolute; right: -120px; top: -90px; width: 380px; aspect-ratio: 900 / 718; background: #fff; opacity: .07; -webkit-mask: url("/brand/msc-mark.png") center / contain no-repeat; mask: url("/brand/msc-mark.png") center / contain no-repeat; animation: sun-spin 240s linear infinite; pointer-events: none; }
+    .ps-host-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .ps-host .btn { background: var(--gold); border-color: var(--gold); color: var(--ink); font-weight: 600; }
+    .ps-host .btn:hover { background: var(--gold-light); border-color: var(--gold-light); }
+    .ps-host .btn.ghost { background: transparent; color: #fff; border-color: #D9DED9; font-weight: 500; }
+    .ps-host .btn.ghost:hover { background: rgba(255, 255, 255, .08); }
+    .ps-drop { margin-top: 16px; }
+    .ps-drop-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ps-drop-row input { flex: 2 1 240px; min-width: 0; padding: 11px 14px; border: 1px solid transparent; border-radius: 12px; font: inherit; background: #fff; color: var(--ink); }
+    .ps-drop-row input[name=Note] { flex: 1 1 160px; }
+    .ps-msg { margin: 8px 0 0; font-size: 14px; }
+    .ps-msg:empty { display: none; }
+
+    .ps-dates { border-top: 1px solid var(--gold); padding-top: 16px; }
+    .ps-dates ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 12px; }
+    .ps-dates li { display: grid; gap: 6px; justify-items: start; color: var(--ink-2); }
+    .ps-small { font-size: 14px; color: var(--muted); }
+    .ps-more { font-weight: 500; }
+
+    .ps-faq { padding: 0 0 80px; }
+    .ps-qs { display: grid; gap: 0; margin: 12px 0 20px; max-width: 860px; }
+    .ps-qs details { border-top: 1px solid var(--line); padding: 14px 0; }
+    .ps-qs details:last-child { border-bottom: 1px solid var(--line); }
+    .ps-qs summary { cursor: pointer; font-family: var(--serif); font-size: 19px; color: var(--ink); }
+    .ps-qs p { margin: 10px 0 0; color: var(--ink-2); max-width: 760px; }
+
+    @media (prefers-reduced-motion: reduce) { .ps-sun { animation: none; } }
+    @media (max-width: 900px) {
+      .ps-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ps-facts > div:nth-child(3) { border-left: 0; }
+      .ps-facts > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .ps-day { grid-template-columns: 1fr; gap: 14px; }
+      .ps-date { flex-direction: row; align-items: baseline; gap: 10px; }
+      .ps-side { border-left: 0; padding-left: 0; }
+      .ps-host-grid { grid-template-columns: 1fr; }
+      .ps-host { padding: 26px; }
+    }
+  </style>
+</Base>
