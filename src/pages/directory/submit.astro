@@ -95,8 +95,8 @@ const guidelinesUrl = '/community-guidelines';
         </div>
 
         <div class="modes" role="radiogroup" aria-label="How would you like to send your details?" data-show="full quick">
-          <label class="mode"><input type="radio" name="submission_mode" value="full" checked /><span class="mode-t">Fill in my listing</span><span class="mode-d">About 8 minutes. You write your card and see it as you go.</span></label>
-          <label class="mode"><input type="radio" name="submission_mode" value="quick" /><span class="mode-t">Quick: send a link or CV</span><span class="mode-d">About 1 minute. We draft your listing and check it with you.</span></label>
+          <label class="mode mode-easy"><input type="radio" name="submission_mode" value="quick" /><span class="easy-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Easiest · 1 minute</span><span class="mode-t">Just send your LinkedIn or CV</span><span class="mode-d">Paste a link or drop a file. We write your listing for you, and you approve it before it goes up.</span></label>
+          <label class="mode"><input type="radio" name="submission_mode" value="full" checked /><span class="mode-t">Write it yourself</span><span class="mode-d">About 8 minutes. Fill in every detail and watch your card take shape as you go.</span></label>
         </div>
 
         <h2 class="ds-h"><span></span> You</h2>
@@ -162,7 +162,7 @@ const guidelinesUrl = '/community-guidelines';
 
         <div class="ds-group" data-show="quick">
           <h2 class="ds-h"><span></span> Your link or CV</h2>
-          <p class="ds-hint" style="margin:-4px 0 0;">Send a link, a CV, or both. We'll draft your listing from it and email it to you to approve before it goes up.</p>
+          <p class="ds-hint" style="margin:-4px 0 0;">The easy way in. Paste your LinkedIn or website, drop your CV, or both. We turn it into a polished listing and email it to you to approve before anything goes up.</p>
           <div class="field"><label for="q-link">LinkedIn or website</label><input id="q-link" name="quick_link" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="linkedin.com/in/yourname" data-url /></div>
           <div class="field">
             <label for="q-cv">CV or resume <small>(PDF or Word, up to 5 MB)</small></label>
@@ -677,6 +677,12 @@ const guidelinesUrl = '/community-guidelines';
     .ds-work.hidden { display: none !important; }
     .pills .ds-off span { opacity: .45; cursor: not-allowed; }
     .ds-vis.is-bad .mode { border-color: #D74339; }
+    .mode-easy { border: 1.5px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, #FF4930, #752A32) border-box !important; box-shadow: 0 6px 18px rgba(117, 42, 50, .12); padding-top: 12px; }
+    .mode-easy:hover { box-shadow: 0 8px 22px rgba(117, 42, 50, .2); transform: translateY(-1px); }
+    .mode-easy:has(input:checked) { background: linear-gradient(#FFF6F3, #FFF6F3) padding-box, linear-gradient(120deg, #FF4930, #752A32) border-box !important; box-shadow: 0 0 0 2px rgba(255, 73, 48, .25), 0 8px 22px rgba(117, 42, 50, .18); }
+    .easy-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-bottom: 2px; padding: 3px 10px 3px 8px; border-radius: 999px; background: linear-gradient(120deg, #FF4930, #D74339); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+    .easy-badge svg { width: 13px; height: 13px; fill: #fff; }
+    @media (prefers-reduced-motion: reduce) { .mode-easy:hover { transform: none; } }
     .ds-visbox { padding: 4px 18px 18px; margin-top: 14px; border: 1px solid var(--line); border-left: 4px solid var(--maroon, #752A32); border-radius: 14px; background: var(--tint, #EAEBE4); }
     .ds-visbox .ds-h { border-top: 0; margin-top: 0; }
     .ds-visbox legend { font-size: 17px; }
