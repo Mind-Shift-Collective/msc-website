@@ -605,11 +605,11 @@ const guidelinesUrl = '/community-guidelines';
     form.noValidate = true;
     const errBox = $('d-errors') as unknown as HTMLElement;
     const labelFor = (el: HTMLElement) => {
+      if (el.closest('.ds-match-who')) return 'Matching: choose members only, or members and people outside MSC';
       const box = el.closest('label.check');
       if (box && !el.closest('fieldset')) return 'Tick: ' + (box.textContent || '').trim().replace(/\s*\(.*\)\s*$/, '');
       const fs = el.closest('fieldset');
       if (fs) return (fs.querySelector('legend')?.firstChild?.textContent || '').trim();
-      if (el.closest('.ds-match-who')) return 'Matching: choose who can be suggested you';
       const l = form.querySelector(`label[for="${el.id}"]`);
       return (l?.textContent || el.getAttribute('name') || 'A required field').replace(/\*.*$/s, '').trim();
     };
