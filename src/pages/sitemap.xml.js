@@ -14,6 +14,7 @@ export function GET() {
     { loc: '/events/badge/', lastmod: '2026-12-14' },
     { loc: '/events/share/', lastmod: '2026-12-14' },
     { loc: '/events/psychedelic-science-2027/', lastmod: today },
+    { loc: '/directory/submit/', lastmod: '2026-12-14' },
     ...events.map((e) => ({ loc: `/events/${e.id}/`, lastmod: e.verified || today })),
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>

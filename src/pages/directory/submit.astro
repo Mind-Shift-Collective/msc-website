@@ -1,0 +1,449 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sunburst from '../../components/Sunburst.astro';
+
+// "Members of Mind Shift" directory listing form. Submissions go to Netlify Forms
+// (form name: directory-listing) and the hello@ notification. Nothing is published
+// until MSC reviews it and adds the card to src/data/members.json.
+// Keep this lean: only what a professional listing needs. No health, treatment,
+// legal status, ID or financial questions.
+const roles = ['Founder', 'Builder', 'Clinician', 'Therapist', 'Researcher', 'Funder', 'Consultant', 'Educator', 'Operator', 'Policy & legal', 'Pharma & drug development', 'Media', 'Other'];
+// Fixed lists (not free text) so listings can be filtered now and matched later.
+const modalities = ['Ketamine', 'Esketamine (Spravato)', 'Psilocybin', 'MDMA', 'Ibogaine', '5-MeO-DMT', 'LSD', 'Non-drug and breathwork', 'Not modality specific'];
+const expertise = ['Clinical care', 'Integration', 'Research', 'Clinical trials', 'Drug development', 'Clinic operations', 'Payers', 'Compounding', 'Regulatory', 'Policy', 'Training', 'Tech & AI', 'Investing', 'Fundraising', 'Marketing & growth', 'Veterans', 'Harm reduction', 'Indigenous & traditional practice'];
+const regions = ['US and Canada', 'Latin America', 'UK and Ireland', 'Europe', 'Africa', 'Middle East', 'Asia', 'Australia and New Zealand'];
+const lookingForTags = ['Co-founder', 'Clinical partner', 'Research partner', 'Funding', 'Advisors', 'Pilot sites or customers', 'Hiring', 'A new role', 'Referral partners', 'Mentorship', 'Speaking', 'Policy allies'];
+const openTo = ['Advising', 'Collaborating', 'Speaking', 'Mentoring', 'Research partnerships', 'Investing', 'Hiring', 'Being hired', 'Press and media'];
+const workTypes = ['Company or product', 'Publication or study', 'Talk or podcast', 'Program or clinic', 'Article or writing', 'Other'];
+const termsUrl = '/terms';
+const privacyUrl = '/privacy';
+const guidelinesUrl = '/community-guidelines';
+---
+<Base title="Add your directory listing" current="/directory" index canonical="https://www.mindshiftcollective.net/directory/submit/" description="Members of Mind Shift Collective: add or update your listing in the directory of trusted, cross-disciplinary people building psychedelic medicine and mental health care.">
+  <section class="has-sun" style="padding-top:40px;padding-bottom:56px;">
+    <Sunburst side="left" size="min(820px, 70vw)" top="300px" />
+    <div class="wrap row ds-layout">
+      <aside class="stack ds-side">
+        <p class="eyebrow" style="margin:0;">Members of Mind Shift</p>
+        <h1 style="font-size:clamp(34px,4.5vw,46px);">Add your directory listing</h1>
+        <p style="color:var(--ink-2);">The directory is where people new to psychedelic medicine and mental health find who to work with. It shows the cross-disciplinary team behind the field: founders, clinicians, researchers, funders, policy people and builders, each referred and reviewed.</p>
+        <div class="howlist">
+          <h2>How it works</h2>
+          <div><strong>About 8 minutes</strong><span>Only the starred fields are required. You can send an update any time.</span></div>
+          <div><strong>Reviewed before it goes up</strong><span>We check every listing and email you before it appears. Nothing is published automatically.</span></div>
+          <div><strong>You choose what shows</strong><span>Your email stays private, and people ask MSC for an introduction. Pick which links appear, and whether your card is internal (members only) or external (public website).</span></div>
+          <div><strong>Legal, above-ground work only</strong><span>Listings describe lawful professional work. Please leave out health details or anything you would not want public.</span></div>
+        </div>
+
+        <div class="ds-preview-wrap">
+          <p class="eyebrow" style="margin:8px 0 10px;">Your card, as you type</p>
+          <div class="card ds-card" data-preview aria-live="polite"></div>
+        </div>
+        <p class="muted" style="margin:0;">Want to change or remove a listing instead? Choose "Update" below, or email <a href="mailto:hello@mindshiftcollective.net?subject=Directory%20listing">hello@mindshiftcollective.net</a>.</p>
+      </aside>
+
+      <form class="panel compact ds-form" name="directory-listing" method="POST" action="/thank-you?f=directory" data-netlify="true" netlify-honeypot="fax_number" enctype="multipart/form-data">
+        <input type="hidden" name="form-name" value="directory-listing" />
+        <input type="hidden" name="schema_version" value="1" />
+        <input type="hidden" name="subject" value="[MSC Directory] New listing submission" id="ds-subject" />
+        <p class="hidden"><label>Leave this empty <input name="fax_number" tabindex="-1" autocomplete="off" /></label></p>
+
+        <div class="modes" role="radiogroup" aria-label="Is this a new listing or an update?">
+          <label class="mode"><input type="radio" name="request_type" value="new" checked data-subject="[MSC Directory] New listing submission" /><span class="mode-t">New listing</span><span class="mode-d">First time in the directory</span></label>
+          <label class="mode"><input type="radio" name="request_type" value="update" data-subject="[MSC Directory] Listing update" /><span class="mode-t">Update my listing</span><span class="mode-d">Change details on your card. Fill in what changed.</span></label>
+        </div>
+
+        <h2 class="ds-h"><span>1</span> You</h2>
+        <div class="row">
+          <div class="field"><label for="d-first">First name <b aria-hidden="true">*</b></label><input id="d-first" name="first_name" type="text" required autocomplete="given-name" maxlength="60" /></div>
+          <div class="field"><label for="d-last">Last name <b aria-hidden="true">*</b></label><input id="d-last" name="last_name" type="text" required autocomplete="family-name" maxlength="60" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="d-cred">Credentials <small>(optional, shown after your name)</small></label><input id="d-cred" name="credentials" type="text" maxlength="60" placeholder="e.g. PharmD, LCSW, PhD" /></div>
+          <div class="field"><label for="d-email">Email <b aria-hidden="true">*</b> <small>(private, never shown)</small></label><input id="d-email" name="email" type="email" required autocomplete="email" maxlength="120" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="d-city">City <b aria-hidden="true">*</b></label><input id="d-city" name="city" type="text" required autocomplete="address-level2" maxlength="60" placeholder="e.g. Denver" /></div>
+          <div class="field"><label for="d-region">State, province or country <b aria-hidden="true">*</b></label><input id="d-region" name="region" type="text" required maxlength="60" placeholder="e.g. CO, or Netherlands" /></div>
+        </div>
+        <div class="field"><label for="d-area">Region <b aria-hidden="true">*</b></label>
+          <select id="d-area" name="region_group" required>
+            <option value="">Choose your main region</option>
+            {regions.map((r) => <option value={r}>{r}</option>)}
+          </select>
+        </div>
+        <fieldset>
+          <legend>Where do you work with people?</legend>
+          <div class="pills">
+            <label><input type="radio" name="work_mode" value="local" /><span>Locally</span></label>
+            <label><input type="radio" name="work_mode" value="remote" /><span>Remotely</span></label>
+            <label><input type="radio" name="work_mode" value="both" checked /><span>Both</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="d-photo">Headshot <small>(optional, JPG, PNG or WebP, up to 5 MB)</small></label>
+          <input id="d-photo" name="headshot" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+          <small class="ds-hint" id="d-photo-msg">A clear, recent photo of your face, square if you have one. Without one, your card shows your initials.</small>
+        </div>
+
+        <h2 class="ds-h"><span>2</span> Your organization</h2>
+        <div class="row">
+          <div class="field"><label for="d-title">Title <b aria-hidden="true">*</b></label><input id="d-title" name="title" type="text" required autocomplete="organization-title" maxlength="80" placeholder="e.g. Co-founder and CEO" /></div>
+          <div class="field"><label for="d-org">Organization <b aria-hidden="true">*</b> <small>(or "Independent")</small></label><input id="d-org" name="organization" type="text" required autocomplete="organization" maxlength="80" /></div>
+        </div>
+        <div class="field"><label for="d-orgline">What your organization does, in one line</label><input id="d-orgline" name="organization_description" type="text" maxlength="160" data-max="160" placeholder="e.g. Ketamine-assisted therapy clinics across the Mountain West" /></div>
+        <div class="field"><label for="d-orgsite">Company website</label><input id="d-orgsite" name="company_website" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="company.com" data-url /></div>
+        <div class="field">
+          <label for="d-logo">Company logo or image <small>(optional, JPG, PNG, WebP or SVG, up to 5 MB)</small></label>
+          <input id="d-logo" name="company_logo" type="file" accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml" />
+          <small class="ds-hint" id="d-logo-msg">Shown with your organization on your profile.</small>
+        </div>
+        <div class="field"><label for="d-others">Other organizations, boards or affiliations <small>(optional)</small></label><input id="d-others" name="other_affiliations" type="text" maxlength="200" placeholder="e.g. Board member, Pearl Institute; Advisor, Acme Health" /></div>
+
+        <h2 class="ds-h"><span>3</span> Your listing</h2>
+        <fieldset>
+          <legend>Your roles <b aria-hidden="true">*</b> <small>(up to 3, the first is your main one)</small></legend>
+          <div class="pills" data-limit="3" id="d-roles">
+            {roles.map((r) => <label><input type="checkbox" name="roles[]" value={r} /><span>{r}</span></label>)}
+          </div>
+        </fieldset>
+        <div class="field hidden" id="d-otherrole-f"><label for="d-otherrole">Your role, in a few words</label><input id="d-otherrole" name="role_other" type="text" maxlength="40" placeholder="e.g. Integration coach" /></div>
+
+        <fieldset>
+          <legend>Modalities you work with <small>(any that apply)</small></legend>
+          <div class="pills" id="d-mod">
+            {modalities.map((f) => <label><input type="checkbox" name="modalities[]" value={f} /><span>{f}</span></label>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Expertise <b aria-hidden="true">*</b> <small>(up to 5, these power the directory filters)</small></legend>
+          <div class="pills" data-limit="5" id="d-focus">
+            {expertise.map((f) => <label><input type="checkbox" name="expertise[]" value={f} /><span>{f}</span></label>)}
+          </div>
+        </fieldset>
+        <div class="field"><label for="d-focusother">Other expertise <small>(optional, we may add it to the list)</small></label><input id="d-focusother" name="expertise_other" type="text" maxlength="60" placeholder="e.g. End-of-life care" /></div>
+
+        <div class="field"><label for="d-headline">Headline <b aria-hidden="true">*</b> <small>(one line on what you do)</small></label><input id="d-headline" name="headline" type="text" required maxlength="140" data-max="140" placeholder="e.g. Psychiatrist building measurement-based ketamine care for rural clinics" /></div>
+        <div class="field"><label for="d-bio">About you <b aria-hidden="true">*</b> <small>(2 to 4 sentences, in your own words)</small></label><textarea id="d-bio" name="bio" rows="4" required maxlength="700" data-max="700" placeholder="Your background, the work you're known for, and what you're building now."></textarea></div>
+        <fieldset>
+          <legend>What you're looking for right now <small>(any that apply)</small></legend>
+          <div class="pills">
+            {lookingForTags.map((o) => <label><input type="checkbox" name="looking_for_tags[]" value={o} /><span>{o}</span></label>)}
+          </div>
+        </fieldset>
+        <div class="row" style="align-items:flex-start;">
+          <div class="field"><label for="d-help">What I offer <b aria-hidden="true">*</b> <small>(what you can help with)</small></label><textarea id="d-help" name="can_help_with" rows="3" required maxlength="300" data-max="300" placeholder="e.g. Clinic licensing in NC, payer contracts, protocol design"></textarea></div>
+          <div class="field"><label for="d-look">What I'm looking for <small>(in a sentence)</small></label><textarea id="d-look" name="looking_for" rows="3" maxlength="300" data-max="300" placeholder="e.g. A research partner for a veterans study"></textarea></div>
+        </div>
+        <fieldset>
+          <legend>Open to</legend>
+          <div class="pills">
+            {openTo.map((o) => <label><input type="checkbox" name="open_to[]" value={o} /><span>{o}</span></label>)}
+          </div>
+        </fieldset>
+
+        <h2 class="ds-h"><span>4</span> Show your work</h2>
+        <p class="ds-hint" style="margin:-4px 0 0;">Up to three things that show what you do: a company, a study, a talk, a program. Each needs a title and a public link. Optional, but it is what newcomers look at first.</p>
+        {[1, 2, 3].map((n) => (
+          <div class={`ds-work${n > 1 ? ' hidden' : ''}`} data-work={n}>
+            <div class="row">
+              <div class="field"><label for={`d-w${n}-title`}>Highlight {n}: title</label><input id={`d-w${n}-title`} name={`highlight_${n}_title`} type="text" maxlength="100" placeholder="e.g. Ketamine for treatment-resistant depression in veterans (2025)" /></div>
+              <div class="field ds-type"><label for={`d-w${n}-type`}>Type</label>
+                <select id={`d-w${n}-type`} name={`highlight_${n}_type`}>{workTypes.map((t) => <option value={t}>{t}</option>)}</select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field"><label for={`d-w${n}-link`}>Link</label><input id={`d-w${n}-link`} name={`highlight_${n}_url`} type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://" data-url /></div>
+              <div class="field"><label for={`d-w${n}-note`}>One line on your part <small>(optional)</small></label><input id={`d-w${n}-note`} name={`highlight_${n}_note`} type="text" maxlength="140" placeholder="e.g. Lead author" /></div>
+            </div>
+          </div>
+        ))}
+        <button type="button" class="o-manual" id="d-addwork">Add another highlight</button>
+
+        <h2 class="ds-h"><span>5</span> Links and visibility</h2>
+        <div class="field"><label for="d-li">LinkedIn <b aria-hidden="true">*</b> <small>(helps us confirm it's you)</small></label><input id="d-li" name="linkedin_url" type="text" required inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="linkedin.com/in/yourname" data-url /></div>
+        <div class="field"><label for="d-site">Personal website <small>(optional)</small></label><input id="d-site" name="personal_website" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourname.com" data-url /></div>
+        <div class="row">
+          <div class="field"><label for="d-social">One more profile <small>(optional: Substack, Bluesky, X, YouTube, Google Scholar)</small></label><input id="d-social" name="other_profile_url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://" data-url /></div>
+        </div>
+        <fieldset>
+          <legend>Show on my card</legend>
+          <label class="check"><input type="checkbox" name="show_links[]" value="LinkedIn" checked /> LinkedIn</label>
+          <label class="check"><input type="checkbox" name="show_links[]" value="Personal website" checked /> Personal website</label>
+          <label class="check"><input type="checkbox" name="show_links[]" value="Company website" checked /> Company website</label>
+          <label class="check"><input type="checkbox" name="show_links[]" value="Other profile" checked /> Other profile</label>
+        </fieldset>
+        <div class="ds-intro">
+          <strong>How people reach you</strong>
+          <span>Your email is never shown. Anyone can press "Request an introduction" on your card, and MSC connects you by email if it's a fit.</span>
+          <label class="check" style="margin-top:4px;"><input type="checkbox" name="slack_ok" value="yes" /> Members can also message me directly in the MSC Slack</label>
+        </div>
+        <fieldset class="ds-vis">
+          <legend>Where should your listing appear? <b aria-hidden="true">*</b></legend>
+          <div class="modes">
+            <label class="mode"><input type="radio" name="visibility" value="internal" required /><span class="mode-t">Internal</span><span class="mode-d">Only Mind Shift Collective members see your card. Not on the public website.</span></label>
+            <label class="mode"><input type="radio" name="visibility" value="external" /><span class="mode-t">External</span><span class="mode-d">Your card is on the public directory, so people new to the field can find you. Members see it too.</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Introductions and matching <b aria-hidden="true">*</b></legend>
+          <label class="check"><input type="radio" name="match_opt_in" value="anyone" required /> <span>Suggest me to members and to people outside MSC who are looking for someone like me</span></label>
+          <label class="check"><input type="radio" name="match_opt_in" value="members" /> <span>Suggest me to MSC members only</span></label>
+          <label class="check"><input type="radio" name="match_opt_in" value="none" /> <span>Don't suggest me. I'll reach out myself.</span></label>
+          <small class="ds-hint">MSC always asks you before sharing your email with anyone.</small>
+        </fieldset>
+
+        <h2 class="ds-h"><span>6</span> Membership</h2>
+        <fieldset>
+          <legend>Are you a member of Mind Shift Collective? <b aria-hidden="true">*</b></legend>
+          <label class="check"><input type="radio" name="member_status" value="member" required /> Yes, I'm in the MSC Slack</label>
+          <label class="check"><input type="radio" name="member_status" value="requested" /> I've requested to join</label>
+          <label class="check"><input type="radio" name="member_status" value="not_yet" /> Not yet <small class="ds-hint">(we'll send you the join form, listings are for members)</small></label>
+        </fieldset>
+        <div class="row">
+          <div class="field"><label for="d-ref">Who referred you? <small>(a current member, optional)</small></label><input id="d-ref" name="referred_by" type="text" maxlength="80" /></div>
+          <div class="field"><label for="d-since">Member since <small>(year, optional)</small></label><input id="d-since" name="member_since" type="text" inputmode="numeric" maxlength="4" pattern="(19|20)[0-9]{2}" placeholder="e.g. 2025" /></div>
+        </div>
+        <div class="field"><label for="d-note">Anything else for the reviewers <small>(optional, not shown)</small></label><textarea id="d-note" name="note_to_reviewers" rows="2" maxlength="500"></textarea></div>
+
+        <div class="ds-preview-mobile">
+          <p class="eyebrow" style="margin:8px 0 10px;">Your card preview</p>
+          <div class="card ds-card" data-preview></div>
+        </div>
+
+        <div class="stack" style="gap:6px;border-top:1px solid #EDE8DD;padding-top:12px;">
+          <label class="check"><input type="checkbox" name="consent_listing" value="I consent" required /> <span>I consent to Mind Shift Collective showing the details above in its member directory, to the audience I chose. I can change or remove my listing any time by emailing hello@mindshiftcollective.net.</span></label>
+          <label class="check"><input type="checkbox" name="consent_accurate" value="yes" required /> <span>This listing is about me, and the details and photo are mine to share.</span></label>
+          <label class="check"><input type="checkbox" name="consent_lawful" value="yes" required /> <span>My listing describes legal, above-ground work only, and follows the <a href={guidelinesUrl} target="_blank" rel="noopener">community guidelines</a>.</span></label>
+          <label class="check"><input type="checkbox" name="consent_terms_privacy" value="I agree" required /> <span>I agree to the <a href={termsUrl} target="_blank" rel="noopener">Terms</a> and the <a href={privacyUrl} target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+        </div>
+        <div class="o-errors" id="d-errors" role="alert" hidden></div>
+        <button class="btn" type="submit" style="align-self:flex-start;" id="d-submit">Send for review</button>
+        <p class="muted" style="margin:0;font-size:13px;">We review listings by hand, usually within a week, and email you before anything goes live.</p>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    const form = document.querySelector('form[name="directory-listing"]') as HTMLFormElement;
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+
+    // New listing or update: the email subject tells hello@ which one it is.
+    form.querySelectorAll<HTMLInputElement>('input[name="request_type"]').forEach((r) => r.addEventListener('change', () => { $('ds-subject').value = r.dataset.subject || ''; }));
+
+    // Pill groups with a limit: once full, the rest are greyed out.
+    for (const group of document.querySelectorAll<HTMLElement>('[data-limit]')) {
+      const limit = Number(group.dataset.limit);
+      const boxes = [...group.querySelectorAll('input')] as HTMLInputElement[];
+      const sync = () => {
+        const n = boxes.filter((b) => b.checked).length;
+        boxes.forEach((b) => { b.disabled = !b.checked && n >= limit; b.parentElement?.classList.toggle('ds-off', b.disabled); });
+      };
+      group.addEventListener('change', sync);
+    }
+    // "Other" role shows a short text box.
+    const otherRole = document.querySelector<HTMLInputElement>('#d-roles input[value="Other"]')!;
+    otherRole.addEventListener('change', () => { $('d-otherrole-f').classList.toggle('hidden', !otherRole.checked); $('d-otherrole').required = otherRole.checked; });
+    // Work highlights: one at first, up to three.
+    const addWork = $('d-addwork') as unknown as HTMLButtonElement;
+    addWork.addEventListener('click', () => {
+      const next = document.querySelector<HTMLElement>('.ds-work.hidden');
+      next?.classList.remove('hidden');
+      next?.querySelector('input')?.focus();
+      if (!document.querySelector('.ds-work.hidden')) addWork.hidden = true;
+    });
+
+    // Links: accept "linkedin.com/in/x" or "x.com", store a full https:// address.
+    const fixUrl = (v: string) => {
+      v = v.trim();
+      if (!v) return '';
+      if (/^https?:\/\//i.test(v)) return v;
+      return 'https://' + v.replace(/^\/+/, '');
+    };
+    const isUrl = (v: string) => { try { const u = new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.includes('.'); } catch { return false; } };
+    for (const i of form.querySelectorAll<HTMLInputElement>('[data-url]')) i.addEventListener('blur', () => { i.value = fixUrl(i.value); });
+    $('d-li').addEventListener('blur', () => {
+      const v = $('d-li').value.trim();
+      if (v && !/linkedin\.com/i.test(v) && /^[\w-]+$/.test(v.replace(/^https:\/\//, ''))) $('d-li').value = 'https://www.linkedin.com/in/' + v.replace(/^https:\/\//, '');
+    });
+
+    // Character counters.
+    for (const i of form.querySelectorAll<HTMLInputElement>('[data-max]')) {
+      const c = document.createElement('small');
+      c.className = 'ds-count';
+      i.after(c);
+      const up = () => { const n = i.value.length, max = Number(i.dataset.max); c.textContent = `${n} / ${max}`; c.classList.toggle('near', n > max * 0.9); };
+      i.addEventListener('input', up);
+      up();
+    }
+
+    // Live card preview, built the same way as the directory card.
+    const previews = [...document.querySelectorAll<HTMLElement>('[data-preview]')];
+    let photoUrl = '';
+    const el = (tag: string, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    const checked = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((b) => b.value);
+    function render() {
+      const first = $('d-first').value.trim(), last = $('d-last').value.trim();
+      const name = [first, last].filter(Boolean).join(' ') || 'Your name';
+      const cred = $('d-cred').value.trim();
+      const initials = ((first[0] || '') + (last[0] || '')).toUpperCase() || 'MS';
+      const place = [$('d-city').value.trim(), $('d-region').value.trim()].filter(Boolean).join(', ');
+      const sub = [$('d-title').value.trim(), $('d-org').value.trim()].filter(Boolean).join(', ');
+      const roleList = checked('roles[]').map((r) => (r === 'Other' ? $('d-otherrole').value.trim() || 'Other' : r));
+      const focusList = [...checked('modalities[]').filter((x) => x !== 'Not modality specific'), ...checked('expertise[]'), $('d-focusother').value.trim()].filter(Boolean);
+      const works = [1, 2, 3].map((n) => $(`d-w${n}-title`).value.trim()).filter(Boolean);
+      for (const p of previews) {
+        const av = el('div', 'avatar');
+        av.setAttribute('aria-hidden', 'true');
+        if (photoUrl) { const img = document.createElement('img'); img.src = photoUrl; img.alt = ''; av.append(img); } else av.textContent = initials;
+        const who = el('div');
+        who.append(el('div', 'ds-name', name + (cred ? `, ${cred}` : '')), el('div', 'muted', [sub, place].filter(Boolean).join(' · ') || 'Title, organization · City'));
+        const top = el('div', 'row');
+        top.style.cssText = 'gap:14px;flex-wrap:nowrap;';
+        top.append(av, who);
+        const head = el('p', 'ds-head', $('d-headline').value.trim() || 'Your one-line headline appears here.');
+        const chips = el('div', 'row');
+        chips.style.gap = '6px';
+        roleList.forEach((r) => chips.append(el('span', 'chip solid', r)));
+        focusList.forEach((f) => chips.append(el('span', 'chip', f)));
+        const foot = el('div', 'ds-foot');
+        if (works.length) foot.append(el('div', '', `Work · ${works.join(' · ')}`));
+        const open = checked('open_to[]');
+        if (open.length) foot.append(el('div', '', `Open to · ${open.join(', ')}`));
+        p.replaceChildren(top, head, ...(chips.childElementCount ? [chips] : []), ...(foot.childElementCount ? [foot] : []));
+      }
+    }
+    form.addEventListener('input', render);
+    form.addEventListener('change', render);
+
+    // Photo: check type and size, show it in the preview.
+    const photo = $('d-photo');
+    const photoMsg = $('d-photo-msg');
+    const photoHint = photoMsg.textContent;
+    photo.addEventListener('change', () => {
+      const f = photo.files?.[0];
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = '';
+      photoMsg.textContent = photoHint;
+      photoMsg.style.color = '';
+      if (f && (f.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(f.type))) {
+        photo.value = '';
+        photoMsg.textContent = 'Please choose a JPG, PNG or WebP image under 5 MB.';
+        photoMsg.style.color = 'var(--red)';
+      } else if (f) photoUrl = URL.createObjectURL(f);
+      render();
+    });
+    // Company logo: same size and type check.
+    const logo = $('d-logo');
+    const logoMsg = $('d-logo-msg');
+    const logoHint = logoMsg.textContent;
+    logo.addEventListener('change', () => {
+      const f = logo.files?.[0];
+      logoMsg.textContent = logoHint;
+      logoMsg.style.color = '';
+      if (f && (f.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp|svg\+xml)$/.test(f.type))) {
+        logo.value = '';
+        logoMsg.textContent = 'Please choose a JPG, PNG, WebP or SVG image under 5 MB.';
+        logoMsg.style.color = 'var(--red)';
+      }
+    });
+    render();
+
+    // Our own check, so a missed field is listed next to the button instead of a small browser bubble.
+    form.noValidate = true;
+    const errBox = $('d-errors') as unknown as HTMLElement;
+    const labelFor = (el: HTMLElement) => {
+      const box = el.closest('label.check');
+      if (box && !el.closest('fieldset')) return 'Tick: ' + (box.textContent || '').trim();
+      const fs = el.closest('fieldset');
+      if (fs) return (fs.querySelector('legend')?.firstChild?.textContent || '').trim();
+      const l = form.querySelector(`label[for="${el.id}"]`);
+      return (l?.firstChild?.textContent || el.getAttribute('name') || 'A required field').trim();
+    };
+    const clearBad = () => form.querySelectorAll('.is-bad').forEach((x) => x.classList.remove('is-bad'));
+    const hideErr = () => { if (!errBox.hidden) { clearBad(); errBox.hidden = true; } };
+    form.addEventListener('input', hideErr);
+    form.addEventListener('change', hideErr);
+    form.addEventListener('submit', (ev) => {
+      clearBad();
+      for (const i of form.querySelectorAll<HTMLInputElement>('[data-url]')) i.value = fixUrl(i.value);
+      const bad: { el: HTMLElement; msg: string }[] = [];
+      const need = (ok: boolean, el: HTMLElement, msg: string) => { if (!ok) bad.push({ el, msg }); };
+      need(checked('roles[]').length > 0, $('d-roles'), 'Your roles: pick at least one');
+      need(checked('expertise[]').length > 0 || !!$('d-focusother').value.trim(), $('d-focus'), 'Expertise: pick at least one');
+      for (const i of form.querySelectorAll<HTMLInputElement>('[data-url]')) if (i.value && !isUrl(i.value)) need(false, i, `${labelFor(i)}: check the link`);
+      if ($('d-li').value && !/linkedin\.com\//i.test($('d-li').value)) need(false, $('d-li'), 'LinkedIn: use your linkedin.com profile link');
+      for (const n of [1, 2, 3]) {
+        const t = $(`d-w${n}-title`), l = $(`d-w${n}-link`);
+        if (!!t.value.trim() !== !!l.value.trim()) need(false, t.value.trim() ? l : t, `Highlight ${n}: add both a title and a link`);
+      }
+      for (const field of [...form.elements] as HTMLInputElement[]) {
+        if (!field.willValidate || field.disabled || field.checkValidity()) continue;
+        if (field.type === 'radio' && bad.some((b) => (b.el as HTMLInputElement).name === field.name)) continue;
+        bad.push({ el: field, msg: labelFor(field) });
+      }
+      if (!bad.length) return;
+      ev.preventDefault();
+      bad.forEach(({ el }) => (el.closest('label.check, fieldset, .field') || el).classList.add('is-bad'));
+      const msgs = [...new Set(bad.map((b) => b.msg))];
+      const ul = document.createElement('ul');
+      msgs.forEach((m) => { const li = document.createElement('li'); li.textContent = m; ul.append(li); });
+      errBox.replaceChildren(Object.assign(document.createElement('strong'), { textContent: msgs.length === 1 ? 'One thing to fix before sending:' : `${msgs.length} things to fix before sending:` }), ul);
+      errBox.hidden = false;
+      const first = bad[0].el;
+      first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      (first.matches('input,textarea,select') ? first : first.querySelector('input'))?.focus({ preventScroll: true });
+    });
+  </script>
+
+  <style>
+    .ds-layout { gap: 40px; align-items: flex-start; }
+    .ds-side { flex: 1 1 320px; min-width: 0; gap: 12px; font-size: 15px; position: sticky; top: 24px; }
+    .ds-form { flex: 999 1 560px; min-width: 0; }
+    .ds-form b { color: var(--gold-text); font-weight: 600; }
+    .ds-h { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 500; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+    .ds-h span { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: var(--ink); color: var(--ground); font-size: 14px; font-family: var(--sans); font-weight: 600; }
+    .ds-hint { color: var(--ink-2); font-size: 13px; font-weight: 400; }
+    .ds-count { align-self: flex-end; font-size: 12px; color: var(--muted); margin-top: -2px; }
+    .ds-count.near { color: var(--gold-text); }
+    .ds-form select { font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line-2); background: #fff; }
+    .ds-type { flex: 0 1 220px !important; }
+    .ds-work { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--ground); }
+    .ds-work.hidden { display: none !important; }
+    .pills .ds-off span { opacity: .45; cursor: not-allowed; }
+    .ds-vis.is-bad .mode { border-color: #D74339; }
+    .ds-intro { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--ground); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+    .ds-intro strong { color: var(--ink); font-size: 15px; }
+    .ds-card { gap: 12px; }
+    .ds-name { font-weight: 600; font-size: 18px; line-height: 1.3; }
+    .ds-head { font-size: 15px; color: var(--ink-2); }
+    .ds-foot { border-top: 1px solid #EDE8DD; padding-top: 10px; font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+    .ds-preview-mobile { display: none; }
+    @media (max-width: 900px) {
+      .ds-side { position: static; }
+      .ds-preview-wrap { display: none; }
+      .ds-preview-mobile { display: block; }
+    }
+    .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .mode { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid #C8C9C2; border-radius: 14px; background: var(--surface, #fff); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+    .mode:hover { border-color: var(--ink); }
+    .mode input { position: absolute; opacity: 0; pointer-events: none; }
+    .mode:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .mode:has(input:focus-visible) { outline: 2px solid var(--blue, #62A1F8); outline-offset: 2px; }
+    .mode-t { font-weight: 600; font-size: 15px; color: var(--ink); }
+    .mode-d { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    @media (max-width: 640px) { .modes { grid-template-columns: 1fr; } }
+    .howlist { display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid var(--line, #D8D6CC); }
+    .howlist h2 { font-size: 18px; margin: 16px 0 4px; }
+    .howlist div { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line, #D8D6CC); }
+    .howlist strong { font-size: 15px; color: var(--ink); }
+    .howlist span { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+    .o-errors { padding: 12px 16px; border-radius: 12px; background: #FDE4DF; border: 1px solid #F2A193; color: #7A1E10; font-size: 14px; }
+    .o-errors ul { margin: 6px 0 0; padding-left: 18px; }
+    .is-bad input:not([type=checkbox]):not([type=radio]), .is-bad textarea, .is-bad select, input.is-bad { border-color: #D74339 !important; box-shadow: 0 0 0 1px #D74339; }
+    label.check.is-bad, fieldset.is-bad legend { color: #B3261E; }
+    label.check.is-bad input { outline: 2px solid #D74339; outline-offset: 1px; }
+    .o-manual { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .o-manual:hover { color: var(--ink); }
+  </style>
+</Base>

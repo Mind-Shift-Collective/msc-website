@@ -1,6 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import members from '../data/members.json';
+import Sunburst from '../components/Sunburst.astro';
+import allMembers from '../data/members.json';
+
+// Internal listings (members only) never appear on the public directory.
+const members = allMembers.filter((m) => m.visibility !== 'internal');
 
 const roles = ['Founder', 'Builder', 'Clinician', 'Researcher', 'Funder', 'Consultant', 'Educator', 'Operator', 'Policy & legal', 'Other'];
 const focus = [...new Set(members.flatMap((m) => m.focus))].sort();
@@ -8,11 +12,16 @@ const anySample = members.some((m) => m.sample);
 ---
 <Base title="Member directory" current="/directory" description="Meet the members of Mind Shift Collective: founders, clinicians, researchers, funders and builders in mental health and psychedelic medicine.">
   {anySample && <div class="notice">Preview: Nick and David are draft cards; the rest are sample members. Real cards appear as members are approved.</div>}
-  <section style="padding-top:64px;padding-bottom:24px;">
+  <section class="has-sun" style="padding-top:64px;padding-bottom:24px;">
+    <Sunburst />
     <div class="wrap stack">
       <p class="eyebrow">The directory</p>
       <h1 style="font-size:clamp(40px,6vw,56px);">Members of the collective</h1>
-      <p class="lede">Every person here was referred by a member and reviewed. Members choose what shows on their card.</p>
+      <p class="lede">The cross-disciplinary team building psychedelic medicine and mental health care. Every person here was referred by a member and reviewed, and chose what shows on their card.</p>
+      <div class="row" style="gap:12px 20px;">
+        <a class="btn" href="/directory/submit/">Add your listing</a>
+        <a href="/directory/submit/" style="font-weight:500;font-size:15px;">Members: update your listing</a>
+      </div>
     </div>
   </section>
 
@@ -53,8 +62,8 @@ const anySample = members.some((m) => m.sample);
              data-focus={m.focus.join('|')}
              data-text={`${m.name} ${m.city} ${m.headline} ${m.focus.join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''}`.toLowerCase()}>
             <div class="row" style="gap:14px;flex-wrap:nowrap;">
-              <div class="avatar" aria-hidden="true">{m.initials}</div>
-              <div style="min-width:0;"><div style="font-weight:600;font-size:18px;">{m.name}</div><div class="muted">{m.city}</div></div>
+              <div class="avatar" aria-hidden="true">{m.photo ? <img src={m.photo} alt="" loading="lazy" /> : m.initials}</div>
+              <div style="min-width:0;"><div style="font-weight:600;font-size:18px;">{m.name}{m.credentials ? `, ${m.credentials}` : ''}</div><div class="muted">{m.city}</div></div>
             </div>
             <p style="font-size:15px;color:var(--ink-2);">{m.headline}</p>
             <div class="row" style="gap:6px;">
@@ -63,6 +72,7 @@ const anySample = members.some((m) => m.sample);
             </div>
             <div style="border-top:1px solid #EDE8DD;padding-top:12px;font-size:14px;color:var(--ink-2);">
               <div><span class="muted">Company </span>{m.companies.map((c) => c.name).join(', ')}</div>
+              {m.highlights?.length ? <div><span class="muted">Work </span>{m.highlights.map((h) => h.title).join(' · ')}</div> : null}
               <div><span class="muted">Open to </span>{m.openTo.join(', ')}</div>
             </div>
           </a>
