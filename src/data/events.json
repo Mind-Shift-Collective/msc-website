@@ -1960,6 +1960,10 @@
   "website": "https://psychedatdavos.com/",
   "pick": false,
   "deadlines": [],
-  "going": []
+  "going": [],
+  "image": "/events/images/psychedelic-science-davos-2027.webp",
+  "imageAlt": "Psyched at Davos logo: two hands shaking between mushrooms and a molecule diagram, above the words Connecting Psychedelic Innovators",
+  "imageWidth": 600,
+  "imageHeight": 574
  }
 ]
