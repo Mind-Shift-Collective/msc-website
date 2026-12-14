@@ -242,6 +242,19 @@
   force = true
 
 [[redirects]]
+  from = "https://www.mindshiftcollective.net/presenter-series/hearts.js"
+  to = "/presenter-series/hearts.js"
+  status = 200
+  force = true
+
+# Heart counts for talks (netlify/functions/talk-hearts.mjs), used by the widget.
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/.netlify/functions/talk-hearts"
+  to = "/.netlify/functions/talk-hearts"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "https://www.mindshiftcollective.net/presenter-series/feed.json"
   to = "/presenter-series/feed.json"
   status = 200
@@ -458,6 +471,19 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/presenter-series/embed.js"
   to = "/presenter-series/embed.js"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/presenter-series/hearts.js"
+  to = "/presenter-series/hearts.js"
+  status = 200
+  force = true
+
+# Heart counts for talks (netlify/functions/talk-hearts.mjs), used by the widget.
+[[redirects]]
+  from = "https://mindshiftcollective.net/.netlify/functions/talk-hearts"
+  to = "/.netlify/functions/talk-hearts"
   status = 200
   force = true
 

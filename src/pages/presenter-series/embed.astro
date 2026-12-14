@@ -21,13 +21,13 @@
 //
 // Every talk links to the series page and has "Request an introduction" (an email to MSC, which makes
 // the introduction, so presenters' own emails stay private) and share links. The footer credits MSC.
-import { SITE, SERIES_URL, ORG_TYPES, orgTypeLabel, orgTypeOne, slugify, talks, examples, hasTalks } from '../../lib/presenters.js';
+import { SITE, SERIES_URL, ORG_TYPES, orgTypeLabel, orgTypeOne, slugify, talks, examples, hasTalks, introMail, speakerOf } from '../../lib/presenters.js';
 
 const items = [...talks, ...(hasTalks ? [] : examples)];
 const searchText = (t) => [t.title, t.person, t.role, t.org, t.location, t.tagline, t.offer, ...t.offers, ...t.topics, ...t.orgTypes.map(orgTypeLabel)].join(' ').toLowerCase();
 const palette = ['#752A32', '#231F20', '#D74339', '#24453A', '#3B2F4F'];
-// "Request an introduction" goes to MSC, which makes the introduction; presenters' own emails stay private.
-const intro = (t) => `mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent(`Introduction request: ${t.person}${t.org ? `, ${t.org}` : ''}`)}&body=${encodeURIComponent(`Hi Mind Shift Collective,\n\nI watched "${t.title}" by ${t.person}${t.org ? ` of ${t.org}` : ''} and I'd like an introduction.\n\nMy name:\nMy organization:\nWhat I'd like to talk about:\n`)}`;
+// "Request an introduction": the same email to MSC as on member profiles (see introMail).
+const intro = (t) => introMail(t);
 const kicker = (t) => [t.orgTypes[0] && orgTypeOne(t.orgTypes[0]), t.topics[0]].filter(Boolean).join(' · ');
 const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
 ---
@@ -64,10 +64,10 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
 
     <div class="ps-list grid" id="list">
       {items.map((t, i) => (
-        <article class="tk" id={`t-${t.id}`} data-id={t.id} data-title={t.title} data-person={t.person} data-org={t.org} data-url={t.url} data-example={t.example ? '1' : undefined} hidden={t.example ? true : undefined}
+        <article class="tk" id={`t-${t.id}`} data-id={t.id} data-title={t.title} data-person={speakerOf(t)} data-org={t.org} data-url={t.url} data-example={t.example ? '1' : undefined} hidden={t.example ? true : undefined}
           data-types={t.orgTypes.join('|')} data-topics={t.topics.map(slugify).join('|')} data-collections={t.collections.join('|')} data-search={searchText(t)}>
           {t.videoId ? (
-            <button type="button" class="tk-media play" data-video={t.videoId} aria-label={`Play: ${t.title}, ${t.person}`}>
+            <button type="button" class="tk-media play" data-video={t.videoId} aria-label={`Play: ${t.title}, ${speakerOf(t)}`}>
               <img src={t.thumbnail} alt="" loading="lazy" width="480" height="360" />
               <span class="tk-play" aria-hidden="true"><svg width="54" height="38" viewBox="0 0 68 48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#FF4930"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span>
               <span class="tk-dur">5:00</span>
@@ -83,11 +83,13 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
           <div class="tk-body">
             {kicker(t) && <span class="tk-kick">{kicker(t)}</span>}
             <h2 class="tk-title"><a href={t.url} data-link="talk">{t.title}</a></h2>
-            <p class="tk-by"><strong>{t.person}</strong>{t.role && `, ${t.role}`}{t.org && <span> · {t.org}</span>}</p>
+            <p class="tk-by"><strong>{speakerOf(t)}</strong>{t.role && `, ${t.role}`}{t.org && <span> · {t.org}</span>}</p>
             {t.tagline && <p class="tk-line">{t.tagline}</p>}
             {t.offers.length > 0 && <p class="tk-offers"><span>Offers</span> {t.offers.join(' · ')}</p>}
             <div class="tk-acts">
+              <button type="button" class="heart" data-heart={t.id} data-label={t.title} aria-pressed="false" aria-label={`Heart ${t.title}`}><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.9 1.3-1.8 3-2.9 5-2.9 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg><span class="hn"></span></button>
               <a class="tk-intro" href={intro(t)} target="_top" data-link="intro">Request an introduction</a>
+              {t.website && <a class="tk-site" href={t.website} rel="noopener" data-link="website">Website</a>}
               <span class="tk-share" aria-label={`Share ${t.title}`}>
                 <span class="tk-share-l">Share</span>
                 <a href="#" data-share="linkedin" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.64-1.61-2.64-1.61 0-1.86 1.26-1.86 2.56v4.92h-4z"/></svg></a>
@@ -116,6 +118,7 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
     </footer>
   </div>
 
+  <script defer src="/presenter-series/hearts.js"></script>
   <script is:inline define:vars={{ SITE, TYPE_SLUGS }}>
     (function () {
       var p = new URLSearchParams(location.search);
@@ -188,7 +191,7 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
         var li = card.querySelector('[data-share="linkedin"]');
         if (li) li.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(u);
         var em = card.querySelector('[data-share="email"]');
-        if (em) em.href = 'mailto:?subject=' + encodeURIComponent('Worth five minutes: ' + card.dataset.title) + '&body=' + encodeURIComponent('"' + card.dataset.title + '", a five-minute talk by ' + card.dataset.person + (card.dataset.org ? ' of ' + card.dataset.org : '') + ', from the Mind Shift Collective Presenter Series:\n\n' + u + '\n');
+        if (em) em.href = 'mailto:?subject=' + encodeURIComponent('Worth five minutes: ' + card.dataset.title) + '&body=' + encodeURIComponent('"' + card.dataset.title + '", a five-minute talk' + (card.dataset.person && card.dataset.person !== 'Speaker to be announced' ? ' by ' + card.dataset.person + (card.dataset.org ? ' of ' + card.dataset.org : '') : (card.dataset.org ? ' from ' + card.dataset.org : '')) + ', from the Mind Shift Collective Presenter Series:\n\n' + u + '\n');
         var intro = card.querySelector('[data-link="intro"]');
         if (intro && site !== 'unknown') intro.href = intro.getAttribute('href').replace(/(body=[^&]*)/, function (m) { return m + encodeURIComponent('\n(Found on ' + site + ')\n'); });
       });
@@ -229,6 +232,8 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
         if (a.dataset.link === 'intro') { track('Presenter intro request', { talk: c.dataset.title, id: c.dataset.id, from: 'embed', site: site }); return; }
         track('Presenter embed link', { link: a.dataset.link || a.id || 'other', talk: c ? c.dataset.title : '', site: site });
       });
+
+      document.addEventListener('msc-heart', function (ev) { var c = ev.target.closest('.tk'); track(ev.detail.on ? 'Presenter talk heart' : 'Presenter talk unheart', { talk: c ? c.dataset.title : '', id: ev.detail.id, from: 'embed', site: site }); });
 
       // Tell embed.js how tall the widget is, so the iframe fits without a scrollbar.
       if (opt.frame && window.parent !== window) {
@@ -293,6 +298,15 @@ const TYPE_SLUGS = ORG_TYPES.map((o) => o.slug);
     .tk-acts { margin: auto 0 0; padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; font-size: 14px; }
     .tk-intro { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14px; text-decoration: none; border: 1.5px solid var(--ink); }
     .tk-intro:hover { background: transparent; color: var(--ink); }
+    .tk-site { display: inline-flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: 999px; color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; border: 1.5px solid var(--line, rgba(0,0,0,.18)); }
+    .tk-site:hover { border-color: var(--ink); }
+    .heart { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; min-width: 38px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line, rgba(0,0,0,.18)); background: transparent; color: var(--ink); font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; }
+    .heart svg path { fill: none; stroke: currentColor; stroke-width: 2; }
+    .heart[aria-pressed="true"] { color: #D74339; border-color: #D74339; }
+    .heart[aria-pressed="true"] svg path { fill: currentColor; }
+    .heart .hn:empty { display: none; }
+    .heart.pop svg { animation: pop .35s ease; }
+    @keyframes pop { 40% { transform: scale(1.3); } }
     .tk-share { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); }
     .tk-share-l { font-size: 12px; margin-right: 4px; }
     .tk-share a, .tk-share button { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; padding: 0; }

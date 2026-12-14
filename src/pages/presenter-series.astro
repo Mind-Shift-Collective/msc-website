@@ -5,6 +5,7 @@
 // To add a talk, paste its YouTube link and a few details there (see "_how_to_add" in that file). The video plays right on this page.
 import data from '../data/presenter-talks.json';
 import YouTube from '../components/YouTube.astro';
+import { introMail, TBA } from '../lib/presenters.js';
 
 const JOIN_ONLY = true;
 const talks = data.talks || [];
@@ -14,7 +15,8 @@ const initialsOf = (name = '') => name.replace(/,.*$/, '').replace(/^(Dr|Mr|Ms|M
 const fill = (t) => ({
   ...t,
   hero: t.hero || (t.org || '').split(/\s+/)[0],
-  initials: t.initials || initialsOf(t.person),
+  initials: t.initials || initialsOf(t.person || t.org),
+  speaker: t.person || TBA,
   mono: t.mono || (t.org || '?')[0].toUpperCase(),
   offers: t.offers || [],
   season: t.season || 'S01',
@@ -47,7 +49,6 @@ const TEMPLATE = {
 };
 const GUIDE_URL = 'https://docs.google.com/document/d/1d_CptIz1Ia5DbPPLwATFYVqhOKMmO3XhtSmdgLiFRH8/view';
 const slugOf = (t) => t.slug || String(t.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const helpMail = (t) => `mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent(`Connect: ${t.title}`)}&body=${encodeURIComponent(`I watched "${t.title}" by ${t.person} and I'd like to connect about:\n\n`)}`;
 const PERSONAS = ['Founders', 'Researchers', 'Clinicians', 'Funders', 'Policymakers', 'Educators', 'Consultants'];
 const SUBMIT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdEk2lWRkL2iRVsQu1Y5cxB_qmrS7uSp2rOFt3nJp7nuZNUDw/viewform';
 ---
@@ -187,6 +188,14 @@ nav .btn:hover{background:var(--ink);color:var(--bg)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .rec{font:600 15px/1 var(--sans);min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .rec:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.heart{display:inline-flex;align-items:center;gap:6px;font:600 15px/1 var(--sans);min-height:40px;min-width:44px;padding:0 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.heart svg path{fill:none;stroke:currentColor;stroke-width:2}
+.heart[aria-pressed="true"]{color:var(--red);border-color:var(--red)}
+.heart[aria-pressed="true"] svg path{fill:currentColor}
+.feature .heart[aria-pressed="true"]{color:var(--on-dark);background:var(--red);border-color:var(--red)}
+.heart .hn:empty{display:none}
+.heart.pop svg{animation:hpop .35s ease}
+@keyframes hpop{40%{transform:scale(1.3)}}
 .feature .rec:hover{background:var(--on-dark);color:var(--ink);border-color:var(--on-dark)}
 .feature .contact{color:var(--on-dark)}
 .nom{display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-start}
@@ -311,18 +320,18 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
   <div class="wrap">
     <div class="head-row">
       <div><p class="eyebrow">Featured talk</p><h2>Start here</h2></div>
-      {!showTalks && <p class="note">Example talks: these show the format. The first talks are being recorded now.</p>}
+      {!showTalks && <p class="note">Examples: real organizations, sample talk ideas to show the format. The first talks are being recorded now.</p>}
       <a class="link" href="/presenter-series/share/">Show these talks on your site →</a>
     </div>
     {featured && hasVideo(featured) && (
       <div class="feature" id={slugOf(featured)}>
-        <span class="media video"><YouTube video={featured.youtube} title={`${featured.title}, ${featured.person}`} /></span>
+        <span class="media video"><YouTube video={featured.youtube} title={`${featured.title}, ${featured.speaker}`} /></span>
         <span class="fbody">
           {(featured.lens || featured.month) && <span class="kick">{[featured.lens && `${featured.lens} lens`, featured.month].filter(Boolean).join(' · ')}</span>}
           <span class="ft">{featured.title}</span>
-          <span class="by">{featured.person}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
+          <span class="by">{featured.speaker}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
           {featured.offer && <span class="ask"><strong>Offering:</strong> {featured.offer}</span>}
-          <span class="actions"><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person} data-slug={slugOf(featured)}>Recommend</button><a class="contact" href={helpMail(featured)}>Connect →</a></span>
+          <span class="actions"><button type="button" class="heart" data-heart={slugOf(featured)} data-label={featured.title} aria-pressed="false" aria-label={`Heart ${featured.title}`}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.9 1.3-1.8 3-2.9 5-2.9 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg><span class="hn"></span></button><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person || featured.org} data-slug={slugOf(featured)}>Recommend</button><button type="button" class="rec" data-connect data-name={featured.person || featured.org} data-org={featured.org} data-website={featured.website} data-linkedin={featured.linkedin} data-member={featured.member} data-intro={introMail(featured)}>Connect</button></span>
         </span>
       </div>
     )}
@@ -336,9 +345,9 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
         <span class="fbody">
           {(featured.lens || featured.month) && <span class="kick">{[featured.lens && `${featured.lens} lens`, featured.month].filter(Boolean).join(' · ')}</span>}
           <span class="ft">{featured.title}</span>
-          <span class="by">{featured.person}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
+          <span class="by">{featured.speaker}{featured.role || featured.org ? ' · ' : ''}{[featured.role, featured.org].filter(Boolean).join(', ')}</span>
           {featured.offer && <span class="ask"><strong>Offering:</strong> {featured.offer}</span>}
-          <span class="actions"><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person} data-slug={slugOf(featured)}>Recommend</button><a class="contact" href={helpMail(featured)}>Connect →</a></span>
+          <span class="actions"><button type="button" class="heart" data-heart={slugOf(featured)} data-label={featured.title} aria-pressed="false" aria-label={`Heart ${featured.title}`}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.9 1.3-1.8 3-2.9 5-2.9 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg><span class="hn"></span></button><button type="button" class="rec" data-rec data-title={featured.title} data-person={featured.person || featured.org} data-slug={slugOf(featured)}>Recommend</button><button type="button" class="rec" data-connect data-name={featured.person || featured.org} data-org={featured.org} data-website={featured.website} data-linkedin={featured.linkedin} data-member={featured.member} data-intro={introMail(featured)}>Connect</button></span>
         </span>
       </div>
     )}
@@ -346,7 +355,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
       {rest.map((t, i) => (
         <article class="card" id={slugOf(t)}>
           {hasVideo(t) ? (
-            <span class="thumb video"><YouTube video={t.youtube} title={`${t.title}, ${t.person}`} /></span>
+            <span class="thumb video"><YouTube video={t.youtube} title={`${t.title}, ${t.speaker}`} /></span>
           ) : (
             <span class="thumb" style={`background:${cardColors[i % 3]}`}>
               <span class="mark" aria-hidden="true"></span>
@@ -363,11 +372,11 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
             {showTalks && <p style="font-family:var(--display);font-weight:400;font-size:20px;line-height:1.2">{t.title}</p>}
             {t.tagline && <p style="font-size:16px;line-height:1.45">{t.tagline}</p>}
             <div class="tags"><span class="tag s">{t.season}</span>{t.lens && <span class="tag c">{t.lens}</span>}{t.stage && <span class="tag g">{t.stage}</span>}</div>
-            <div style="font-size:14px;color:var(--ink-2)"><strong style="color:var(--ink);font-weight:600">{t.person}</strong>{t.role && ` · ${t.role}`}</div>
+            <div style="font-size:14px;color:var(--ink-2)"><strong style="color:var(--ink);font-weight:600">{t.speaker}</strong>{t.role && ` · ${t.role}`}</div>
             {t.offers.length > 0 && <div class="stack" style="gap:6px"><span class="mini">Offers</span><div class="pills">{t.offers.map((x) => <span class="pill">{x}</span>)}</div></div>}
             <div class="cfoot">
               <span class="bars" aria-hidden="true">{clockBars.map((b) => <span style={`height:${b.h}%;background:${b.bg}`}></span>)}</span>
-              <span class="actions"><button type="button" class="rec" data-rec data-title={t.title} data-person={t.person} data-slug={slugOf(t)}>Recommend</button><a class="contact" href={helpMail(t)}>Connect →</a></span>
+              <span class="actions"><button type="button" class="heart" data-heart={slugOf(t)} data-label={t.title} aria-pressed="false" aria-label={`Heart ${t.title}`}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.7 1.1 5 2.9 1.3-1.8 3-2.9 5-2.9 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg><span class="hn"></span></button><button type="button" class="rec" data-rec data-title={t.title} data-person={t.person || t.org} data-slug={slugOf(t)}>Recommend</button><button type="button" class="rec" data-connect data-name={t.person || t.org} data-org={t.org} data-website={t.website} data-linkedin={t.linkedin} data-member={t.member} data-intro={introMail(t)}>Connect</button></span>
             </div>
           </div>
         </article>
@@ -417,6 +426,20 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     <button type="button" class="btn ghost" data-share="copy">Copy message</button>
   </div>
   <p class="muted" id="rec-status" role="status" style="font-size:13px;margin-top:12px">Shares go from your own device. We do not see or store them.</p>
+</dialog>
+
+<dialog id="connect-dialog" class="rec-dlg" aria-labelledby="cn-h">
+  <form method="dialog" style="margin:0"><button class="x" aria-label="Close">×</button></form>
+  <p class="eyebrow" style="margin:0 0 6px">Connect</p>
+  <h3 id="cn-h"></h3>
+  <p class="muted" id="cn-org" style="margin:4px 0 0"></p>
+  <div class="stack" style="gap:10px;margin-top:16px">
+    <a id="cn-linkedin" href="#" target="_blank" rel="noopener" style="font-weight:500" hidden>LinkedIn</a>
+    <a id="cn-website" href="#" target="_blank" rel="noopener" style="font-weight:500" hidden>Company website</a>
+    <a id="cn-member" href="#" style="font-weight:500" hidden>Member profile</a>
+  </div>
+  <a class="btn" id="cn-intro" href="#" style="margin-top:18px;display:inline-flex">Request an introduction</a>
+  <p class="muted" id="cn-note" style="font-size:14px;border-top:1px solid var(--line, #DCDDD6);padding-top:14px;margin-top:18px">MSC makes every introduction by email, so presenters' addresses stay private.</p>
 </dialog>
 
 <section class="band tint">
@@ -555,6 +578,27 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   })();
+  /* Connect: the same options as a member profile (links, then "Request an introduction" through MSC). */
+  (() => {
+    const dlg = document.getElementById('connect-dialog'); if (!dlg) return;
+    const set = (id, href) => { const a = dlg.querySelector(id); a.hidden = !href; if (href) a.href = href; };
+    document.querySelectorAll('[data-connect]').forEach((b) => b.addEventListener('click', (e) => {
+      e.preventDefault();
+      const d = b.dataset;
+      dlg.querySelector('#cn-h').textContent = d.name;
+      dlg.querySelector('#cn-org').textContent = d.org && d.org !== d.name ? d.org : '';
+      set('#cn-linkedin', d.linkedin);
+      set('#cn-website', d.website);
+      set('#cn-member', d.member ? `/members/${d.member}/` : '');
+      dlg.querySelector('#cn-intro').href = d.intro;
+      dlg.dataset.name = d.name;
+      dlg.showModal();
+    }));
+    const track = (name, data) => { try { window.umami && window.umami.track(name, data); } catch (e) {} };
+    dlg.querySelector('#cn-intro').addEventListener('click', () => track('Presenter intro request', { name: dlg.dataset.name, from: 'series' }));
+    document.addEventListener('msc-heart', (e) => track(e.detail.on ? 'Presenter talk heart' : 'Presenter talk unheart', { id: e.detail.id, from: 'series' }));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  })();
   /* Pitch form: ask for text, a video link, or both. */
   document.querySelectorAll('form[data-pitch]').forEach((f) => f.addEventListener('submit', (e) => {
     const idea = f.querySelector('[name=idea]'), video = f.querySelector('[name=video_link]');
@@ -572,5 +616,6 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     }));
   }
 </script>
+<script defer src="/presenter-series/hearts.js"></script>
 </body>
 </html>

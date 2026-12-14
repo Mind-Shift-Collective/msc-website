@@ -67,8 +67,11 @@ export function normalize(t, { example = false } = {}) {
     youtube: videoId ? `https://www.youtube.com/watch?v=${videoId}` : '',
     thumbnail: videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '',
     hero: t.hero || (t.org || '').split(/\s+/)[0],
-    initials: t.initials || initialsOf(t.person),
+    initials: t.initials || initialsOf(t.person || t.org),
     color: t.bg || '',
+    website: t.website || '',
+    linkedin: t.linkedin || '',
+    member: t.member || '',
     url: `${SERIES_URL}#${id}`,
   };
 }
@@ -92,6 +95,19 @@ export const topicsFrom = (items) => {
   return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([x]) => x);
 };
 
+// Who a card names when no speaker is confirmed yet.
+export const TBA = 'Speaker to be announced';
+export const speakerOf = (t) => t.person || TBA;
+
+// "Request an introduction": the same email to MSC as on member profiles. MSC makes the
+// introduction, so presenters' own addresses stay private. extra adds a line, such as where it was found.
+export function introMail(t, extra = '') {
+  const who = t.person ? `${t.person}${t.org ? ` (${t.org})` : ''}` : t.org;
+  const subject = `Introduction request: ${who}`;
+  const body = `Hi MSC,\n\nI'd like an introduction to ${who}, about the Presenter Series talk "${t.title}".\n\nWho I am:\n\nWhat I'd like to talk about:\n${extra ? `\n${extra}\n` : ''}`;
+  return `mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 // Public feed shape (no colors or layout hints).
 export const publicTalk = (t) => ({
   id: t.id,
@@ -108,6 +124,7 @@ export const publicTalk = (t) => ({
   tagline: t.tagline || null,
   offer: t.offer || null,
   offers: t.offers,
+  website: t.website || null,
   video: t.youtube || null,
   thumbnail: t.thumbnail || null,
   url: t.url,
