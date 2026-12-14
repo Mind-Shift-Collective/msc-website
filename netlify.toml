@@ -138,6 +138,18 @@
 
 # Directory listing form and the policy pages it links to are public.
 [[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/badge"
+  to = "/directory/badge"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/badge/*"
+  to = "/directory/badge/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "https://www.mindshiftcollective.net/directory/submit"
   to = "/directory/submit"
   status = 200
@@ -307,6 +319,18 @@
   force = true
 
 # Directory listing form and the policy pages it links to are public.
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/badge"
+  to = "/directory/badge"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/badge/*"
+  to = "/directory/badge/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "https://mindshiftcollective.net/directory/submit"
   to = "/directory/submit"

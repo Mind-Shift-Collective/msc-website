@@ -109,3 +109,16 @@ Matching (for members, or an outsider describing what they need) can compare:
 
 The tag fields come from fixed lists, so they compare cleanly. The free-text
 fields give a matcher the nuance. MSC still makes each introduction by email.
+
+## Member badge
+
+`/directory/badge/` gives members a "Member of Mind Shift Collective" badge
+(images in `public/brand/badge/msc-member-badge-light.png` and `-dark.png`) that
+links to their profile with `utm_source=badge&utm_medium=referral&utm_campaign=member-<slug>`.
+Only external listings are offered. Each public profile links to its own badge page.
+For the approval email, link straight to the member's badge:
+https://www.mindshiftcollective.net/directory/badge/?member=<slug>
+
+Member profiles (`/members/<slug>/`) and `/directory` are still preview-only during
+the soft launch, so a badge link lands on the join page on the real domain until
+full launch opens those pages.

@@ -53,15 +53,21 @@ const guidelinesUrl = '/community-guidelines';
           <label class="mode"><input type="radio" name="request_type" value="update" data-subject="[MSC Directory] Listing update" /><span class="mode-t">Update my listing</span><span class="mode-d">Change details on your card. Fill in what changed.</span></label>
         </div>
 
+        <div class="modes ds-howto" role="radiogroup" aria-label="How would you like to send your details?">
+          <label class="mode"><input type="radio" name="submission_mode" value="full" checked /><span class="mode-t">Fill in my listing</span><span class="mode-d">About 8 minutes. You write your card and see it as you go.</span></label>
+          <label class="mode"><input type="radio" name="submission_mode" value="quick" /><span class="mode-t">Quick: send a link or CV</span><span class="mode-d">About 1 minute. We draft your listing and check it with you.</span></label>
+        </div>
+
         <h2 class="ds-h"><span>1</span> You</h2>
         <div class="row">
           <div class="field"><label for="d-first">First name <b aria-hidden="true">*</b></label><input id="d-first" name="first_name" type="text" required autocomplete="given-name" maxlength="60" /></div>
           <div class="field"><label for="d-last">Last name <b aria-hidden="true">*</b></label><input id="d-last" name="last_name" type="text" required autocomplete="family-name" maxlength="60" /></div>
         </div>
         <div class="row">
-          <div class="field"><label for="d-cred">Credentials <small>(optional, shown after your name)</small></label><input id="d-cred" name="credentials" type="text" maxlength="60" placeholder="e.g. PharmD, LCSW, PhD" /></div>
+          <div class="field ds-full"><label for="d-cred">Credentials <small>(optional, shown after your name)</small></label><input id="d-cred" name="credentials" type="text" maxlength="60" placeholder="e.g. PharmD, LCSW, PhD" /></div>
           <div class="field"><label for="d-email">Email <b aria-hidden="true">*</b> <small>(private, never shown)</small></label><input id="d-email" name="email" type="email" required autocomplete="email" maxlength="120" /></div>
         </div>
+        <div class="ds-full ds-group">
         <div class="row">
           <div class="field"><label for="d-city">City <b aria-hidden="true">*</b></label><input id="d-city" name="city" type="text" required autocomplete="address-level2" maxlength="60" placeholder="e.g. Denver" /></div>
           <div class="field"><label for="d-region">State, province or country <b aria-hidden="true">*</b></label><input id="d-region" name="region" type="text" required maxlength="60" placeholder="e.g. CO, or Netherlands" /></div>
@@ -80,12 +86,26 @@ const guidelinesUrl = '/community-guidelines';
             <label><input type="radio" name="work_mode" value="both" checked /><span>Both</span></label>
           </div>
         </fieldset>
+        </div>
         <div class="field">
           <label for="d-photo">Headshot <small>(optional, JPG, PNG or WebP, up to 5 MB)</small></label>
           <input id="d-photo" name="headshot" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
           <small class="ds-hint" id="d-photo-msg">A clear, recent photo of your face, square if you have one. Without one, your card shows your initials.</small>
         </div>
 
+        <div class="ds-quick ds-group">
+          <h2 class="ds-h"><span>2</span> Your link or CV</h2>
+          <p class="ds-hint" style="margin:-4px 0 0;">Send a link, a CV, or both. We'll draft your listing from it and email it to you to approve before it goes up.</p>
+          <div class="field"><label for="q-link">LinkedIn or website</label><input id="q-link" name="quick_link" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="linkedin.com/in/yourname" data-url /></div>
+          <div class="field">
+            <label for="q-cv">CV or resume <small>(PDF or Word, up to 5 MB)</small></label>
+            <input id="q-cv" name="cv_file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+            <small class="ds-hint" id="q-cv-msg">Stored privately by MSC and used only to draft your listing. Never published.</small>
+          </div>
+          <div class="field"><label for="q-note">Anything you'd like us to highlight <small>(optional)</small></label><textarea id="q-note" name="quick_note" rows="2" maxlength="500"></textarea></div>
+        </div>
+
+        <div class="ds-full ds-group">
         <h2 class="ds-h"><span>2</span> Your organization</h2>
         <div class="row">
           <div class="field"><label for="d-title">Title <b aria-hidden="true">*</b></label><input id="d-title" name="title" type="text" required autocomplete="organization-title" maxlength="80" placeholder="e.g. Co-founder and CEO" /></div>
@@ -159,8 +179,10 @@ const guidelinesUrl = '/community-guidelines';
           </div>
         ))}
         <button type="button" class="o-manual" id="d-addwork">Add another highlight</button>
+        </div>
 
-        <h2 class="ds-h"><span>5</span> Links and visibility</h2>
+        <h2 class="ds-h"><span data-n-full="5" data-n-quick="3">5</span> <span class="ds-t" data-full="Links and visibility" data-quick="Where your listing appears">Links and visibility</span></h2>
+        <div class="ds-full ds-group">
         <div class="field"><label for="d-li">LinkedIn <b aria-hidden="true">*</b> <small>(helps us confirm it's you)</small></label><input id="d-li" name="linkedin_url" type="text" required inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="linkedin.com/in/yourname" data-url /></div>
         <div class="field"><label for="d-site">Personal website <small>(optional)</small></label><input id="d-site" name="personal_website" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourname.com" data-url /></div>
         <div class="row">
@@ -178,6 +200,7 @@ const guidelinesUrl = '/community-guidelines';
           <span>Your email is never shown. Anyone can press "Request an introduction" on your card, and MSC connects you by email if it's a fit.</span>
           <label class="check" style="margin-top:4px;"><input type="checkbox" name="slack_ok" value="yes" /> Members can also message me directly in the MSC Slack</label>
         </div>
+        </div>
         <fieldset class="ds-vis">
           <legend>Where should your listing appear? <b aria-hidden="true">*</b></legend>
           <div class="modes">
@@ -193,7 +216,7 @@ const guidelinesUrl = '/community-guidelines';
           <small class="ds-hint">MSC always asks you before sharing your email with anyone.</small>
         </fieldset>
 
-        <h2 class="ds-h"><span>6</span> Membership</h2>
+        <h2 class="ds-h"><span data-n-full="6" data-n-quick="4">6</span> Membership</h2>
         <fieldset>
           <legend>Are you a member of Mind Shift Collective? <b aria-hidden="true">*</b></legend>
           <label class="check"><input type="radio" name="member_status" value="member" required /> Yes, I'm in the MSC Slack</label>
@@ -206,9 +229,11 @@ const guidelinesUrl = '/community-guidelines';
         </div>
         <div class="field"><label for="d-note">Anything else for the reviewers <small>(optional, not shown)</small></label><textarea id="d-note" name="note_to_reviewers" rows="2" maxlength="500"></textarea></div>
 
+        <div class="ds-full">
         <div class="ds-preview-mobile">
           <p class="eyebrow" style="margin:8px 0 10px;">Your card preview</p>
           <div class="card ds-card" data-preview></div>
+        </div>
         </div>
 
         <div class="stack" style="gap:6px;border-top:1px solid #EDE8DD;padding-top:12px;">
@@ -229,7 +254,28 @@ const guidelinesUrl = '/community-guidelines';
     const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
 
     // New listing or update: the email subject tells hello@ which one it is.
-    form.querySelectorAll<HTMLInputElement>('input[name="request_type"]').forEach((r) => r.addEventListener('change', () => { $('ds-subject').value = r.dataset.subject || ''; }));
+    const radio = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value || '';
+    const setSubject = () => {
+      $('ds-subject').value = radio('submission_mode') === 'quick' ? '[MSC Directory] Quick submission (link or CV)'
+        : radio('request_type') === 'update' ? '[MSC Directory] Listing update' : '[MSC Directory] New listing submission';
+    };
+    form.querySelectorAll<HTMLInputElement>('input[name="request_type"]').forEach((r) => r.addEventListener('change', setSubject));
+
+    // Full listing or quick (link or CV). Hidden fields are switched off so they don't block sending.
+    const setMode = () => {
+      const quick = radio('submission_mode') === 'quick';
+      form.classList.toggle('is-quick', quick);
+      document.querySelector('.ds-side')?.classList.toggle('is-quick', quick);
+      form.querySelectorAll<HTMLElement>('.ds-full').forEach((box) => box.querySelectorAll<HTMLInputElement>('input,select,textarea').forEach((i) => { i.disabled = quick; }));
+      form.querySelectorAll<HTMLElement>('.ds-quick').forEach((box) => box.querySelectorAll<HTMLInputElement>('input,select,textarea').forEach((i) => { i.disabled = !quick; }));
+      form.querySelectorAll<HTMLElement>('[data-n-full]').forEach((n) => { n.textContent = (quick ? n.dataset.nQuick : n.dataset.nFull) || ''; });
+      form.querySelectorAll<HTMLElement>('.ds-t').forEach((t) => { t.textContent = (quick ? t.dataset.quick : t.dataset.full) || ''; });
+      ($('d-submit') as unknown as HTMLButtonElement).textContent = quick ? 'Send my details' : 'Send for review';
+      setSubject();
+      // Re-apply the pick limits on roles and expertise.
+      document.querySelectorAll<HTMLElement>('[data-limit]').forEach((g) => g.dispatchEvent(new Event('change')));
+    };
+    form.querySelectorAll<HTMLInputElement>('input[name="submission_mode"]').forEach((r) => r.addEventListener('change', setMode));
 
     // Pill groups with a limit: once full, the rest are greyed out.
     for (const group of document.querySelectorAll<HTMLElement>('[data-limit]')) {
@@ -347,6 +393,22 @@ const guidelinesUrl = '/community-guidelines';
         logoMsg.style.color = 'var(--red)';
       }
     });
+    // CV: PDF or Word, under 5 MB.
+    const cv = $('q-cv');
+    const cvMsg = $('q-cv-msg');
+    const cvHint = cvMsg.textContent;
+    cv.addEventListener('change', () => {
+      const f = cv.files?.[0];
+      cvMsg.textContent = cvHint;
+      cvMsg.style.color = '';
+      if (f && (f.size > 5 * 1024 * 1024 || !/\.(pdf|docx?)$/i.test(f.name))) {
+        cv.value = '';
+        cvMsg.textContent = 'Please choose a PDF or Word file under 5 MB.';
+        cvMsg.style.color = 'var(--red)';
+      }
+    });
+    if (new URLSearchParams(location.search).get('mode') === 'quick') (form.querySelector('input[name="submission_mode"][value="quick"]') as HTMLInputElement).checked = true;
+    setMode();
     render();
 
     // Our own check, so a missed field is listed next to the button instead of a small browser bubble.
@@ -369,11 +431,17 @@ const guidelinesUrl = '/community-guidelines';
       for (const i of form.querySelectorAll<HTMLInputElement>('[data-url]')) i.value = fixUrl(i.value);
       const bad: { el: HTMLElement; msg: string }[] = [];
       const need = (ok: boolean, el: HTMLElement, msg: string) => { if (!ok) bad.push({ el, msg }); };
-      need(checked('roles[]').length > 0, $('d-roles'), 'Your roles: pick at least one');
-      need(checked('expertise[]').length > 0 || !!$('d-focusother').value.trim(), $('d-focus'), 'Expertise: pick at least one');
-      for (const i of form.querySelectorAll<HTMLInputElement>('[data-url]')) if (i.value && !isUrl(i.value)) need(false, i, `${labelFor(i)}: check the link`);
-      if ($('d-li').value && !/linkedin\.com\//i.test($('d-li').value)) need(false, $('d-li'), 'LinkedIn: use your linkedin.com profile link');
-      for (const n of [1, 2, 3]) {
+      const quick = radio('submission_mode') === 'quick';
+      if (quick) need(!!$('q-link').value.trim() || !!$('q-cv').files?.length, $('q-link'), 'Your link or CV: add a link or upload a file');
+      else {
+        need(checked('roles[]').length > 0, $('d-roles'), 'Your roles: pick at least one');
+        need(checked('expertise[]').length > 0 || !!$('d-focusother').value.trim(), $('d-focus'), 'Expertise: pick at least one');
+      }
+      const total = [...form.querySelectorAll<HTMLInputElement>('input[type=file]')].filter((i) => !i.disabled).flatMap((i) => [...(i.files || [])]).reduce((n, f) => n + f.size, 0);
+      need(total <= 8 * 1024 * 1024, $('d-photo'), 'Files: together they need to be under 8 MB');
+      for (const i of form.querySelectorAll<HTMLInputElement>('[data-url]')) if (!i.disabled && i.value && !isUrl(i.value)) need(false, i, `${labelFor(i)}: check the link`);
+      if (!$('d-li').disabled && $('d-li').value && !/linkedin\.com\//i.test($('d-li').value)) need(false, $('d-li'), 'LinkedIn: use your linkedin.com profile link');
+      for (const n of quick ? [] : [1, 2, 3]) {
         const t = $(`d-w${n}-title`), l = $(`d-w${n}-link`);
         if (!!t.value.trim() !== !!l.value.trim()) need(false, t.value.trim() ? l : t, `Highlight ${n}: add both a title and a link`);
       }
@@ -418,6 +486,9 @@ const guidelinesUrl = '/community-guidelines';
     .ds-name { font-weight: 600; font-size: 18px; line-height: 1.3; }
     .ds-head { font-size: 15px; color: var(--ink-2); }
     .ds-foot { border-top: 1px solid #EDE8DD; padding-top: 10px; font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+    .ds-group { display: flex; flex-direction: column; gap: 12px; }
+    .ds-form.is-quick .ds-full, .ds-form:not(.is-quick) .ds-quick, .ds-side.is-quick .ds-preview-wrap { display: none !important; }
+    .ds-howto { margin-top: 4px; }
     .ds-preview-mobile { display: none; }
     @media (max-width: 900px) {
       .ds-side { position: static; }
