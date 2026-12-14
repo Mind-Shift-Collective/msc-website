@@ -82,7 +82,7 @@ export const hasTalks = talks.length > 0;
 const registry = data.collections || {};
 export const collections = Object.entries(registry)
   .filter(([k]) => !k.startsWith('_'))
-  .map(([slug, c]) => ({ slug: slugify(slug), name: c.name || slug, example: Boolean(c.example), url: c.url || '' }));
+  .map(([slug, c]) => ({ slug: slugify(slug), name: c.name || slug, example: Boolean(c.example), listed: c.listed !== false, url: c.url || '' }));
 export const collectionName = (slug) => collections.find((c) => c.slug === slug)?.name || slug;
 
 // Topics actually used, most used first, for the builder's filter list.

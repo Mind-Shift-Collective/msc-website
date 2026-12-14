@@ -17,7 +17,7 @@ export function GET() {
     filters: {
       organizationTypes: ORG_TYPES.map(({ slug, label }) => ({ slug, label })),
       topics: topicsFrom(talks),
-      collections: collections.filter((c) => !c.example).map(({ slug, name }) => ({ slug, name })),
+      collections: collections.filter((c) => !c.example && c.listed).map(({ slug, name }) => ({ slug, name })),
     },
     count: talks.length,
     talks: talks.map(publicTalk),

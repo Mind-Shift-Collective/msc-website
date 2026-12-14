@@ -33,10 +33,14 @@
     "collections": []
   },
   "collections": {
-    "_note": "Named groups for the widget. Entries marked \"example\": true are only used in the builder's preview while there are no real talks.",
+    "_note": "Named groups for the widget. \"example\": true entries are only used in the builder preview while there are no real talks. \"listed\": false keeps a group out of the builder's public list and the feed's filter list; its own builder link (/presenter-series/share/?collection=slug) still works.",
     "example-fund": {
       "name": "Example fund",
       "example": true
+    },
+    "getpsychedfund": {
+      "name": "GetPsychedFund",
+      "listed": false
     }
   },
   "talks": [],

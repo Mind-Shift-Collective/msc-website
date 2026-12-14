@@ -15,6 +15,9 @@ const url = `${SITE}/presenter-series/share/`;
 const pool = hasTalks ? talks : examples;
 const TOPICS = topicsFrom(pool).map((t) => ({ slug: slugify(t), label: t }));
 const COLLECTIONS = collections.filter((c) => hasTalks ? !c.example : true);
+// Groups kept off the public list (a partner not announced yet) still work from their own builder link.
+const LISTED = COLLECTIONS.filter((c) => c.listed);
+const NAMES = Object.fromEntries(COLLECTIONS.map((c) => [c.slug, c.name]));
 const DEFAULT_TITLE = 'Five-minute talks from the field';
 ---
 <Base title="Put Presenter Series talks on your site" current="/presenter-series" index canonical={url} description="Show five-minute talks from the Mind Shift Collective Presenter Series on your website: an automatic feed filtered for your audience, or talks you pick. Free, one line of code, plus an open data feed.">
@@ -28,7 +31,9 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
         <div><strong>Free</strong><span>No cost and no sign-up. Small "Powered by Mind Shift Collective" credit.</span></div>
         <div><strong>Automatic or hand-picked</strong><span>A feed that updates as talks are added, or a fixed set you choose.</span></div>
         <div><strong>Made for partners</strong><span>Funds and networks can show only the organizations they support.</span></div>
+        <div><strong>Built to connect</strong><span>Every talk has a "Request an introduction" button and one-tap sharing to LinkedIn, email or a link.</span></div>
       </div>
+      <p class="sh-soon sh-for" id="for-note" hidden></p>
       {!hasTalks && <p class="sh-soon"><strong>The first talks are being recorded now.</strong> You can set up the widget today. Until talks are published it shows a short "on the way" note, and new talks appear on their own.</p>}
       <div class="row sh-quick" style="gap:12px;align-items:center;">
         <button type="button" class="btn" id="quickcopy">Copy the code</button>
@@ -56,8 +61,8 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
             <div class="field"><label for="o-topic">Topic</label>
               <select id="o-topic" data-k="topic"><option value="">Any topic</option>{TOPICS.map((t) => <option value={t.slug}>{t.label}</option>)}</select></div>
             {COLLECTIONS.length > 0 && (
-              <div class="field"><label for="o-collection">Collection</label>
-                <select id="o-collection" data-k="collection"><option value="">All of the series</option>{COLLECTIONS.map((c) => <option value={c.slug}>{c.name}{c.example ? ' (example)' : ''}</option>)}</select></div>
+              <div class="field" id="collection-field" hidden={LISTED.length ? undefined : true}><label for="o-collection">Collection</label>
+                <select id="o-collection" data-k="collection"><option value="">All of the series</option>{LISTED.map((c) => <option value={c.slug}>{c.name}{c.example ? ' (example)' : ''}</option>)}</select></div>
             )}
             <div class="field wide"><label for="o-q">Keywords <span class="muted" style="font-weight:400;">(optional)</span></label>
               <input id="o-q" data-k="q" type="text" placeholder="ketamine, veterans, coverage…" autocomplete="off" /></div>
@@ -128,7 +133,7 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
         </div>
         {!hasTalks && <p class="sh-demo" id="demo-note">The preview shows example talks so you can see the look. On your site, real talks appear as they're published.</p>}
         <div class="sh-stage" id="stage">
-          <iframe id="preview" title="Preview of the embedded talks" src={`/presenter-series/embed/?frame=preview${hasTalks ? '' : '&demo=1'}`} scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+          <iframe id="preview" title="Preview of the embedded talks" src={`/presenter-series/embed/?frame=preview${hasTalks ? '' : '&demo=1'}`} scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen></iframe>
         </div>
       </div>
     </div>
@@ -141,6 +146,7 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
         <div><strong>Do I need an account?</strong><span>No. Copy the code and paste it. There is nothing to sign up for.</span></div>
         <div><strong>Automatic or hand-picked?</strong><span>Automatic keeps adding new talks that match your filters. Hand-picked shows only the talks you chose, in your order, and never changes on its own.</span></div>
         <div><strong>Can we show only our organizations?</strong><span>Yes. Funds, networks and coalitions can have a collection of the organizations they support. <a href="mailto:hello@mindshiftcollective.net?subject=Presenter%20Series%20collection">Write to us</a> and we'll set it up.</span></div>
+        <div><strong>How do introductions work?</strong><span>A visitor presses "Request an introduction" and writes to us. We check fit and introduce them to the presenter, so presenters' emails are never shown.</span></div>
         <div><strong>Will it slow my site down?</strong><span>No. It loads after your page does, and a video only loads when someone presses play.</span></div>
         <div><strong>Can I change it later?</strong><span>Yes. Come back here, pick new options and paste the new code over the old one.</span></div>
         <div><strong>Know someone who should present?</strong><span><a href={`${SERIES_URL}#nominate`}>Recommend them</a>, or <a href={`${SERIES_URL}#present`}>record a talk</a> yourself.</span></div>
@@ -158,7 +164,7 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
     </div>
   </section>
 
-  <script define:vars={{ SITE, DEFAULT_TITLE, DEMO: !hasTalks }}>
+  <script define:vars={{ SITE, DEFAULT_TITLE, DEMO: !hasTalks, NAMES }}>
     const $ = (id) => document.getElementById(id);
     const opts = [...document.querySelectorAll('[data-k]')];
     const types = [...document.querySelectorAll('input[name="type"]')];
@@ -171,6 +177,20 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
 
     // Pre-set from the link, for a partner: ?collection=, ?type=, ?topic=, ?q=, ?mode=pick&talks=
     const pre = new URLSearchParams(location.search);
+    // A partner's own link (?collection=slug) works even when its group is kept off the public list.
+    const preCol = (pre.get('collection') || '').toLowerCase();
+    if (preCol && NAMES[preCol] && $('o-collection')) {
+      const sel = $('o-collection');
+      if (![...sel.options].some((o) => o.value === preCol)) sel.add(new Option(NAMES[preCol], preCol));
+      $('collection-field').hidden = false;
+      if (!pre.get('title')) $('o-title').value = `Five-minute talks from organizations ${NAMES[preCol]} supports`;
+      const note = $('for-note');
+      note.innerHTML = '';
+      const b = document.createElement('strong'); b.textContent = `Set up for ${NAMES[preCol]}.`;
+      note.append(b, ` The widget shows talks from the organizations ${NAMES[preCol]} supports, and new ones appear on their own as they're published.`);
+      note.hidden = false;
+    }
+    if (pre.get('title') !== null) $('o-title').value = pre.get('title');
     const setVal = (id, v) => { const el = $(id); if (el && v !== null && [...(el.options || [])].some((o) => o.value === v)) el.value = v; };
     setVal('o-collection', pre.get('collection')); setVal('o-topic', pre.get('topic')); setVal('o-limit', pre.get('limit')); setVal('o-layout', pre.get('layout')); setVal('o-theme', pre.get('theme'));
     if (pre.get('q')) $('o-q').value = pre.get('q');
@@ -212,7 +232,7 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
         code.value = snippet(o);
         $('mode-note').textContent = 'Grows to fit the talks, with no scrollbar. Works in most website builders.';
       } else {
-        code.value = `<iframe src="${esc(embedUrl(o))}" title="Presenter Series talks by Mind Shift Collective" width="100%" height="720" style="border:0;" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+        code.value = `<iframe src="${esc(embedUrl(o))}" title="Presenter Series talks by Mind Shift Collective" width="100%" height="720" style="border:0;" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen></iframe>`;
         $('mode-note').textContent = 'For sites that block scripts. Fixed height of 720 pixels; change the number to fit, and longer lists scroll inside.';
       }
       const src = embedUrl({ ...o, frame: 'preview', ...(DEMO ? { demo: '1' } : {}) }, '');

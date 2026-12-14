@@ -35,7 +35,7 @@
     f.src = base + '/presenter-series/embed/?' + params.join('&');
     f.title = 'Presenter Series talks by Mind Shift Collective';
     f.loading = 'lazy';
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write';
     f.setAttribute('allowfullscreen', '');
     f.setAttribute('scrolling', 'no');
     f.style.cssText = 'display:block;width:100%;max-width:100%;height:' + (parseInt(box.getAttribute('data-height'), 10) || 560) + 'px;border:0;background:transparent;overflow:hidden;';
