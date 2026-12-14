@@ -6,6 +6,11 @@
 //   <span class="tag going-tag hidden" data-going>    "N going" (3 or more)
 //   <details class="calmenu"> ... <button class="ics" data-name data-start data-end data-loc data-url>
 // wrapped in an element with [data-event] so the button finds its own slot.
+//
+// Click counts: give that element data-event-id, data-event-name and data-event-from,
+// and each link or button you want counted a data-click value (page, website, going,
+// calendar, details). Counts go to Umami as custom events, one name per kind of
+// click, with the conference as a property. No cookies, nothing about the visitor.
 ---
 <!-- "I'm going": one form, moved under whichever event's button was tapped. -->
 <form id="going-form" class="going-form hidden" name="event-going" method="POST" action="/thank-you?f=going" data-netlify="true" netlify-honeypot="going_website">
@@ -47,6 +52,36 @@
 
 <script>
   const $$ = (s) => [...document.querySelectorAll(s)];
+
+  // Per-conference click counts in Umami. Runs after each button's own handler,
+  // so "details" can count only opens and "going" can skip people already going.
+  const CLICK_NAMES: Record<string, string> = {
+    page: 'Conference page',
+    website: 'Conference website',
+    going: "Conference I'm going",
+    calendar: 'Conference add to calendar',
+    details: 'Conference details',
+  };
+  const track = (name: string, data: Record<string, string>) => {
+    try { (window as any).umami?.track(name, data); } catch {}
+  };
+  const eventData = (box: HTMLElement) => ({
+    conference: box.dataset.eventName || '',
+    id: box.dataset.eventId || '',
+    from: box.dataset.eventFrom || '',
+  });
+  document.addEventListener('click', (ev) => {
+    const el = (ev.target as Element).closest('[data-click]') as HTMLElement | null;
+    const box = el?.closest('[data-event-id]') as HTMLElement | null;
+    if (!el || !box) return;
+    const kind = el.dataset.click!;
+    if (kind === 'details' && el.getAttribute('aria-expanded') !== 'true') return;
+    if (kind === 'going' && el.classList.contains('is-going')) return;
+    const data: Record<string, string> = eventData(box);
+    if (kind === 'calendar') data.calendar = el.dataset.cal || '';
+    if (kind === 'website') data.affiliate = el.dataset.affiliate || 'no';
+    track(CLICK_NAMES[kind] || `Conference ${kind}`, data);
+  });
 
   // Add to calendar: build an .ics file in the browser.
   const pad = (s) => s.replaceAll('-', '');
@@ -103,6 +138,8 @@
       if (!res.ok) throw new Error(String(res.status));
       const id = field('event_id').value;
       localStorage.setItem(goingKey(id), '1');
+      const box = gForm.closest('[data-event-id]') as HTMLElement | null;
+      if (box) track('Conference going signup', eventData(box));
       for (const b of $$(`.going[data-id="${id}"]`) as HTMLElement[]) markGoing(b);
       const done = document.createElement('p');
       done.className = 'going-done';
