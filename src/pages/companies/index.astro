@@ -1,40 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
-import companies from '../../data/companies.json';
-// Only companies with a signed Company Listing Consent on file (consentDate set) are listed,
-// and never internal (members only) listings.
-const sorted = companies.filter((c) => c.consentDate && c.visibility !== 'internal').sort((a, b) => a.name.localeCompare(b.name));
+// Companies now live in the directory, under its Companies tab. This page sends old links there.
+const to = '/directory/?view=companies';
 ---
-<Base title="Companies represented" current="/companies" description="The clinics, research groups, startups, funders and nonprofits where Mind Shift Collective members do their work.">
-  <section style="padding-top:104px;padding-bottom:56px;">
-    <div class="wrap stack-lg">
-      <p class="eyebrow">Companies represented</p>
-      <h1 style="max-width:900px;font-size:clamp(40px,5.5vw,64px);">Where our members build</h1>
-      <p class="lede">Our members are people first. These are the clinics, research groups, startups, funders, schools and nonprofits where they do their work today.</p>
-    </div>
-  </section>
-
-  <section style="padding-bottom:80px;">
+<Base title="Companies" current="/directory" canonical="https://www.mindshiftcollective.net/directory/" description="The organizations where Mind Shift Collective members do their work, in the member directory.">
+  <Fragment slot="head">
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <script is:inline>location.replace('/directory/?view=companies');</script>
+  </Fragment>
+  <section style="padding-top:104px;padding-bottom:80px;">
     <div class="wrap">
-      {sorted.length === 0 ? (
-        <div class="panel" style="text-align:center;">
-          <p style="margin:0;color:var(--ink-2);">We're confirming with members before listing their organizations. Check back soon.</p>
-        </div>
-      ) : (
-        <div class="grid">
-          {sorted.map((c) => (
-            <article class="card">
-              {c.logo && <img src={c.logo} alt="" style="max-height:40px;max-width:160px;object-fit:contain;align-self:flex-start;" />}
-              <h2 style="font-size:22px;margin:0;">{c.url ? <a href={c.url} rel="noopener">{c.name}</a> : c.name}</h2>
-              {c.about && <p style="margin:0;color:var(--ink-2);">{c.about}</p>}
-              {c.members && c.members.length > 0 && (
-                <p style="margin:0;font-size:14px;">Members: {c.members.map((m, i) => <>{i > 0 && ', '}<a href={`/members/${m.slug}`}>{m.name}</a></>)}</p>
-              )}
-            </article>
-          ))}
-        </div>
-      )}
-      <p style="margin-top:32px;color:var(--ink-2);">Want your organization listed? A person authorized to act for it can <a href="/directory/submit/?type=company">list it here</a>. To change or remove a listing, email <a href="mailto:hello@mindshiftcollective.net?subject=%5BMSC%20Companies%5D%20Listing%20update">hello@mindshiftcollective.net</a>.</p>
+      <p>Companies are now in the <a href={to}>member directory</a>.</p>
     </div>
   </section>
 </Base>
