@@ -32,5 +32,13 @@ import Base from '../layouts/Base.astro';
       document.getElementById('ty-title').textContent = msgs[f][0];
       document.getElementById('ty-body').textContent = msgs[f][1];
     }
+    // Umami: every form and contribution lands here, so one event counts them all by kind (docs/metrics.md).
+    // The Umami script loads with defer, so wait for it briefly.
+    const sendDone = (n = 0) => {
+      const u = (window as any).umami;
+      if (u) { try { u.track('Thank you page', { from: f || 'unknown' }); } catch {} }
+      else if (n < 20) setTimeout(() => sendDone(n + 1), 250);
+    };
+    sendDone();
   </script>
 </Base>

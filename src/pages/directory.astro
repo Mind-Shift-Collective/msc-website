@@ -28,9 +28,9 @@ const accentFor = (m) => {
       <h1 style="font-size:clamp(40px,6vw,56px);">Members of the collective</h1>
       <p class="lede">The cross-disciplinary team building psychedelic medicine and mental health care. Every person here was referred by a member and reviewed, and chose what shows on their card.</p>
       <div class="row" style="gap:12px 20px;">
-        <a class="btn" href="/directory/submit/">Add your listing</a>
-        <a class="btn ghost" href="/directory/submit/?type=company">List your company</a>
-        <a href="/directory/submit/?request=update" style="font-weight:500;font-size:15px;">Update or remove a listing</a>
+        <a class="btn" href="/directory/submit/" data-umami-event="Directory add listing" data-umami-event-kind="person">Add your listing</a>
+        <a class="btn ghost" href="/directory/submit/?type=company" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
+        <a href="/directory/submit/?request=update" data-umami-event="Directory add listing" data-umami-event-kind="update" style="font-weight:500;font-size:15px;">Update or remove a listing</a>
       </div>
     </div>
   </section>
@@ -67,7 +67,7 @@ const accentFor = (m) => {
       <p id="empty" class="card hidden" style="text-align:center;">No members match those filters yet.</p>
       <div class="grid" id="cards">
         {members.map((m, i) => (
-          <a class="card mcard" href={`/members/${m.slug}`} style={`--acc:${accentFor(m)};--i:${i}`}
+          <a class="card mcard" href={`/members/${m.slug}`} data-umami-event="Directory member open" data-umami-event-member={m.slug} style={`--acc:${accentFor(m)};--i:${i}`}
              data-roles={m.roles.join('|')}
              data-focus={m.focus.join('|')}
              data-text={`${m.name} ${m.city} ${m.headline} ${m.focus.join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''}`.toLowerCase()}>

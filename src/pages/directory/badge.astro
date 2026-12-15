@@ -122,8 +122,9 @@ const url = `${SITE}/directory/badge/`;
 
     sel.addEventListener('change', render);
     document.querySelectorAll('input[name="bd-style"]').forEach((r) => r.addEventListener('change', render));
-    $('bd-copy').addEventListener('click', () => copy(code.value, 'Copied. Paste it into your site.'));
-    $('bd-copylink').addEventListener('click', () => copy(linkFor(sel.value), 'Link copied.'));
+    const track = (name, data) => { try { window.umami?.track(name, data); } catch {} };
+    $('bd-copy').addEventListener('click', () => { copy(code.value, 'Copied. Paste it into your site.'); track('Badge code copied', { member: sel.value || 'directory', style: style() }); });
+    $('bd-copylink').addEventListener('click', () => { copy(linkFor(sel.value), 'Link copied.'); track('Badge link copied', { member: sel.value || 'directory' }); });
     code.addEventListener('focus', () => code.select());
     render();
   </script>

@@ -1,5 +1,5 @@
 import members from '../../../data/members.json';
-import { memberUrl } from '../../../lib/member-card/render.js';
+import { memberLink } from '../../../lib/member-card/render.js';
 
 // Save-contact file for people who scan a member's QR code. No email or phone: those stay private,
 // and introductions go through MSC.
@@ -18,7 +18,7 @@ export function GET({ props: { m } }) {
     roles.length ? `TITLE:${esc(roles.join(', '))}` : '',
     company ? `ORG:${esc(company.name)}` : '',
     m.city ? `ADR;TYPE=WORK:;;;${esc(m.city)};;;` : '',
-    `URL;TYPE=Mind Shift Collective:${memberUrl(m)}`,
+    `URL;TYPE=Mind Shift Collective:${memberLink(m, 'vcard', 'contact')}`,
     m.website ? `URL;TYPE=Website:${m.website}` : '',
     m.linkedin ? `URL;TYPE=LinkedIn:${m.linkedin}` : '',
     m.headline ? `NOTE:${esc(m.headline)} Member of Mind Shift Collective.` : 'NOTE:Member of Mind Shift Collective.',

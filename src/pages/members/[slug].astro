@@ -24,6 +24,8 @@ const sameAs = [m.website, m.linkedin, m.otherProfile].filter(Boolean);
 const highlights = m.highlights || [];
 const first = m.name.split(' ')[0];
 const pageUrl = `https://www.mindshiftcollective.net/members/${m.slug}/`;
+// Share links carry UTM tags so visits show their source in Umami (docs/metrics.md).
+const shareUrl = (source) => `${pageUrl}?${new URLSearchParams({ utm_source: source, utm_medium: 'social', utm_campaign: 'member-share' })}`;
 const ogImage = `https://www.mindshiftcollective.net/members/${m.slug}/og.png`;
 const shareText = `${m.name}, member of Mind Shift Collective`;
 const schema = {
@@ -79,7 +81,7 @@ const schema = {
               {highlights.map((h) => (
                 <li>
                   <span class="chip">{h.type}</span>
-                  <a href={h.link} target="_blank" rel="noopener">{h.title}</a>
+                  <a href={h.link} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="highlight" data-umami-event-member={m.slug}>{h.title}</a>
                   {h.note && <span class="muted">{h.note}</span>}
                 </li>
               ))}
@@ -98,7 +100,7 @@ const schema = {
                 <h3 style="font-family:var(--sans);font-size:20px;font-weight:600;">{company.name}</h3>
                 <p style="font-size:15px;color:var(--ink-2);">{company.line}</p>
               </div>
-              {company.website && <a class="btn ghost" href={company.website} target="_blank" rel="noopener">Company website</a>}
+              {company.website && <a class="btn ghost" href={company.website} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="company" data-umami-event-member={m.slug}>Company website</a>}
             </div>
           </div>
         )}
@@ -121,23 +123,23 @@ const schema = {
         <div class="card" style="padding:28px;gap:16px;">
           <p class="eyebrow" style="margin:0;">Connect</p>
           {m.openTo?.length > 0 && <div><div class="muted">Open to</div><div>{m.openTo.join(', ')}</div></div>}
-          {m.linkedin && <a href={m.linkedin} target="_blank" rel="noopener" style="font-weight:500;">LinkedIn</a>}
-          {m.website && <a href={m.website} target="_blank" rel="noopener" style="font-weight:500;">Personal website</a>}
-          {company?.website && <a href={company.website} target="_blank" rel="noopener" style="font-weight:500;">Company website</a>}
-          {m.otherProfile && <a href={m.otherProfile} target="_blank" rel="noopener" style="font-weight:500;">More from {m.name.split(' ')[0]}</a>}
-          <a class="btn" href={`mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + m.name)}&body=${encodeURIComponent(`Hi MSC,\n\nI'd like an introduction to ${m.name}.\n\nWho I am:\n\nWhat I'd like to talk about:\n`)}`}>Request an introduction</a>
-          <a href={`/members/${m.slug}/contact.vcf`} download={`${m.slug}.vcf`} style="font-weight:500;">Save contact</a>
+          {m.linkedin && <a href={m.linkedin} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="linkedin" data-umami-event-member={m.slug} style="font-weight:500;">LinkedIn</a>}
+          {m.website && <a href={m.website} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="website" data-umami-event-member={m.slug} style="font-weight:500;">Personal website</a>}
+          {company?.website && <a href={company.website} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="company" data-umami-event-member={m.slug} style="font-weight:500;">Company website</a>}
+          {m.otherProfile && <a href={m.otherProfile} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="other" data-umami-event-member={m.slug} style="font-weight:500;">More from {m.name.split(' ')[0]}</a>}
+          <a class="btn" data-umami-event="Member intro request" data-umami-event-member={m.slug} href={`mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + m.name)}&body=${encodeURIComponent(`Hi MSC,\n\nI'd like an introduction to ${m.name}.\n\nWho I am:\n\nWhat I'd like to talk about:\n`)}`}>Request an introduction</a>
+          <a href={`/members/${m.slug}/contact.vcf`} download={`${m.slug}.vcf`} data-umami-event="Member save contact" data-umami-event-member={m.slug} style="font-weight:500;">Save contact</a>
           <p class="muted" style="border-top:1px solid #EDE8DD;padding-top:14px;">MSC makes introductions by email. {m.name.split(' ')[0]}'s address stays private.{m.slackOk ? ` Members can also message ${m.name.split(' ')[0]} in Slack.` : ''}</p>
         </div>
         <div class="card" style={`padding:20px 24px;gap:12px;--acc:${accent};`}>
           <p class="eyebrow" style="margin:0;">Share {first}'s page</p>
           <div class="share-icons">
-            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener">LinkedIn</a>
-            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener">X</a>
-            <button type="button" data-copy-link={pageUrl}>Copy link</button>
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl('linkedin'))}`} target="_blank" rel="noopener" data-umami-event="Member share" data-umami-event-network="linkedin" data-umami-event-from="profile" data-umami-event-member={m.slug}>LinkedIn</a>
+            <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl('x'))}`} target="_blank" rel="noopener" data-umami-event="Member share" data-umami-event-network="x" data-umami-event-from="profile" data-umami-event-member={m.slug}>X</a>
+            <button type="button" data-copy-link={shareUrl('copy_link')} data-umami-event="Member share" data-umami-event-network="copy-link" data-umami-event-from="profile" data-umami-event-member={m.slug}>Copy link</button>
           </div>
         </div>
-        <p class="muted" style="margin:0;font-size:14px;">{first}? <a href={`/members/${m.slug}/kit/`}>Get your member kit</a>: banner, email signature, video background and event QR code.</p>
+        <p class="muted" style="margin:0;font-size:14px;">{first}? <a href={`/members/${m.slug}/kit/`} data-umami-event="Member kit open" data-umami-event-member={m.slug}>Get your member kit</a>: banner, email signature, video background and event QR code.</p>
         <div class="card dark" style="padding:28px;border:0;">
           <span style="font-family:var(--serif);font-size:22px;">Member since {m.memberSince}</span>
           <p style="font-size:15px;">Referred by a member. Reviewed by the collective.</p>
