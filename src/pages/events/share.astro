@@ -32,19 +32,30 @@ const feeds = [
         <div><strong>Always current</strong><span>New events show up on your site as soon as we list them. Past events drop off.</span></div>
         <div><strong>One shared calendar</strong><span>Organizers submit once and appear on every site that shows the calendar.</span></div>
       </div>
-      <div class="row sh-quick" style="gap:12px;align-items:center;">
-        <button type="button" class="btn" id="quickcopy">Copy the code</button>
-        <a class="btn ghost" href="#build">Customize it first</a>
-        <span class="muted" id="quickstatus" role="status" aria-live="polite">Paste it anywhere on your site. That's it.</span>
+      <div class="row sh-quick" style="gap:12px 18px;align-items:center;">
+        <a class="btn sh-start" href="#build" data-umami-event="Calendar builder start" data-umami-event-from="hero">Build the calendar for your website in ~1 minute</a>
+        <span class="muted sh-or">Three short steps. You get a code to paste onto your own site.</span>
       </div>
+      <p class="muted sh-skip">In a hurry? <button type="button" class="linkish" id="quickcopy">Copy the standard code</button> (next 10 events of every type). <span id="quickstatus" role="status" aria-live="polite"></span></p>
     </div>
   </section>
 
   <section id="build" style="padding-top:0;padding-bottom:56px;scroll-margin-top:16px;">
+    <div class="wrap sh-head">
+      <p class="eyebrow" style="margin:0;">Build the calendar for your website</p>
+      <h2 style="font-size:clamp(26px,3vw,32px);">Three steps to a calendar on your own site</h2>
+      <p class="sh-guide" style="margin:0;">Pick what to show and how it looks. The preview shows what visitors to your website will see. Then copy the code and paste it onto your site.</p>
+      <ol class="sh-stepbar" aria-label="Steps">
+        <li data-step="1"><a href="#step-1"><span class="sh-num">1</span>Choose your events</a></li>
+        <li data-step="2"><a href="#step-2"><span class="sh-num">2</span>Match your site</a></li>
+        <li data-step="3"><a href="#step-3"><span class="sh-num">3</span>Paste onto your site</a></li>
+      </ol>
+    </div>
     <div class="wrap sh-grid">
       <div class="sh-panel">
-        <fieldset>
-          <legend>1. Choose what to show <span class="muted sh-opt">optional</span></legend>
+        <fieldset id="step-1" data-step="1">
+          <legend><span class="sh-num">1</span>Choose your events</legend>
+          <p class="sh-guide">Show only what your audience cares about. Start with type or region, then narrow it more if you like. Anything left on its default shows everything.</p>
           <div class="sh-fields">
             <div class="field"><label for="o-type">Type</label>
               <select id="o-type" data-k="type"><option value="">All types</option>{TYPES.map((t) => <option value={t.slug}>{t.label}</option>)}</select></div>
@@ -59,10 +70,12 @@ const feeds = [
             <div class="field"><label for="o-limit">How many</label>
               <select id="o-limit" data-k="limit"><option value="5">Next 5</option><option value="10" selected>Next 10</option><option value="20">Next 20</option><option value="">All upcoming</option></select></div>
           </div>
+          <p class="sh-nextrow"><a class="sh-next" href="#step-2" data-umami-event="Calendar builder step" data-umami-event-step="2">Next: match your site ↓</a><a class="sh-peek" href="#stage">See the preview</a></p>
         </fieldset>
 
-        <fieldset>
-          <legend>2. Match your site <span class="muted sh-opt">optional</span></legend>
+        <fieldset id="step-2" data-step="2">
+          <legend><span class="sh-num">2</span>Match your site</legend>
+          <p class="sh-guide">Write the heading your visitors will see, or clear it if your page already has one. Pick dark colors if your site has a dark background.</p>
           <div class="sh-fields">
             <div class="field wide"><label for="o-title">Heading</label>
               <input id="o-title" data-k="title" type="text" maxlength="120" value="Upcoming psychedelic & mental health events" />
@@ -70,10 +83,13 @@ const feeds = [
             <div class="field"><label for="o-theme">Colors</label>
               <select id="o-theme" data-k="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Match the visitor's device</option></select></div>
           </div>
+          <p class="sh-nextrow"><a class="sh-next" href="#step-3" data-umami-event="Calendar builder step" data-umami-event-step="3">Next: copy your code ↓</a><a class="sh-peek" href="#stage">See the preview</a></p>
         </fieldset>
 
-        <fieldset>
-          <legend>3. Copy the code and paste it into your site</legend>
+        <fieldset id="step-3" data-step="3">
+          <legend><span class="sh-num">3</span>Paste it onto your website</legend>
+          <p class="sh-guide">Your code is ready. Copy it, then paste it into the page of your website where the calendar should appear. Steps for WordPress, Squarespace, Wix and others are just below.</p>
+          <p class="sh-summary" id="summary" aria-live="polite"></p>
           <div class="pills sh-modes" role="radiogroup" aria-label="Kind of code">
             <label><input type="radio" name="mode" value="script" checked /><span>Auto-fit (recommended)</span></label>
             <label><input type="radio" name="mode" value="iframe" /><span>iframe only</span></label>
@@ -88,7 +104,7 @@ const feeds = [
         </fieldset>
 
         <details class="sh-help" open>
-          <summary>Where to paste it</summary>
+          <summary>Where to paste it on your website builder</summary>
           <ul>
             <li><strong>WordPress:</strong> add a Custom HTML block and paste.</li>
             <li><strong>Squarespace:</strong> add a Code block and paste.</li>
@@ -103,7 +119,7 @@ const feeds = [
       <div class="sh-preview">
         <div class="row between" style="align-items:baseline;margin-bottom:10px;">
           <p class="eyebrow" style="margin:0;">Live preview</p>
-          <span class="muted" style="font-size:13px;">This is what your visitors see.</span>
+          <span class="muted" style="font-size:13px;">How it will look on your website.</span>
         </div>
         <div class="sh-stage" id="stage">
           <iframe id="preview" title="Preview of the embedded events calendar" src="/events/embed/?limit=10&frame=preview" scrolling="no"></iframe>
@@ -195,7 +211,26 @@ const feeds = [
       if (preview.getAttribute('src') !== src) preview.setAttribute('src', src);
       $('stage').classList.toggle('dark', o.theme === 'dark');
       status.textContent = '';
+      $('summary').textContent = "Your website's calendar: " + describe(o) + '.';
     }
+
+    // Plain description of the chosen options, shown above the code.
+    const label = (k) => { const el = document.querySelector(`[data-k="${k}"]`); return el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : el.value.trim(); };
+    function describe(o) {
+      const parts = [];
+      parts.push(o.type ? label('type') : 'all types');
+      if (o.region) parts.push(o.region);
+      if (o.format) parts.push(o.format.toLowerCase());
+      if (o.audience) parts.push('for ' + o.audience);
+      if (o.q) parts.push(`matching "${o.q}"`);
+      parts.push(o.limit ? `next ${o.limit} events` : 'all upcoming events');
+      parts.push(o.theme === 'dark' ? 'dark colors' : o.theme === 'auto' ? "colors match the visitor's device" : 'light colors');
+      if (o.title === 'none') parts.push('no heading');
+      return parts.join(', ');
+    }
+
+    // Step bar: tick a step once someone has used it.
+    const markDone = (n) => document.querySelector(`.sh-stepbar [data-step="${n}"]`)?.classList.add('done');
 
     // Fit the preview to the calendar's height.
     window.addEventListener('message', (ev) => {
@@ -211,11 +246,11 @@ const feeds = [
     }
 
     let timer;
-    for (const el of opts) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { clearTimeout(timer); timer = setTimeout(render, el.tagName === 'INPUT' ? 300 : 0); });
+    for (const el of opts) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { markDone(el.closest('fieldset').dataset.step); clearTimeout(timer); timer = setTimeout(render, el.tagName === 'INPUT' ? 300 : 0); });
     document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener('change', render));
     const flash = (btn, label) => { const was = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = label; btn.classList.add('done'); clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = was; btn.classList.remove('done'); }, 2200); };
-    $('quickcopy').addEventListener('click', () => { copy(snippet({ limit: '10' }), ''); flash($('quickcopy'), 'Copied ✓'); $('quickstatus').textContent = 'Copied. Now paste it into your site where you want the calendar.'; track('Calendar embed code copied', { mode: 'quick', filters: 'none' }); });
-    $('copy').addEventListener('click', () => { flash($('copy'), 'Copied ✓'); copy(code.value, 'Copied. Paste it into your site where you want the calendar.'); track('Calendar embed code copied', { mode: mode(), filters: new URLSearchParams(chosen()).toString() || 'none' }); });
+    $('quickcopy').addEventListener('click', () => { copy(snippet({ limit: '10' }), ''); $('quickstatus').textContent = 'Copied. Paste it into your site where you want the calendar.'; track('Calendar embed code copied', { mode: 'quick', filters: 'none' }); });
+    $('copy').addEventListener('click', () => { markDone(3); flash($('copy'), 'Copied ✓'); copy(code.value, 'Copied. Now paste it into your site where the calendar should appear. The steps for your website builder are just below.'); track('Calendar embed code copied', { mode: mode(), filters: new URLSearchParams(chosen()).toString() || 'none' }); });
     $('copylink').addEventListener('click', () => { const o = chosen(); copy(embedUrl(o), 'Link copied.'); track('Calendar embed code copied', { mode: 'link', filters: new URLSearchParams(o).toString() || 'none' }); });
     code.addEventListener('focus', () => code.select());
     for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => { copy(b.dataset.copy, ''); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy link'), 1800); track('Calendar subscribe', { calendar: 'Copy link', feed: b.dataset.copy.split('/').pop() }); });
@@ -245,7 +280,27 @@ const feeds = [
     #code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.5; background: var(--ground); width: 100%; resize: vertical; }
     .sh-quick { margin-top: 14px; flex-wrap: wrap; }
     .sh-quick .muted { font-size: 15px; }
-    .sh-opt { font-family: var(--sans, inherit); font-size: 13px; font-weight: 400; margin-left: 6px; }
+    .sh-start { font-size: 17px; padding-left: 26px; padding-right: 26px; }
+    .sh-skip { margin: 4px 0 0; font-size: 15px; }
+    .sh-skip .linkish { font-size: 15px; }
+    .sh-head { display: grid; gap: 10px; margin-bottom: 22px; }
+    .sh-stepbar { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    .sh-stepbar a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; }
+    .sh-stepbar a:hover { border-color: var(--ink); }
+    .sh-num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-family: var(--serif); font-size: 15px; font-weight: 600; flex: none; }
+    .sh-stepbar li { display: flex; }
+    .sh-num { position: relative; }
+    .sh-stepbar .done .sh-num { background: var(--forest); color: transparent; }
+    .sh-stepbar .done .sh-num::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
+    .sh-panel legend { display: flex; align-items: center; gap: 10px; }
+    .sh-panel fieldset { scroll-margin-top: 20px; }
+    .sh-panel fieldset + fieldset { border-top: 1px solid var(--line); padding-top: 22px; }
+    .sh-guide { margin: -4px 0 2px; color: var(--ink-2); font-size: 15px; }
+    .sh-summary { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--ground); font-size: 15px; }
+    .sh-nextrow { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0 0; font-size: 15px; }
+    .sh-next { font-weight: 600; }
+    .sh-peek { display: none; }
+    #stage { scroll-margin-top: 20px; }
     .btn.done { background: var(--forest); border-color: var(--forest); color: #fff; }
     .sh-copy { min-width: 150px; }
     .sh-qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 32px; }
@@ -266,6 +321,7 @@ const feeds = [
     @media (max-width: 960px) {
       .sh-grid, .sh-more { grid-template-columns: 1fr; gap: 32px; }
       .sh-preview { position: static; }
+      .sh-peek { display: inline; }
     }
     @media (max-width: 520px) {
       .sh-fields { grid-template-columns: 1fr; }
