@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
-import { STYLES, OG, BANNER, VIDEO, QRCARD } from './templates.js';
+import { CARD, OG, BANNER, VIDEO, QRCARD } from './templates.js';
 import QRCode from 'qrcode';
 
 const root = process.cwd();
@@ -72,11 +72,13 @@ export const SIZES = { card: { width: 1080, height: 1350 }, og: { width: 1200, h
 
 // The address a member's QR code opens: their page on the real domain.
 export const memberUrl = (m) => `https://www.mindshiftcollective.net/members/${m.slug}/`;
-export const qrPng = (m, size = 1200) => QRCode.toBuffer(memberUrl(m), { errorCorrectionLevel: 'M', margin: 2, width: size, color: { dark: '#231F20', light: '#FFFFFF' } });
-export const DEFAULT_STYLE = 'fieldguide';
-export const STYLE_LIST = Object.entries(STYLES).map(([id, t]) => ({ id, name: t.name }));
+// The member page with UTM tags, so Umami shows where a visit came from (QR scan, email signature, share).
+// The page path already names the member; campaign names the arm of the site (member-kit, member-share).
+export const memberLink = (m, source, medium, campaign = 'member-kit') =>
+  `${memberUrl(m)}?${new URLSearchParams({ utm_source: source, utm_medium: medium, utm_campaign: campaign })}`;
+export const qrPng = (m, size = 1200) => QRCode.toBuffer(memberLink(m, 'qr', 'print'), { errorCorrectionLevel: 'M', margin: 2, width: size, color: { dark: '#231F20', light: '#FFFFFF' } });
 
-export async function renderMember(m, format, style = DEFAULT_STYLE) {
+export async function renderMember(m, format, theme = 'light') {
   const { width, height } = SIZES[format];
   const roles = (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filter(Boolean);
   const data = {
@@ -85,8 +87,8 @@ export async function renderMember(m, format, style = DEFAULT_STYLE) {
     ...(await brand()),
     url: `mindshiftcollective.net/members/${m.slug}`,
   };
-  if (format === 'qrcard') data.qr = await QRCode.toDataURL(memberUrl(m), { errorCorrectionLevel: 'M', margin: 0, width: 768, color: { dark: '#231F20', light: '#FFFFFF' } });
-  const tree = format === 'og' ? OG(data) : format === 'banner' ? BANNER(data, style) : format === 'video' ? VIDEO(data, style) : format === 'qrcard' ? QRCARD(data) : STYLES[style].card(data);
+  if (format === 'qrcard') data.qr = await QRCode.toDataURL(memberLink(m, 'qr', 'print'), { errorCorrectionLevel: 'M', margin: 0, width: 768, color: { dark: '#231F20', light: '#FFFFFF' } });
+  const tree = format === 'og' ? OG(data) : format === 'banner' ? BANNER(data, theme) : format === 'video' ? VIDEO(data, theme) : format === 'qrcard' ? QRCARD(data) : CARD(data);
   const svg = await satori(tree, { width, height, fonts: loadFonts() });
   return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
 }

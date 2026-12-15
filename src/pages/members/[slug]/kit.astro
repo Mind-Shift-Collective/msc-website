@@ -3,7 +3,7 @@
 // Everything is drawn from the member's card, so it stays in step when the card changes.
 import Base from '../../../layouts/Base.astro';
 import members from '../../../data/members.json';
-import { STYLE_LIST, DEFAULT_STYLE, memberUrl } from '../../../lib/member-card/render.js';
+import { memberUrl, memberLink } from '../../../lib/member-card/render.js';
 
 export function getStaticPaths() {
   return members.filter((m) => m.visibility !== 'internal').map((m) => ({ params: { slug: m.slug }, props: { m } }));
@@ -12,6 +12,8 @@ const { m } = Astro.props;
 const first = m.name.split(' ')[0];
 const SITE = 'https://www.mindshiftcollective.net';
 const pageUrl = memberUrl(m);
+// Share and signature links carry UTM tags so visits show their source in Umami (docs/metrics.md).
+const shareUrl = (source) => memberLink(m, source, 'social', 'member-share');
 const shareText = `${m.name}, member of Mind Shift Collective`;
 const roles = (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filter(Boolean);
 const domainOf = (u) => (u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
@@ -24,7 +26,7 @@ const link = (href, text) => `<a href="${esc(href)}" style="color:#752A32;text-d
 const links = [
   m.website && link(m.website, site),
   m.linkedin && link(m.linkedin, 'LinkedIn'),
-  link(pageUrl, 'Member profile'),
+  link(memberLink(m, 'email_signature', 'email'), 'Member profile'),
 ].filter(Boolean).join('&nbsp;&nbsp;·&nbsp;&nbsp;');
 const signature = `<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;color:#231F20;">
 <tr>
@@ -56,7 +58,7 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
           {['light', 'dark'].map((t) => (
             <div class="kit-opt">
               <img src={img(`linkedin-banner-${t}.png`)} alt={`LinkedIn banner, ${t}`} width="1584" height="396" loading="lazy" />
-              <a class="btn ghost" href={img(`linkedin-banner-${t}.png`)} download={`${m.slug}-linkedin-banner-${t}.png`}>Download {t}</a>
+              <a class="btn ghost" href={img(`linkedin-banner-${t}.png`)} download={`${m.slug}-linkedin-banner-${t}.png`} data-umami-event="Kit download" data-umami-event-asset={`linkedin-banner-${t}`} data-umami-event-member={m.slug}>Download {t}</a>
             </div>
           ))}
           <p class="muted how">On LinkedIn, open your profile, tap the camera on the background photo, and upload it.</p>
@@ -65,7 +67,7 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
         <article class="card kit">
           <p class="eyebrow">Email signature</p>
           <div class="sig-box" set:html={signaturePreview} />
-          <button type="button" class="btn" data-copy-sig>Copy signature</button>
+          <button type="button" class="btn" data-copy-sig data-umami-event="Kit signature copied" data-umami-event-member={m.slug}>Copy signature</button>
           <template data-sig set:html={signature} />
           <p class="muted how"><strong>Gmail:</strong> Settings, See all settings, Signature, then paste. <strong>Outlook:</strong> Settings, Mail, Signatures, then paste.</p>
         </article>
@@ -75,7 +77,7 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
           {['light', 'dark'].map((t) => (
             <div class="kit-opt">
               <img src={img(`video-background-${t}.png`)} alt={`Video call background, ${t}`} width="1920" height="1080" loading="lazy" />
-              <a class="btn ghost" href={img(`video-background-${t}.png`)} download={`${m.slug}-video-background-${t}.png`}>Download {t}</a>
+              <a class="btn ghost" href={img(`video-background-${t}.png`)} download={`${m.slug}-video-background-${t}.png`} data-umami-event="Kit download" data-umami-event-asset={`video-background-${t}`} data-umami-event-member={m.slug}>Download {t}</a>
             </div>
           ))}
           <p class="muted how"><strong>Zoom:</strong> Settings, Backgrounds and effects, then +. <strong>Teams:</strong> Effects, Add new. Your name stays readable to others; only your own preview looks flipped.</p>
@@ -86,8 +88,8 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
           <div class="kit-opt">
             <img src={img('qr-card.png')} alt={`QR card for ${m.name}`} width="1050" height="600" loading="lazy" />
             <div class="kit-btns">
-              <a class="btn ghost" href={img('qr-card.png')} download={`${m.slug}-qr-card.png`}>Download card</a>
-              <a class="btn ghost" href={img('qr.png')} download={`${m.slug}-qr.png`}>QR code only</a>
+              <a class="btn ghost" href={img('qr-card.png')} download={`${m.slug}-qr-card.png`} data-umami-event="Kit download" data-umami-event-asset="qr-card" data-umami-event-member={m.slug}>Download card</a>
+              <a class="btn ghost" href={img('qr.png')} download={`${m.slug}-qr.png`} data-umami-event="Kit download" data-umami-event-asset="qr-code" data-umami-event-member={m.slug}>QR code only</a>
             </div>
           </div>
           <p class="muted how">Scanning opens your member page, where people can save your contact or ask for an introduction. Print the card at business card size, or put the code on a name badge or your last slide.</p>
@@ -97,26 +99,21 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
           <p class="eyebrow">Social card</p>
           <div class="social">
             <button type="button" class="share-art" data-open-card aria-label="View the card larger">
-              <img data-card-img src={img(`card-${DEFAULT_STYLE}.png`)} alt={`${m.name}'s member card`} width="1080" height="1350" />
+              <img data-card-img src={img('card.png')} alt={`${m.name}'s member card`} width="1080" height="1350" />
             </button>
             <div class="stack" style="gap:14px;">
-              <div class="style-pick" role="radiogroup" aria-label="Card style" data-slug={m.slug}>
-                {STYLE_LIST.map((s) => (
-                  <button type="button" role="radio" aria-checked={s.id === DEFAULT_STYLE ? 'true' : 'false'} data-style={s.id}>{s.name}</button>
-                ))}
-              </div>
               <div class="kit-btns">
-                <a class="btn" data-card-dl href={img(`card-${DEFAULT_STYLE}.png`)} download={`${m.slug}-msc-${DEFAULT_STYLE}.png`}>Download</a>
-                <button type="button" class="btn ghost" data-native-share hidden>Share</button>
+                <a class="btn" data-card-dl href={img('card.png')} download={`${m.slug}-msc-card.png`} data-umami-event="Kit download" data-umami-event-asset="social-card" data-umami-event-member={m.slug}>Download</a>
+                <button type="button" class="btn ghost" data-native-share hidden data-umami-event="Member share" data-umami-event-network="phone" data-umami-event-from="kit" data-umami-event-member={m.slug}>Share</button>
               </div>
               <div class="share-icons" aria-label="Share your page">
-                <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener">LinkedIn</a>
-                <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener">X</a>
-                <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener">Facebook</a>
-                <button type="button" data-copy-link={pageUrl}>Copy link</button>
+                <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl('linkedin'))}`} target="_blank" rel="noopener" data-umami-event="Member share" data-umami-event-network="linkedin" data-umami-event-from="kit" data-umami-event-member={m.slug}>LinkedIn</a>
+                <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl('x'))}`} target="_blank" rel="noopener" data-umami-event="Member share" data-umami-event-network="x" data-umami-event-from="kit" data-umami-event-member={m.slug}>X</a>
+                <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl('facebook'))}`} target="_blank" rel="noopener" data-umami-event="Member share" data-umami-event-network="facebook" data-umami-event-from="kit" data-umami-event-member={m.slug}>Facebook</a>
+                <button type="button" data-copy-link={shareUrl('copy_link')} data-umami-event="Member share" data-umami-event-network="copy-link" data-umami-event-from="kit" data-umami-event-member={m.slug}>Copy link</button>
               </div>
-              <p class="muted how">Post the card on Instagram or LinkedIn. Links to your page show a matching preview. <a href={img('og.png')} download={`${m.slug}-msc-wide.png`}>Wide version</a></p>
-              <p class="muted how"><a href={`/directory/badge/?member=${m.slug}`}>Member badge</a> for your own website.</p>
+              <p class="muted how">Post the card on Instagram or LinkedIn. Links to your page show a matching preview. <a href={img('og.png')} download={`${m.slug}-msc-wide.png`} data-umami-event="Kit download" data-umami-event-asset="social-card-wide" data-umami-event-member={m.slug}>Wide version</a></p>
+              <p class="muted how"><a href={`/directory/badge/?member=${m.slug}`} data-umami-event="Kit badge open" data-umami-event-member={m.slug}>Member badge</a> for your own website.</p>
             </div>
           </div>
         </article>
@@ -125,7 +122,7 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     </div>
   </section>
   <dialog class="card-lightbox" aria-label="Member card">
-    <img data-card-img src={img(`card-${DEFAULT_STYLE}.png`)} alt={`${m.name}'s member card`} width="1080" height="1350" />
+    <img data-card-img src={img('card.png')} alt={`${m.name}'s member card`} width="1080" height="1350" />
     <form method="dialog"><button class="btn ghost" style="background:#fff;">Close</button></form>
   </dialog>
   <style>
@@ -143,9 +140,6 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     .share-art { all: unset; display: block; cursor: zoom-in; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(35,31,32,.18); }
     .share-art img { display: block; width: 100%; height: auto; }
     .share-art:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-    .style-pick { display: flex; flex-wrap: wrap; gap: 6px; }
-    .style-pick button { font: inherit; font-size: 13px; font-weight: 500; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; }
-    .style-pick button[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
     .share-icons { display: flex; flex-wrap: wrap; gap: 8px; }
     .share-icons a, .share-icons button { font: inherit; font-size: 14px; font-weight: 500; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; }
     .card-lightbox { border: 0; padding: 0; background: transparent; max-width: min(92vw, 540px); }
@@ -154,15 +148,6 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     .card-lightbox form { display: flex; justify-content: center; margin-top: 14px; }
   </style>
   <script>
-    const pick = document.querySelector('.style-pick');
-    const slug = pick?.dataset.slug;
-    document.querySelectorAll('.style-pick [data-style]').forEach((b) => b.addEventListener('click', () => {
-      const id = b.dataset.style;
-      document.querySelectorAll('.style-pick [data-style]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-      document.querySelectorAll('[data-card-img]').forEach((i) => { i.src = `/members/${slug}/card-${id}.png`; });
-      const a = document.querySelector('[data-card-dl]');
-      if (a) { a.href = `/members/${slug}/card-${id}.png`; a.setAttribute('download', `${slug}-msc-${id}.png`); }
-    }));
     const box = document.querySelector('.card-lightbox');
     document.querySelector('[data-open-card]')?.addEventListener('click', () => box?.showModal());
     box?.addEventListener('click', (e) => { if (e.target === box) box.close(); });
