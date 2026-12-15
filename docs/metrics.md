@@ -18,7 +18,8 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 | Member save contact | member | "Save contact" on a member page |
 | Member share | member, network (linkedin, x, facebook, copy-link, phone), from (profile, kit) | Share buttons on a member page or kit |
 | Member kit open | member | "Get your member kit" link on a member page |
-| Kit download | member, asset (linkedin-banner-light/dark, video-background-light/dark, qr-card, qr-code, social-card, social-card-wide) | Download buttons on /members/&lt;slug&gt;/kit/ |
+| Kit download | member, asset (linkedin-banner-light/dark, video-background-light/dark, qr-card, qr-code, social-card, social-card-baseball/backstage/whimsy/rx, social-card-wide) | Download buttons on /members/&lt;slug&gt;/kit/ |
+| Kit card style | member, style (fieldguide, baseball, backstage, whimsy, rx) | Card style buttons on the kit's social card |
 | Kit signature copied | member | "Copy signature" on the kit |
 | Kit badge open | member | "Member badge" link on the kit |
 | Badge code copied | member, style | /directory/badge/ |

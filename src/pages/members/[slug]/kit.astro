@@ -3,7 +3,7 @@
 // Everything is drawn from the member's card, so it stays in step when the card changes.
 import Base from '../../../layouts/Base.astro';
 import members from '../../../data/members.json';
-import { memberUrl, memberLink } from '../../../lib/member-card/render.js';
+import { memberUrl, memberLink, STYLE_LIST, DEFAULT_STYLE } from '../../../lib/member-card/render.js';
 
 export function getStaticPaths() {
   return members.filter((m) => m.visibility !== 'internal').map((m) => ({ params: { slug: m.slug }, props: { m } }));
@@ -102,6 +102,11 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
               <img data-card-img src={img('card.png')} alt={`${m.name}'s member card`} width="1080" height="1350" />
             </button>
             <div class="stack" style="gap:14px;">
+              <div class="style-pick" role="radiogroup" aria-label="Card style" data-slug={m.slug} data-default={DEFAULT_STYLE}>
+                {STYLE_LIST.map((s) => (
+                  <button type="button" role="radio" aria-checked={s.id === DEFAULT_STYLE ? 'true' : 'false'} tabindex={s.id === DEFAULT_STYLE ? '0' : '-1'} data-style={s.id} data-umami-event="Kit card style" data-umami-event-style={s.id} data-umami-event-member={m.slug}>{s.name}</button>
+                ))}
+              </div>
               <div class="kit-btns">
                 <a class="btn" data-card-dl href={img('card.png')} download={`${m.slug}-msc-card.png`} data-umami-event="Kit download" data-umami-event-asset="social-card" data-umami-event-member={m.slug}>Download</a>
                 <button type="button" class="btn ghost" data-native-share hidden data-umami-event="Member share" data-umami-event-network="phone" data-umami-event-from="kit" data-umami-event-member={m.slug}>Share</button>
@@ -140,6 +145,10 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     .share-art { all: unset; display: block; cursor: zoom-in; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(35,31,32,.18); }
     .share-art img { display: block; width: 100%; height: auto; }
     .share-art:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .style-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+    .style-pick button { font: inherit; font-size: 13px; font-weight: 500; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; }
+    .style-pick button[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+    .style-pick button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
     .share-icons { display: flex; flex-wrap: wrap; gap: 8px; }
     .share-icons a, .share-icons button { font: inherit; font-size: 14px; font-weight: 500; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; }
     .card-lightbox { border: 0; padding: 0; background: transparent; max-width: min(92vw, 540px); }
@@ -148,6 +157,33 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     .card-lightbox form { display: flex; justify-content: center; margin-top: 14px; }
   </style>
   <script>
+    // Card style picker: swaps the preview and the download. The field guide stays card.png.
+    const pick = document.querySelector('.style-pick');
+    const slug = pick?.dataset.slug;
+    const def = pick?.dataset.default;
+    const styleBtns = [...document.querySelectorAll('.style-pick [data-style]')];
+    const choose = (b) => {
+      const id = b.dataset.style;
+      const file = id === def ? 'card.png' : `card-${id}.png`;
+      styleBtns.forEach((x) => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
+      document.querySelectorAll('[data-card-img]').forEach((i) => { i.src = `/members/${slug}/${file}`; });
+      const a = document.querySelector('[data-card-dl]');
+      if (a) {
+        a.href = `/members/${slug}/${file}`;
+        a.setAttribute('download', `${slug}-msc-${id === def ? 'card' : id}.png`);
+        a.dataset.umamiEventAsset = id === def ? 'social-card' : `social-card-${id}`;
+      }
+    };
+    styleBtns.forEach((b, i) => {
+      b.addEventListener('click', () => choose(b));
+      b.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = styleBtns[(i + step + styleBtns.length) % styleBtns.length];
+        next.focus(); choose(next);
+      });
+    });
     const box = document.querySelector('.card-lightbox');
     document.querySelector('[data-open-card]')?.addEventListener('click', () => box?.showModal());
     box?.addEventListener('click', (e) => { if (e.target === box) box.close(); });
