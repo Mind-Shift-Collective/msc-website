@@ -1,6 +1,6 @@
 // The looks of the shared member card, drawn in the MSC brand: ground #E0E2D8, ink #231F20, orange accents,
 // Fira Sans Light for display type, DM Sans for text, 1.5px ink rules, and the MSC mark.
-// CARD is the portrait member card (1080x1350, for LinkedIn and Instagram posts), drawn as a field guide plate; OG is the 1200x630 link preview.
+// Each style draws a portrait card (1080x1350, for LinkedIn and Instagram posts); OG is the 1200x630 link preview.
 // Layouts use Satori's subset of CSS: flexbox only, every element with more than one child needs display:flex.
 // Absolute positioning works with top/left and a width; bottom/right are not reliable.
 // Only real card data goes on a card: no invented numbers or claims.
@@ -34,6 +34,16 @@ function eye(d, W, top, left, markSrc, rotate = 0) {
   ];
 }
 
+// Decorative bars from the member's slug (not a real code).
+function barcode(slug, width, height, color = INK) {
+  const bars = [];
+  for (const ch of slug + slug.split('').reverse().join('') + slug) {
+    const c = ch.charCodeAt(0);
+    bars.push(h('div', { width: 2 + (c % 4) * 2, height, background: color, marginRight: 3 + (c % 3) * 2 }));
+  }
+  return h('div', { display: 'flex', width, height, overflow: 'hidden' }, bars);
+}
+
 // Playful Latin name for the field guide, from the member's roles.
 const LATIN = { founder: 'Fundator', 'co-founder': 'Fundator', builder: 'Constructor', consultant: 'consiliarius', clinician: 'Medicus', researcher: 'Investigator', educator: 'Doctor', operator: 'Operator', advisor: 'consiliarius', investor: 'Patronus' };
 function binomial(d) {
@@ -44,8 +54,9 @@ function binomial(d) {
 
 const rule = (top, left, width, color = INK, thick = 1.5) => abs(top, left, width, { height: thick, background: color });
 
-/* Member card, field guide plate: a naturalist's specimen page, with the photo in the eye of the MSC mark. */
+/* 1. Field guide plate: a naturalist's specimen page, with the photo in the eye of the MSC mark. */
 const fieldguide = {
+  name: 'Field guide',
   card: (d) => h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: GROUND, fontFamily: 'DM Sans', color: INK },
     abs(44, 44, 992, { height: 1262, border: `1.5px solid ${INK}` }),
     abs(86, 92, 896, { justifyContent: 'space-between', alignItems: 'center' }, eyebrow('A field guide to builders'), eyebrow(`Plate · ${d.m.memberSince || ''}`)),
@@ -68,6 +79,132 @@ const fieldguide = {
     rule(1238, 92, 896),
     abs(1258, 92, 896, { justifyContent: 'space-between', alignItems: 'center' },
       img(d.logo, { width: 170, height: 37 }), h('div', { fontSize: 18, color: MUTED }, d.url))),
+};
+
+/* 2. Baseball card: a black-label collector's card, with a round photo like a profile picture. */
+const baseball = {
+  name: 'Baseball card',
+  card: (d) => {
+    const stats = [['Home', d.m.city], ['Position', d.roles[0]], ['Credentials', d.m.credentials], ['Member since', d.m.memberSince]].filter(([, v]) => v);
+    return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: INK, fontFamily: 'DM Sans', color: GROUND },
+      abs(30, 30, 1020, { height: 1290, border: `1.5px solid ${ORANGE}`, borderRadius: 18 }),
+      abs(70, 80, 920, { justifyContent: 'space-between', alignItems: 'center' }, eyebrow('Mind Shift Collective', GROUND), eyebrow('Member card', ORANGE)),
+      // Round photo: orange ring, a thin ink gap, then the photo.
+      abs(130, 80, 520, { height: 520, borderRadius: 520, background: ORANGE }),
+      abs(138, 88, 504, { height: 504, borderRadius: 504, background: INK }),
+      abs(146, 96, 488, { height: 488, borderRadius: 488, overflow: 'hidden' }, face(d, 488, 488)),
+      abs(490, 470, 150, { height: 150, borderRadius: 150, background: INK, border: `3px solid ${ORANGE}`, alignItems: 'center', justifyContent: 'center' },
+        img(d.markLight, { width: 96, height: 77 })),
+      // Stats beside the photo.
+      abs(146, 680, 320, { flexDirection: 'column' },
+        ...stats.map(([k, v], i) => h('div', { display: 'flex', flexDirection: 'column', gap: 6, padding: '26px 0', borderTop: i ? `1px solid ${INK2}` : 'none' },
+          eyebrow(k, ORANGE, 15), display(v, 34, GROUND)))),
+      abs(690, 80, 920, { flexDirection: 'column' },
+        display(d.m.name, nameSize(d.m.name, 104, 84), GROUND),
+        h('div', { display: 'flex', marginTop: 14, fontFamily: 'Fira Sans', fontSize: 22, letterSpacing: 4, color: ORANGE }, caps(d.roles.join(' · ')))),
+      rule(868, 80, 920, INK2),
+      abs(896, 80, 920, { flexDirection: 'column', gap: 14 },
+        eyebrow('Specialties', ONDARK2, 15),
+        h('div', { display: 'flex', flexWrap: 'wrap', gap: 10 },
+          ...(d.m.focus || []).slice(0, 8).map((f) => h('div', { display: 'flex', fontSize: 22, color: GROUND, border: `1.5px solid ${INK2}`, borderRadius: 40, padding: '8px 20px' }, f)))),
+      d.m.openTo?.length ? abs(1030, 80, 920, { flexDirection: 'column', gap: 8 },
+        eyebrow('Open to', ONDARK2, 15), h('div', { fontSize: 24, color: GROUND }, listOf(d.m.openTo))) : null,
+      d.m.headline ? abs(1140, 80, 920, { borderLeft: `3px solid ${ORANGE}`, paddingLeft: 18 },
+        h('div', { fontFamily: 'Fira Sans', fontWeight: 300, fontSize: 30, lineHeight: 1.25, color: PALE, width: 880 }, d.m.headline)) : null,
+      abs(1258, 80, 920, { justifyContent: 'space-between', alignItems: 'center' },
+        img(d.logoLight, { width: 170, height: 37 }),
+        h('div', { fontSize: 17, color: ONDARK2, whiteSpace: 'nowrap' }, d.url)));
+  },
+};
+
+/* 3. Backstage pass: a laminated credential on a lanyard. */
+const backstage = {
+  name: 'Backstage pass',
+  card: (d) => h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: GROUND, fontFamily: 'DM Sans', color: GROUND },
+    abs(0, 470, 140, { height: 210, background: ORANGE }),
+    abs(0, 470, 140, { height: 210, background: 'linear-gradient(90deg, rgba(0,0,0,.12), rgba(255,255,255,.12) 50%, rgba(0,0,0,.12))' }),
+    abs(178, 495, 90, { height: 58, borderRadius: 12, background: '#B9BAB3', border: `1.5px solid ${INK}` }),
+    abs(222, 170, 740, { height: 1060, borderRadius: 26, background: INK, flexDirection: 'column', boxShadow: '0 40px 70px rgba(35,31,32,.35)', overflow: 'hidden' },
+      h('div', { display: 'flex', justifyContent: 'center', paddingTop: 26 }, h('div', { width: 130, height: 20, borderRadius: 10, background: GROUND })),
+      h('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '34px 52px 0' },
+        img(d.logoLight, { width: 230, height: 50 }), eyebrow(d.m.memberSince ? `Since ${d.m.memberSince}` : '', ORANGE, 16)),
+      h('div', { display: 'flex', padding: '26px 52px 0' }, display('MEMBER', 128, GROUND, { letterSpacing: 18, lineHeight: 1 })),
+      h('div', { display: 'flex', height: 6, width: 120, background: ORANGE, margin: '18px 52px 0' }),
+      h('div', { display: 'flex', gap: 34, padding: '40px 52px 0', alignItems: 'center' },
+        face(d, 270, 320, { borderRadius: 10, border: `3px solid ${ORANGE}` }),
+        h('div', { display: 'flex', flexDirection: 'column', width: 350 },
+          display(d.m.name, nameSize(d.m.name, 56, 46), GROUND),
+          d.m.credentials ? h('div', { fontSize: 22, color: ONDARK2, marginTop: 10 }, d.m.credentials) : null,
+          h('div', { fontSize: 22, color: GROUND, marginTop: 18, lineHeight: 1.35 }, d.roles.join(', ')),
+          d.m.city ? h('div', { fontSize: 20, color: ONDARK2, marginTop: 4 }, d.m.city) : null)),
+      h('div', { display: 'flex', flexDirection: 'column', padding: '48px 52px 0', gap: 14 },
+        eyebrow('Access', ONDARK2, 15),
+        h('div', { display: 'flex', flexWrap: 'wrap', gap: 10 },
+          (d.m.openTo?.length ? d.m.openTo : ['Collaborating']).map((t) => h('div', { fontFamily: 'Fira Sans', fontSize: 20, letterSpacing: 2.5, padding: '9px 18px', borderRadius: 999, border: `1.5px solid ${GROUND}`, color: GROUND }, caps(t))))),
+      h('div', { display: 'flex', flexDirection: 'column', padding: '52px 52px 0', gap: 12 },
+        barcode(d.m.slug, 636, 70, GROUND),
+        h('div', { fontSize: 15, letterSpacing: 3, color: ONDARK2 }, `MSC · ${caps(d.m.slug)}`)),
+      h('div', { display: 'flex', marginTop: 'auto', background: ORANGE, color: INK, padding: '18px 52px', justifyContent: 'space-between', alignItems: 'center' },
+        eyebrow('Community of practice', INK, 16), h('div', { fontSize: 16, color: INK }, 'mindshiftcollective.net')))),
+};
+
+/* 4. Whimsical: the MSC mark multiplied into a kaleidoscope, with the photo at its center. */
+const SPARKS = [[150, 130, 20], [250, 930, 14], [520, 70, 12], [600, 980, 18], [860, 150, 16], [905, 900, 12], [110, 600, 10], [800, 520, 9]];
+const STICK = [[210, 70, -8], [690, 760, 7], [760, 90, 5]];
+const whimsy = {
+  name: 'Whimsical',
+  card: (d) => {
+    const tags = [...d.roles, ...(d.m.focus || [])].slice(0, 3);
+    const fills = [[ORANGE, INK], [BLUE, INK], [GROUND, INK]];
+    return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', overflow: 'hidden', background: INK, fontFamily: 'DM Sans' },
+      abs(-80, -180, 1440, { height: 1149, opacity: 0.45 }, img(d.markBigBlue, { width: 1440, height: 1149 })),
+      abs(40, -40, 1160, { height: 925, transform: 'rotate(18deg)', opacity: 0.9 }, img(d.markBigMaroon, { width: 1160, height: 925 })),
+      ...eye(d, 860, 130, 110, d.markBigOrange, 0),
+      ...SPARKS.map(([t, l, s]) => abs(t, l, s, { height: s, background: GROUND, transform: 'rotate(45deg)' })),
+      ...tags.map((t, i) => {
+        const [top, left, rot] = STICK[i]; const [bg, fg] = fills[i];
+        return abs(top, left, 280, { justifyContent: i === 1 ? 'flex-end' : 'flex-start' },
+          h('div', { fontFamily: 'Fira Sans', fontSize: 24, fontWeight: 500, letterSpacing: 1, padding: '10px 22px', borderRadius: 999, background: bg, color: fg, transform: `rotate(${rot}deg)` }, t));
+      }),
+      abs(62, 80, 920, { justifyContent: 'center' }, eyebrow('Mind Shift Collective presents', GROUND, 18)),
+      abs(1000, 60, 960, { flexDirection: 'column', alignItems: 'center' },
+        display(d.m.name, nameSize(d.m.name, 112, 90), GROUND, { textAlign: 'center' }),
+        d.m.headline ? h('div', { fontFamily: 'Fira Sans', fontWeight: 300, fontSize: 32, color: PALE, marginTop: 18, width: 880, textAlign: 'center', justifyContent: 'center', lineHeight: 1.3 }, d.m.headline) : null),
+      abs(1262, 60, 960, { justifyContent: 'center' }, h('div', { fontSize: 18, color: ONDARK2, letterSpacing: 1 }, d.url)));
+  },
+};
+
+/* 5. Medical and dry: a pharmacy label. */
+const rxRow = (k, v, big) => h('div', { display: 'flex', borderTop: `1px solid ${GROUND}`, padding: '15px 0' },
+  h('div', { width: 210, paddingTop: 8 }, eyebrow(k, MUTED, 16)),
+  big ? display(v || '', 44, INK, { width: 620 }) : h('div', { width: 620, fontSize: 26, lineHeight: 1.35, color: INK }, v || ''));
+const aux = (top, text, bg, fg) => abs(top, 70, 940, {},
+  h('div', { display: 'flex', alignItems: 'center', background: bg, color: fg, padding: '12px 22px', fontSize: 18, fontWeight: 600, letterSpacing: 2, border: `1.5px solid ${INK}`, borderLeft: `10px solid ${INK}` }, caps(text)));
+const rx = {
+  name: 'Prescription label',
+  card: (d) => h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: GROUND, fontFamily: 'DM Sans', color: INK },
+    abs(70, 70, 836, { height: 940, background: '#FBFBF8', border: `1.5px solid ${INK}`, flexDirection: 'column', padding: '40px 52px' },
+      h('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' },
+        h('div', { display: 'flex', flexDirection: 'column', gap: 12 },
+          img(d.logo, { width: 250, height: 54 }),
+          h('div', { fontSize: 18, color: MUTED }, 'A community of practice · mindshiftcollective.net')),
+        face(d, 170, 204, { border: `1.5px solid ${INK}` })),
+      h('div', { display: 'flex', alignItems: 'baseline', gap: 18, marginTop: 18 },
+        display('Rx', 96, INK), h('div', { fontSize: 18, color: MUTED, letterSpacing: 2 }, `NO. ${caps(d.m.slug)}`)),
+      h('div', { display: 'flex', height: 1.5, background: INK, margin: '8px 0 4px' }),
+      rxRow('Member', d.m.name, true),
+      rxRow('Credentials', d.m.credentials || 'On file'),
+      rxRow('Indications', listOf(d.m.focus, 6)),
+      d.m.headline ? rxRow('Sig', d.m.headline) : null,
+      rxRow('Dispense', d.m.openTo?.length ? `${d.m.openTo.join(', ')}, as needed` : 'As needed'),
+      rxRow('Refills', 'Unlimited'),
+      h('div', { display: 'flex', marginTop: 'auto', justifyContent: 'space-between', alignItems: 'flex-end' },
+        barcode(d.m.slug, 360, 52),
+        h('div', { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', fontSize: 16, color: MUTED },
+          h('div', {}, d.m.city || ''), h('div', {}, d.m.memberSince ? `Filled ${d.m.memberSince}` : '')))),
+    aux(1112, 'May cause collaboration', ORANGE, INK),
+    aux(1184, 'Best taken with other builders', BLUE, INK),
+    abs(1272, 70, 940, { justifyContent: 'flex-end' }, h('div', { fontSize: 14, color: MUTED }, 'For community use. Not medical advice.'))),
 };
 
 /* Link preview (1200x630): the photo in the eye of the mark, with name and tag. */
@@ -148,5 +285,8 @@ export function QRCARD(d) {
       h('div', { fontSize: 13, letterSpacing: 1.2, color: MUTED }, 'Powered by Mind Shift Collective')));
 }
 
-export const CARD = fieldguide.card;
+export const STYLES = { fieldguide, baseball, backstage, whimsy, rx };
+// The default card (field guide): card.png and the directory use it.
+export const DEFAULT_STYLE = 'fieldguide';
+export const CARD = STYLES[DEFAULT_STYLE].card;
 export const OG = og;
