@@ -3,21 +3,22 @@ import Base from '../layouts/Base.astro';
 import Sunburst from '../components/Sunburst.astro';
 import allMembers from '../data/members.json';
 import companyData from '../data/companies.json';
+import sampleCompanyData from '../data/sample-companies.json';
 
 // Internal listings (members only) never appear on the public directory.
 const members = allMembers.filter((m) => m.visibility !== 'internal');
 
 const roles = ['Founder', 'Builder', 'Clinician', 'Researcher', 'Funder', 'Consultant', 'Educator', 'Operator', 'Policy & legal', 'Other'];
 const focus = [...new Set(members.flatMap((m) => m.focus))].sort();
-const anySample = members.some((m) => m.sample);
 
 // Companies view. An organization is listed only when someone authorized to act for it has signed the
 // Company Listing Consent (consentDate set in companies.json), and never when it is internal (members only).
 // A member naming their workplace on their own card does not, by itself, list the company.
 const norm = (s) => (s || '').trim().toLowerCase();
 const confirmed = companyData.filter((c) => c.consentDate && c.visibility !== 'internal').map((c) => ({ ...c, sample: false }));
-// While sample members show, their made-up companies show too, so the view can be previewed. They go when the samples go.
-const sampleCompanies = members.filter((m) => m.sample).flatMap((m) => m.companies.map((c) => ({ name: c.name, about: c.line, url: c.website, sample: true })));
+// Made-up companies, marked Sample on their cards, kept so the Companies view isn't empty (Nick's call, Dec 15).
+// Delete src/data/sample-companies.json, or empty it, once real companies are confirmed.
+const sampleCompanies = sampleCompanyData.map((c) => ({ ...c, sample: true }));
 const seenCo = new Set();
 const companies = [...confirmed, ...sampleCompanies]
   .filter((c) => { const k = norm(c.name); if (!k || seenCo.has(k)) return false; seenCo.add(k); return true; })
