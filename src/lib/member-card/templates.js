@@ -218,5 +218,29 @@ const og = (d) => h('div', { width: '100%', height: '100%', display: 'flex', pos
     d.m.headline ? h('div', { display: 'flex', borderLeft: `3px solid ${ORANGE}`, paddingLeft: 16, marginTop: 28 }, display(d.m.headline, 30, INK, { lineHeight: 1.25 })) : null,
     h('div', { fontSize: 20, color: MUTED, marginTop: 30 }, d.m.city ? `${d.roles.join(', ')} · ${d.m.city}` : d.roles.join(', '))));
 
+/* LinkedIn banner (1584x396): the member's own line and work up front, MSC only as a small credit.
+   LinkedIn puts the profile photo over the lower left, so the text starts at x=540. */
+const domainOf = (u) => (u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+export function BANNER(d, theme = 'light') {
+  const dark = theme === 'dark';
+  const bg = dark ? INK : GROUND, fg = dark ? GROUND : INK, soft = dark ? ONDARK2 : MUTED, line = dark ? INK2 : '#B9BAB3';
+  const lead = d.m.headline || d.m.name;
+  const size = lead.length > 80 ? 44 : 54;
+  const site = domainOf(d.m.website);
+  const top = [d.roles.join(' · '), d.m.city].filter(Boolean).join('  ·  ');
+  return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: bg, fontFamily: 'DM Sans', color: fg, overflow: 'hidden' },
+    abs(-150, -170, 820, { height: 654, opacity: dark ? 0.1 : 0.13 }, img(dark ? d.markBigLight : d.markBig, { width: 820, height: 654 })),
+    abs(0, 0, 1584, { height: 6, background: ORANGE }),
+    abs(72, 540, 980, { justifyContent: 'space-between', alignItems: 'center' },
+      eyebrow(top, ORANGE, 17),
+      site ? h('div', { fontSize: 20, color: soft, whiteSpace: 'nowrap' }, site) : null),
+    abs(112, 540, 980, {}, display(lead, size, fg, { lineHeight: 1.12 })),
+    abs(256, 540, 980, { flexWrap: 'wrap', gap: 10 },
+      ...(d.m.focus || []).slice(0, 6).map((f) => h('div', { display: 'flex', fontSize: 19, color: fg, border: `1.5px solid ${line}`, borderRadius: 40, padding: '6px 16px' }, f))),
+    abs(346, 540, 980, { justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
+      img(dark ? d.markLight : d.mark, { width: 26, height: 21 }),
+      h('div', { fontSize: 14, letterSpacing: 1.4, color: soft }, 'Powered by Mind Shift Collective')));
+}
+
 export const STYLES = { fieldguide, baseball, backstage, whimsy, rx };
 export const OG = og;

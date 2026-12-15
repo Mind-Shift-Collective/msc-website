@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
-import { STYLES, OG } from './templates.js';
+import { STYLES, OG, BANNER } from './templates.js';
 
 const root = process.cwd();
 const font = (pkg, file) => fs.readFileSync(path.join(root, 'node_modules', '@fontsource', pkg, 'files', file));
@@ -67,7 +67,7 @@ export function accentFor(m) {
   return '#752A32';
 }
 
-export const SIZES = { card: { width: 1080, height: 1350 }, og: { width: 1200, height: 630 } };
+export const SIZES = { card: { width: 1080, height: 1350 }, og: { width: 1200, height: 630 }, banner: { width: 1584, height: 396 } };
 export const DEFAULT_STYLE = 'fieldguide';
 export const STYLE_LIST = Object.entries(STYLES).map(([id, t]) => ({ id, name: t.name }));
 
@@ -80,7 +80,7 @@ export async function renderMember(m, format, style = DEFAULT_STYLE) {
     ...(await brand()),
     url: `mindshiftcollective.net/members/${m.slug}`,
   };
-  const tree = format === 'og' ? OG(data) : STYLES[style].card(data);
+  const tree = format === 'og' ? OG(data) : format === 'banner' ? BANNER(data, style) : STYLES[style].card(data);
   const svg = await satori(tree, { width, height, fonts: loadFonts() });
   return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
 }

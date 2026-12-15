@@ -151,6 +151,16 @@ const schema = {
           </div>
           <p class="muted" style="margin:0;font-size:13px;">Download the card to post it. Links to this page show a matching preview. <a href={`/members/${m.slug}/og.png`} download={`${m.slug}-msc-wide.png`}>Wide version</a></p>
         </div>
+        <div class="card banner-card" style={`padding:24px;gap:14px;--acc:${accent};`}>
+          <p class="eyebrow" style="margin:0;">LinkedIn banner</p>
+          {['light', 'dark'].map((t) => (
+            <div class="banner-opt">
+              <img src={`/members/${m.slug}/linkedin-banner-${t}.png`} alt={`${m.name}'s LinkedIn banner, ${t} version`} width="1584" height="396" loading="lazy" />
+              <a class="btn ghost" href={`/members/${m.slug}/linkedin-banner-${t}.png`} download={`${m.slug}-linkedin-banner-${t}.png`}>Download {t}</a>
+            </div>
+          ))}
+          <p class="muted" style="margin:0;font-size:13px;">On LinkedIn, open your profile, tap the camera on the background photo, and upload the banner.</p>
+        </div>
         <dialog class="card-lightbox" aria-label={`${m.name}'s member card`}>
           <img data-card-img src={`/members/${m.slug}/card-${DEFAULT_STYLE}.png`} alt={`${m.name}'s Mind Shift Collective member card`} width="1080" height="1350" />
           <form method="dialog"><button class="btn ghost" style="background:#fff;">Close</button></form>
@@ -168,6 +178,8 @@ const schema = {
     .mtag { font-family: var(--serif); font-size: 22px; line-height: 1.35; color: var(--forest); border-left: 4px solid var(--acc); padding-left: 14px; margin: 2px 0; animation: mhead-in .6s .12s ease both; }
     @keyframes mhead-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .mhead .avatar, .mtag { animation: none; } }
+    .banner-opt { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+    .banner-opt img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 18px rgba(35,31,32,.14); }
     .share-art { all: unset; display: block; cursor: zoom-in; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(35,31,32,.18); transition: transform .25s ease, box-shadow .25s ease; }
     .share-art img { display: block; width: 100%; height: auto; }
     .share-art:hover, .share-art:focus-visible { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 16px 40px rgba(35,31,32,.24); }
