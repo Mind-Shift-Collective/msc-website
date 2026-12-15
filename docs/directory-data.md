@@ -40,8 +40,7 @@ Visibility: **private** means MSC only, never shown on the site.
 | first_name, last_name | string (60) | yes | | public |
 | credentials | string (60) | no | e.g. PharmD, LCSW | public |
 | email | email | yes | | **private, never shown** |
-| city | string (60) | yes | | public |
-| region | string (60) | yes | state, province or country | public |
+| city | string (80) | yes | "Based in": city and state or country, e.g. Denver, CO | public |
 | region_group | enum | yes | US and Canada, Latin America, UK and Ireland, Europe, Africa, Middle East, Asia, Australia and New Zealand | public |
 | work_mode | enum | no | local, remote, both | public |
 | headshot | image file (5 MB) | no | JPG, PNG, WebP | public only with consent_photo |
@@ -54,19 +53,17 @@ Visibility: **private** means MSC only, never shown on the site.
 | organization_description | string (160) | yes if a company is listed | | public |
 | company_website | url | yes if a company is listed | | public if in show_links / company_show |
 | company_logo | image file (5 MB) | no | JPG, PNG, WebP, SVG | public only if company_show has Logo |
-| other_affiliations | string (200) | no | | private until reviewed |
 | roles[] | enum list, 1 to 3 | yes | Founder, Builder, Clinician, Therapist, Researcher, Funder, Consultant, Educator, Operator, Policy & legal, Pharma & drug development, Media, Other | public |
 | role_other | string (40) | if Other | | public |
 | modalities[] | enum list | no | Ketamine, Esketamine (Spravato), Psilocybin, MDMA, Ibogaine, 5-MeO-DMT, LSD, Non-drug and breathwork, Not modality specific | public |
 | expertise[] | enum list, 1 to 5 | yes | Clinical care, Integration, Research, Clinical trials, Drug development, Clinic operations, Payers, Compounding, Regulatory, Policy, Training, Tech & AI, Investing, Fundraising, Marketing & growth, Veterans, Harm reduction, Indigenous & traditional practice | public |
-| expertise_other | string (60) | no | candidate for the fixed list | private until reviewed |
-| headline | string (140) | yes | | public |
-| bio | string (700) | yes | | public |
-| looking_for_tags[] | enum list | no | Co-founder, Clinical partner, Research partner, Funding, Advisors, Pilot sites or customers, Hiring, A new role, Referral partners, Mentorship, Speaking, Policy allies | public |
-| can_help_with | string (300) | yes | "What I offer" | public |
-| looking_for | string (300) | no | | public |
-| open_to[] | enum list | no | Advising, Collaborating, Speaking, Mentoring, Research partnerships, Investing, Hiring, Being hired, Press and media | public |
-| highlight_N_title, highlight_N_type, highlight_N_url, highlight_N_note (N = 1 to 3) | string, enum, url, string | no (title and url together) | type: Company or product, Publication or study, Talk or podcast, Program or clinic, Article or writing, Other | public |
+| headline | string (120) | yes | | public |
+| bio | string (450) | yes | | public |
+| looking_for_tags[] | enum list | no | Co-founder, Clinical partner, Research partner, Funding, Advisors, Pilot sites or customers, Hiring, A new role, Referral partners, Mentorship, Policy allies | public |
+| can_help_with | string (200) | yes | "I can help with" | public |
+| looking_for | string (200) | no | | public |
+| open_to[] | enum list | no | Advising, Collaborating, Speaking, Mentoring, Investing, Press and media | public |
+| highlight_N_title, highlight_N_type, highlight_N_url (N = 1 to 3) | string, enum, url | no (title and url together) | type: Company or product, Publication or study, Talk or podcast, Program or clinic, Article or writing, Other | public |
 | linkedin_url | url | yes | linkedin.com | public if in show_links |
 | personal_website | url | no | | public if in show_links |
 | other_profile_url | url | no | Substack, Bluesky, X, YouTube, Scholar | public if in show_links |
@@ -79,8 +76,8 @@ Visibility: **private** means MSC only, never shown on the site.
 | referred_by | string (80) | no | asked only when member_status is requested or not_yet | private |
 | note_to_reviewers | string (500) | no | | private |
 | consent_profile | "I consent" | person paths | show my profile to the audience I chose | private |
-| consent_photo | "I consent" or empty | if a headshot was uploaded | show my headshot | private |
-| consent_accurate, consent_lawful, consent_terms_privacy | "yes" / "I agree" | yes (not on remove) | Netlify stores the submission time | private |
+| consent_photo | "I consent" or empty | if a headshot was uploaded | "Show this photo on my card", beside the headshot upload | private |
+| consent_terms_privacy | "I agree" | yes (not on remove) | one box: accurate, mine to share, legal work only, agrees to Terms, Privacy Policy and community guidelines. Netlify stores the submission time | private |
 
 Every consent box starts unticked. The form shows a plain "How we use your
 information" panel right above them.
@@ -90,18 +87,17 @@ information" panel right above them.
 | Key | Type | Required | Values | Visibility |
 | --- | --- | --- | --- | --- |
 | company_type | enum | yes | Clinic or practice, Startup or company, Pharma or biotech, Research group or university, Funder or investor, Nonprofit or advocacy, Training or education, Services or consulting, Media, Other | public |
-| company_size | enum | no | Just me, 2 to 10, 11 to 50, 51 to 200, 201 or more | public |
 | company_location | string (80) | yes | city and region, or Remote | public |
 | company_region_group | enum | no | the region list plus Global | public |
 | company_areas[] | enum list, up to 5 | no | same list as expertise | public |
 | company_modalities[] | enum list | no | same list as modalities | public |
-| company_about | string (500) | no | | public if company_show has Description |
+| company_about | string (400) | no | | public if company_show has Description |
 | company_offers | string (300) | no | | public if company_show has Description |
 | company_looking_for[] | enum list | no | Clinical partners, Research partners, Funding, Customers or pilot sites, Referral partners, Hiring, Advisors, Distribution partners, Policy allies | public |
 | company_members | string (200) | no | names to confirm | private until confirmed |
 | company_visibility | enum | yes | internal, external | private |
 | company_show[] | enum list | no, all unticked by default | Logo, Website, Description and what it offers, Links to the members who work there | private |
-| consent_company_listing | "I consent" | yes | list the name and ticked items | private |
+| consent_company_listing | "I consent" (hidden) | yes | sent with the authority box below, which now covers listing the name and ticked items | private |
 | consent_company_authorized | "yes" | yes | can make decisions for the organization, wants it included, agrees to the Company Listing Consent terms | private |
 | company_quick_file, company_quick_note | PDF, Word or PowerPoint (5 MB), string (500) | company quick path: website or file | sent only when "A company only" plus "Just send your website or deck" | **private** (file never published) |
 | company_signature | string (120) | yes | typed full name | private |
@@ -212,3 +208,6 @@ https://www.mindshiftcollective.net/directory/badge/?member=<slug>
 Member profiles (`/members/<slug>/`) and `/directory` are still preview-only during
 the soft launch, so a badge link lands on the join page on the real domain until
 full launch opens those pages.
+
+
+Retired on Dec 15, 2026 (older submissions may still have them): region, other_affiliations, expertise_other, highlight_N_note, company_size, consent_accurate, consent_lawful.

@@ -74,7 +74,7 @@ const anySample = members.some((m) => m.sample);
             <div style="border-top:1px solid #EDE8DD;padding-top:12px;font-size:14px;color:var(--ink-2);">
               <div><span class="muted">Company </span>{m.companies.map((c) => c.name).join(', ')}</div>
               {m.highlights?.length ? <div><span class="muted">Work </span>{m.highlights.map((h) => h.title).join(' · ')}</div> : null}
-              <div><span class="muted">Open to </span>{m.openTo.join(', ')}</div>
+              {m.openTo?.length ? <div><span class="muted">Open to </span>{m.openTo.join(', ')}</div> : null}
             </div>
           </a>
         ))}
