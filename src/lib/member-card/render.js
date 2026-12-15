@@ -5,13 +5,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
-import { templates } from './templates.js';
+import { STYLES, OG } from './templates.js';
 
 const root = process.cwd();
 const font = (pkg, file) => fs.readFileSync(path.join(root, 'node_modules', '@fontsource', pkg, 'files', file));
 let fonts;
 function loadFonts() {
   fonts ??= [
+    { name: 'Fira Sans', weight: 300, style: 'normal', data: font('fira-sans', 'fira-sans-latin-300-normal.woff') },
     { name: 'Fira Sans', weight: 400, style: 'normal', data: font('fira-sans', 'fira-sans-latin-400-normal.woff') },
     { name: 'Fira Sans', weight: 500, style: 'normal', data: font('fira-sans', 'fira-sans-latin-500-normal.woff') },
     { name: 'Fira Sans', weight: 600, style: 'normal', data: font('fira-sans', 'fira-sans-latin-600-normal.woff') },
@@ -30,13 +31,31 @@ async function dataUri(publicPath, size) {
   const buf = await sharp(file).resize(size, size, { fit: 'cover' }).png().toBuffer();
   return `data:image/png;base64,${buf.toString('base64')}`;
 }
-let mark;
-async function markUri() {
-  if (!mark) {
-    const buf = await sharp(path.join(root, 'public/brand/msc-mark.png')).resize({ width: 180 }).png().toBuffer();
-    mark = `data:image/png;base64,${buf.toString('base64')}`;
+// The MSC mark and logo, recolored for light and dark grounds. Cached across members.
+const brandCache = {};
+async function brandUri(file, width, color) {
+  const key = `${file}:${width}:${color}`;
+  if (!brandCache[key]) {
+    const src = sharp(path.join(root, 'public/brand', file)).resize({ width });
+    const { data: alpha, info } = await src.clone().ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+    const buf = await sharp({ create: { width: info.width, height: info.height, channels: 3, background: color } })
+      .joinChannel(alpha, { raw: { width: info.width, height: info.height, channels: 1 } }).png().toBuffer();
+    brandCache[key] = `data:image/png;base64,${buf.toString('base64')}`;
   }
-  return mark;
+  return brandCache[key];
+}
+async function brand() {
+  return {
+    mark: await brandUri('msc-mark.png', 180, '#231F20'),
+    markLight: await brandUri('msc-mark.png', 180, '#E0E2D8'),
+    markBig: await brandUri('msc-mark.png', 900, '#231F20'),
+    markBigLight: await brandUri('msc-mark.png', 900, '#E0E2D8'),
+    markBigOrange: await brandUri('msc-mark.png', 900, '#FF4930'),
+    markBigBlue: await brandUri('msc-mark.png', 900, '#62A1F8'),
+    markBigMaroon: await brandUri('msc-mark.png', 900, '#752A32'),
+    logo: await brandUri('msc-logo.png', 600, '#231F20'),
+    logoLight: await brandUri('msc-logo.png', 600, '#E0E2D8'),
+  };
 }
 
 // Same accent as the member's directory card (from the first role).
@@ -49,18 +68,19 @@ export function accentFor(m) {
 }
 
 export const SIZES = { card: { width: 1080, height: 1350 }, og: { width: 1200, height: 630 } };
-export const CARD_STYLE = 'default';
+export const DEFAULT_STYLE = 'fieldguide';
+export const STYLE_LIST = Object.entries(STYLES).map(([id, t]) => ({ id, name: t.name }));
 
-export async function renderMember(m, format) {
+export async function renderMember(m, format, style = DEFAULT_STYLE) {
   const { width, height } = SIZES[format];
   const roles = (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filter(Boolean);
   const data = {
     m, roles, accent: accentFor(m),
-    photo: await dataUri(m.photo, format === 'card' ? 900 : 520),
-    mark: await markUri(),
+    photo: await dataUri(m.photo, format === 'card' ? 1000 : 600),
+    ...(await brand()),
     url: `mindshiftcollective.net/members/${m.slug}`,
   };
-  const tree = templates[CARD_STYLE][format](data);
+  const tree = format === 'og' ? OG(data) : STYLES[style].card(data);
   const svg = await satori(tree, { width, height, fonts: loadFonts() });
   return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
 }
