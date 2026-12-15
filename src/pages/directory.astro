@@ -208,7 +208,7 @@ const accentFor = (m) => {
       }
       document.getElementById('view-people').hidden = state.view !== 'people';
       document.getElementById('view-companies').hidden = state.view !== 'companies';
-      for (const el of document.querySelectorAll('[data-for="people"]')) el.hidden = state.view !== 'people';
+      for (const el of document.querySelectorAll('[data-for="people"]')) el.classList.toggle('hidden', state.view !== 'people');
       document.getElementById('q').placeholder = state.view === 'companies' ? 'Try clinic, research, a member name' : 'Try ketamine, policy, Denver';
       if (push) {
         const u = new URL(location.href);
