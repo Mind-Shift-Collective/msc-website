@@ -283,12 +283,14 @@ const feeds = [
     .sh-skip { margin: 4px 0 0; font-size: 15px; }
     .sh-skip .linkish { font-size: 15px; }
     .sh-head { display: grid; gap: 10px; margin-bottom: 22px; }
-    .sh-stepbar { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; counter-reset: none; }
+    .sh-stepbar { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
     .sh-stepbar a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; }
     .sh-stepbar a:hover { border-color: var(--ink); }
     .sh-num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-family: var(--serif); font-size: 15px; font-weight: 600; flex: none; }
-    .sh-stepbar .done .sh-num { background: var(--forest); font-size: 0; }
-    .sh-stepbar .done .sh-num::after { content: "✓"; font-size: 15px; }
+    .sh-stepbar li { display: flex; }
+    .sh-num { position: relative; }
+    .sh-stepbar .done .sh-num { background: var(--forest); color: transparent; }
+    .sh-stepbar .done .sh-num::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
     .sh-panel legend { display: flex; align-items: center; gap: 10px; }
     .sh-panel fieldset { scroll-margin-top: 20px; }
     .sh-panel fieldset + fieldset { border-top: 1px solid var(--line); padding-top: 22px; }
