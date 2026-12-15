@@ -218,6 +218,9 @@ select{font:16px/1.4 var(--sans);color:var(--ink);background:var(--tint);border:
 .pick[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .rec-dlg{max-width:520px;width:calc(100% - 32px);border:1.5px solid var(--ink);border-radius:var(--r);background:var(--bg);color:var(--ink);padding:28px}
 .rec-dlg::backdrop{background:rgba(35,31,32,.55)}
+.welcome-dlg h3{font-family:var(--display);font-weight:300;font-size:32px;line-height:1.1;margin:0 0 12px}
+.welcome-dlg p{margin:0 0 10px}
+.wl-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .rec-dlg .x{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;background:transparent;font-size:28px;cursor:pointer;color:var(--ink)}
 
 /* format */
@@ -431,6 +434,17 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
   </div>
 </section>
 
+<dialog id="welcome-dialog" class="rec-dlg welcome-dlg" aria-labelledby="wl-h">
+  <form method="dialog" style="margin:0"><button class="x" aria-label="Close">×</button></form>
+  <p class="eyebrow" style="margin:0 0 6px">Presenter Series</p>
+  <h3 id="wl-h">Five minutes. One idea.</h3>
+  <p>Short talks from the people and companies building the future of mental health and psychedelic medicine. Ten slides, thirty seconds each, on camera.</p>
+  <p class="muted">Watch a talk, heart the ones that land, and request an introduction to anyone you want to meet.</p>
+  <div class="wl-acts">
+    <a class="btn" href="#watch" data-wl="watch">Watch the talks</a>
+    <a class="btn ghost" href="#present" data-wl="present">Present your work</a>
+  </div>
+</dialog>
 <dialog id="rec-dialog" class="rec-dlg" aria-labelledby="rec-h">
   <form method="dialog" style="margin:0"><button class="x" aria-label="Close">×</button></form>
   <p class="eyebrow" style="margin:0 0 6px">Recommend this talk</p>
@@ -601,6 +615,27 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
       catch { status.textContent = 'Copy did not work here. Use Email or LinkedIn instead.'; }
     });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  })();
+  /* First visit: a short welcome that says what the series is. Shown once per browser; skipped on links to a talk. */
+  (() => {
+    const dlg = document.getElementById('welcome-dialog'); if (!dlg || !dlg.showModal) return;
+    const KEY = 'msc-ps-welcome';
+    let seen = false;
+    try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+    if (seen || location.hash || /[?&]embed=/.test(location.search)) return;
+    const done = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} };
+    const track = (name, data) => { try { window.umami && window.umami.track(name, data); } catch (e) {} };
+    dlg.addEventListener('close', done);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.querySelectorAll('[data-wl]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      track('Presenter welcome click', { to: a.dataset.wl });
+      dlg.close();
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      history.replaceState(null, '', a.getAttribute('href'));
+    }));
+    setTimeout(() => { if (!document.querySelector('dialog[open]')) { dlg.showModal(); track('Presenter welcome view', {}); } }, 700);
   })();
   /* Connect: the same options as a member profile (links, then "Request an introduction" through MSC). */
   (() => {
