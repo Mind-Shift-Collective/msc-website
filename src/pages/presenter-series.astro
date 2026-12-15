@@ -49,6 +49,8 @@ const TEMPLATE = {
   keynote: 'https://drive.google.com/uc?export=download&id=1XQO7ZKj8bQC3EicIuFS-pu4-a8E9X5Qs',
 };
 const GUIDE_URL = 'https://docs.google.com/document/d/1d_CptIz1Ia5DbPPLwATFYVqhOKMmO3XhtSmdgLiFRH8/view';
+// Number of talks named in the first-visit welcome pop-up ("Coming in 2027, with X talks").
+const WELCOME_TALKS = 'X';
 const slugOf = (t) => t.slug || String(t.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const PERSONAS = ['Founders', 'Researchers', 'Clinicians', 'Funders', 'Policymakers', 'Educators', 'Consultants'];
 const SUBMIT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdEk2lWRkL2iRVsQu1Y5cxB_qmrS7uSp2rOFt3nJp7nuZNUDw/viewform';
@@ -438,11 +440,10 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
   <form method="dialog" style="margin:0"><button class="x" aria-label="Close">×</button></form>
   <p class="eyebrow" style="margin:0 0 6px">Presenter Series</p>
   <h3 id="wl-h">Five minutes. One idea.</h3>
-  <p>Short talks from the people and companies building the future of mental health and psychedelic medicine. Ten slides, thirty seconds each, on camera.</p>
-  <p class="muted">Watch a talk, heart the ones that land, and request an introduction to anyone you want to meet.</p>
+  <p>Short talks from the people building the future of mental health and psychedelic medicine. Coming in 2027, with {WELCOME_TALKS} talks.</p>
   <div class="wl-acts">
-    <a class="btn" href="#watch" data-wl="watch">Watch the talks</a>
-    <a class="btn ghost" href="#present" data-wl="present">Present your work</a>
+    <a class="btn" href="#watch" data-wl="watch">Watch the samples</a>
+    <a class="btn ghost" href="#present" data-wl="present">Present a talk</a>
   </div>
 </dialog>
 <dialog id="rec-dialog" class="rec-dlg" aria-labelledby="rec-h">
