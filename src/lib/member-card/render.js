@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
-import { STYLES, OG, BANNER } from './templates.js';
+import { STYLES, OG, BANNER, VIDEO, QRCARD } from './templates.js';
+import QRCode from 'qrcode';
 
 const root = process.cwd();
 const font = (pkg, file) => fs.readFileSync(path.join(root, 'node_modules', '@fontsource', pkg, 'files', file));
@@ -67,7 +68,11 @@ export function accentFor(m) {
   return '#752A32';
 }
 
-export const SIZES = { card: { width: 1080, height: 1350 }, og: { width: 1200, height: 630 }, banner: { width: 1584, height: 396 } };
+export const SIZES = { card: { width: 1080, height: 1350 }, og: { width: 1200, height: 630 }, banner: { width: 1584, height: 396 }, video: { width: 1920, height: 1080 }, qrcard: { width: 1050, height: 600 } };
+
+// The address a member's QR code opens: their page on the real domain.
+export const memberUrl = (m) => `https://www.mindshiftcollective.net/members/${m.slug}/`;
+export const qrPng = (m, size = 1200) => QRCode.toBuffer(memberUrl(m), { errorCorrectionLevel: 'M', margin: 2, width: size, color: { dark: '#231F20', light: '#FFFFFF' } });
 export const DEFAULT_STYLE = 'fieldguide';
 export const STYLE_LIST = Object.entries(STYLES).map(([id, t]) => ({ id, name: t.name }));
 
@@ -80,7 +85,8 @@ export async function renderMember(m, format, style = DEFAULT_STYLE) {
     ...(await brand()),
     url: `mindshiftcollective.net/members/${m.slug}`,
   };
-  const tree = format === 'og' ? OG(data) : format === 'banner' ? BANNER(data, style) : STYLES[style].card(data);
+  if (format === 'qrcard') data.qr = await QRCode.toDataURL(memberUrl(m), { errorCorrectionLevel: 'M', margin: 0, width: 768, color: { dark: '#231F20', light: '#FFFFFF' } });
+  const tree = format === 'og' ? OG(data) : format === 'banner' ? BANNER(data, style) : format === 'video' ? VIDEO(data, style) : format === 'qrcard' ? QRCARD(data) : STYLES[style].card(data);
   const svg = await satori(tree, { width, height, fonts: loadFonts() });
   return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
 }

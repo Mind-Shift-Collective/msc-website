@@ -245,5 +245,45 @@ export function BANNER(d, theme = 'light') {
           h('div', { fontSize: 13, letterSpacing: 1.2, color: soft }, 'Powered by Mind Shift Collective')))));
 }
 
+/* Video call background (1920x1080): name and line in the upper left, the middle left clear for the person.
+   Zoom and Teams show it unmirrored to others. */
+export function VIDEO(d, theme = 'light') {
+  const dark = theme === 'dark';
+  const bg = dark ? INK : GROUND, fg = dark ? GROUND : INK, soft = dark ? ONDARK2 : MUTED;
+  const site = domainOf(d.m.website);
+  return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: bg, fontFamily: 'DM Sans', color: fg, overflow: 'hidden' },
+    abs(560, 1300, 900, { height: 718, opacity: dark ? 0.09 : 0.12 }, img(dark ? d.markBigLight : d.markBig, { width: 900, height: 718 })),
+    abs(0, 0, 1920, { height: 8, background: ORANGE }),
+    abs(110, 120, 720, { flexDirection: 'column', gap: 14 },
+      eyebrow([d.roles.join(' · '), d.m.city].filter(Boolean).join('  ·  '), ORANGE, 20),
+      display(d.m.name, 76, fg),
+      d.m.credentials ? h('div', { fontSize: 26, color: soft }, d.m.credentials) : null,
+      d.m.headline ? h('div', { display: 'flex', borderLeft: `4px solid ${ORANGE}`, paddingLeft: 18, marginTop: 10 },
+        display(d.m.headline, 34, fg, { lineHeight: 1.25, width: 680 })) : null),
+    abs(980, 120, 1680, { justifyContent: 'space-between', alignItems: 'center' },
+      site ? h('div', { fontSize: 24, fontWeight: 500, color: fg }, site) : h('div', {}, ''),
+      h('div', { display: 'flex', alignItems: 'center', gap: 10 },
+        img(dark ? d.markLight : d.mark, { width: 28, height: 22 }),
+        h('div', { fontSize: 16, letterSpacing: 1.6, color: soft }, 'Powered by Mind Shift Collective'))));
+}
+
+/* Event QR card (1050x600, a 3.5 x 2 inch card at 300 dpi): scan to open the member's page. */
+export function QRCARD(d) {
+  return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: GROUND, fontFamily: 'DM Sans', color: INK, overflow: 'hidden' },
+    abs(0, 0, 1050, { height: 10, background: ORANGE }),
+    abs(70, 56, 420, { height: 420, background: '#FFFFFF', borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+      img(d.qr, { width: 336, height: 336 })),
+    abs(500, 56, 420, { justifyContent: 'center' }, eyebrow('Scan to connect', ORANGE, 17)),
+    abs(76, 530, 470, { height: 440, flexDirection: 'column', justifyContent: 'center', gap: 14 },
+      display(d.m.name, d.m.name.length > 16 ? 50 : 58, INK),
+      d.m.credentials ? h('div', { fontSize: 22, color: MUTED }, d.m.credentials) : null,
+      d.m.headline ? h('div', { display: 'flex', borderLeft: `3px solid ${ORANGE}`, paddingLeft: 14, marginTop: 6 },
+        h('div', { fontFamily: 'Fira Sans', fontWeight: 300, fontSize: 25, lineHeight: 1.3, width: 440 }, d.m.headline)) : null,
+      h('div', { fontSize: 18, color: INK2, marginTop: 4 }, [d.roles.slice(0, 2).join(' · '), d.m.city].filter(Boolean).join('  ·  '))),
+    abs(530, 530, 470, { alignItems: 'center', gap: 8 },
+      img(d.mark, { width: 22, height: 18 }),
+      h('div', { fontSize: 13, letterSpacing: 1.2, color: MUTED }, 'Powered by Mind Shift Collective')));
+}
+
 export const STYLES = { fieldguide, baseball, backstage, whimsy, rx };
 export const OG = og;
