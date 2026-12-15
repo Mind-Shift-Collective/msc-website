@@ -73,30 +73,56 @@
     "draft": true,
     "name": "David Drapkin",
     "initials": "DD",
-    "city": "[City]",
-    "headline": "Co-founder of Mind Shift Collective. [One line on David's work]",
+    "photo": "/members/david-drapkin.jpg",
+    "city": "Israel",
+    "headline": "Founder, Therapist, Social Worker, Podcast Host, Clinical AI Architect",
     "roles": [
       "Founder",
+      "Clinician",
       "Consultant"
     ],
-    "focus": [],
-    "bio": "[Two or three sentences from David about his work in the field.]",
-    "helpWith": "[What David can help members with]",
-    "lookingFor": "[What David is looking for right now]",
+    "focus": [
+      "Tech & AI",
+      "Training"
+    ],
+    "bio": "David is a psychotherapist who has run his own private practice since 2017, seeing clients in Teaneck, NJ and Zichron Ya'akov, Israel. He co-founded Mind Shift Collective in December 2024. He also designs and tests the conversational AI behind EverKind, an emotional wellness platform, develops education on psychedelic-assisted care for healthcare professionals with the Psychedelic Education Partnership, and leads media at Marpa Minds.",
+    "helpWith": "Designing and testing conversational AI for mental health so it stays clinically sound, a therapist's view on care models and client experience, and building education and media for clinicians who are new to psychedelic-assisted care.",
+    "lookingFor": "Collaborators building clinical AI and education for psychedelic-assisted care, and guests and stories for his media work.",
     "openTo": [
       "Collaborating"
     ],
     "website": "",
-    "linkedin": "",
+    "linkedin": "https://www.linkedin.com/in/daviddrapkin/",
     "youtube": "",
     "companies": [
       {
         "name": "Mind Shift Collective",
-        "line": "A referral-based community of practice for builders in mental health and psychedelic medicine.",
+        "line": "Co-founder.",
         "website": "https://www.mindshiftcollective.net"
+      },
+      {
+        "name": "David Drapkin LCSW LLC",
+        "line": "Psychotherapy in private practice, Teaneck, NJ and Zichron Ya'akov, Israel.",
+        "website": ""
+      },
+      {
+        "name": "EverKind",
+        "line": "Conversational AI designer for an emotional wellness platform.",
+        "website": ""
+      },
+      {
+        "name": "Psychedelic Education Partnership",
+        "line": "Independent consultant on education for healthcare professionals.",
+        "website": ""
+      },
+      {
+        "name": "Marpa Minds",
+        "line": "Head of Media.",
+        "website": ""
       }
     ],
-    "memberSince": "2025"
+    "memberSince": "2025",
+    "credentials": "LCSW"
   },
   {
     "slug": "renuka-narain",
