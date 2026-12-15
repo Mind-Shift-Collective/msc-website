@@ -59,9 +59,21 @@ const gcal = (e) => 'https://calendar.google.com/calendar/render?' + new URLSear
 const outlook = (e) => 'https://outlook.live.com/calendar/0/action/compose?' + new URLSearchParams({ subject: e.name, startdt: e.start, enddt: dayAfter(e.end || e.start), allday: 'true', body: calDetails(e), location: e.city || '' });
 const searchText = (e) => [e.name, e.org, e.city, e.region, e.topic, e.focus, e.audience, e.category, e.group, e.format].join(' ').toLowerCase();
 const updated = 'Dec 10, 2026';
+// schema.org ItemList of upcoming events, pointing at each event page (which carries its own Event data).
+const todayIso = new Date().toISOString().slice(0, 10);
+const upcoming = dated.filter((e) => (e.end || e.start) >= todayIso);
+const listLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Psychedelic and mental health conferences calendar',
+  url: 'https://www.mindshiftcollective.net/events/',
+  numberOfItems: upcoming.length,
+  itemListElement: upcoming.map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: `https://www.mindshiftcollective.net/events/${e.id}/`, name: e.name })),
+};
 const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${MS[m - 1]} ${dd}, ${y}`; };
 ---
-<Base title="Events" current="/events" index canonical="https://www.mindshiftcollective.net/events/" description="Psychedelic and mental health conferences, month by month. Filter by type, format and region, search, and add any event to your calendar.">
+<Base title="Psychedelic and Mental Health Conferences Calendar 2027" current="/events" index canonical="https://www.mindshiftcollective.net/events/" description="A free calendar of psychedelic and mental health conferences in 2027, month by month. Filter by type, format and region, search, and add any event to your calendar.">
+  <script type="application/ld+json" set:html={JSON.stringify(listLd)} />
   <section class="ev-hero has-sun">
     <Sunburst />
     <div class="wrap stack">

@@ -249,6 +249,26 @@
   status = 200
   force = true
 
+# Builder Series is public so it can be found in search (Nick, Dec 15).
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/builder-series"
+  to = "/builder-series"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/builder-series/*"
+  to = "/builder-series/:splat"
+  status = 200
+  force = true
+
+# IndexNow key file, so Bing and other IndexNow engines accept URL submissions (scripts/indexnow.mjs).
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/23d79c6d53c87b4eec05672a16ed36b6.txt"
+  to = "/23d79c6d53c87b4eec05672a16ed36b6.txt"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "https://www.mindshiftcollective.net/*"
   to = "/"
@@ -461,6 +481,26 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/members/nick-nowak.jpg"
   to = "/members/nick-nowak.jpg"
+  status = 200
+  force = true
+
+# Builder Series is public so it can be found in search (Nick, Dec 15).
+[[redirects]]
+  from = "https://mindshiftcollective.net/builder-series"
+  to = "/builder-series"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/builder-series/*"
+  to = "/builder-series/:splat"
+  status = 200
+  force = true
+
+# IndexNow key file, so Bing and other IndexNow engines accept URL submissions (scripts/indexnow.mjs).
+[[redirects]]
+  from = "https://mindshiftcollective.net/23d79c6d53c87b4eec05672a16ed36b6.txt"
+  to = "/23d79c6d53c87b4eec05672a16ed36b6.txt"
   status = 200
   force = true
 

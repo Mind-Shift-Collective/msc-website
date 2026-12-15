@@ -3,9 +3,31 @@ import Base from '../layouts/Base.astro';
 import sessions from '../data/builder-series.json';
 const sorted = [...sessions].sort((a, b) => b.date.localeCompare(a.date));
 const posters = sorted.filter((s) => s.image);
+const SITE = 'https://www.mindshiftcollective.net';
+const url = `${SITE}/builder-series/`;
+// schema.org EventSeries with each past session as an Event, so search engines understand the series.
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'EventSeries',
+  name: 'Builder Series',
+  url,
+  description: 'A monthly, members-only, off-the-record conversation with three people building mental health and psychedelic medicine, hosted by Mind Shift Collective on the third Tuesday of each month.',
+  organizer: { '@type': 'Organization', name: 'Mind Shift Collective', url: SITE },
+  subEvent: sorted.map((s) => ({
+    '@type': 'Event',
+    name: `Builder Series: ${s.title}`,
+    startDate: s.date,
+    description: s.summary,
+    url: `${url}#${s.slug}`,
+    ...(s.image ? { image: `${SITE}${s.image}` } : {}),
+    performer: s.speakers.map((p) => ({ '@type': 'Person', name: p.name })),
+    organizer: { '@type': 'Organization', name: 'Mind Shift Collective', url: SITE },
+  })),
+};
 const fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
-<Base title="Builder Series" current="/builder-series" description="Mind Shift Collective's monthly, members-only, off-the-record panel with the people building mental health and psychedelic medicine.">
+<Base title="Builder Series: monthly talks on psychedelic medicine" current="/builder-series" index canonical={url} description="Mind Shift Collective's monthly, members-only, off-the-record panel with the people building mental health and psychedelic medicine. See past sessions, guests and topics.">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <section style="padding-top:104px;padding-bottom:56px;">
     <div class="wrap stack-lg">
       <p class="eyebrow">Builder Series</p>
