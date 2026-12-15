@@ -229,6 +229,26 @@
   status = 200
   force = true
 
+# Approved member pages are public, so a shared card opens the member page with its preview image.
+# Add a member here once their card is approved. Sample and draft cards stay on the preview.
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/nick-nowak"
+  to = "/members/nick-nowak"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/nick-nowak/*"
+  to = "/members/nick-nowak/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/nick-nowak.jpg"
+  to = "/members/nick-nowak.jpg"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "https://www.mindshiftcollective.net/*"
   to = "/"
@@ -421,6 +441,26 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/presenter-series/*"
   to = "/presenter-series/:splat"
+  status = 200
+  force = true
+
+# Approved member pages are public, so a shared card opens the member page with its preview image.
+# Add a member here once their card is approved. Sample and draft cards stay on the preview.
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/nick-nowak"
+  to = "/members/nick-nowak"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/nick-nowak/*"
+  to = "/members/nick-nowak/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/nick-nowak.jpg"
+  to = "/members/nick-nowak.jpg"
   status = 200
   force = true
 

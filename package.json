@@ -9,7 +9,12 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/fira-sans": "^5.3.1",
     "@netlify/blobs": "^10.7.13",
-    "astro": "^7.4.12"
+    "astro": "^7.4.12",
+    "qrcode": "^1.5.4",
+    "satori": "^0.65.0",
+    "sharp": "^0.35.6"
   }
 }
