@@ -69,7 +69,8 @@ const crumbs = {
   ],
 };
 ---
-<Base title={title} current="/events" index canonical={url} description={description}>
+{/* Past events stay reachable but are noindex, so search engines focus on upcoming ones. */}
+<Base title={title} current="/events" index={!past} canonical={url} description={description}>
   {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
   <script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
   <section class="evp">

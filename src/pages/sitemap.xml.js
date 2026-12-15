@@ -1,9 +1,11 @@
 // sitemap.xml, built at deploy time so every event page is listed without hand edits.
 // Only pages that are public on the real domain during the soft launch belong here.
 import events from '../data/events.json';
+import builder from '../data/builder-series.json';
 
 const SITE = 'https://www.mindshiftcollective.net';
 const today = new Date().toISOString().slice(0, 10);
+const builderLastmod = builder.map((b) => b.date).sort().pop() || today;
 
 export function GET() {
   const pages = [
@@ -16,7 +18,11 @@ export function GET() {
     { loc: '/presenter-series/share/', lastmod: '2026-12-14' },
     { loc: '/events/psychedelic-science-2027/', lastmod: today },
     { loc: '/directory/submit/', lastmod: '2026-12-14' },
-    ...events.map((e) => ({ loc: `/events/${e.id}/`, lastmod: e.verified || today })),
+    { loc: '/builder-series/', lastmod: builderLastmod },
+    // Upcoming and undated events only. Past event pages stay up but are marked noindex.
+    ...events
+      .filter((e) => !e.start || (e.end || e.start) >= today)
+      .map((e) => ({ loc: `/events/${e.id}/`, lastmod: e.verified || today })),
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
