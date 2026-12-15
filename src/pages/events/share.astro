@@ -33,8 +33,8 @@ const feeds = [
         <div><strong>One shared calendar</strong><span>Organizers submit once and appear on every site that shows the calendar.</span></div>
       </div>
       <div class="row sh-quick" style="gap:12px 18px;align-items:center;">
-        <a class="btn sh-start" href="#build" data-umami-event="Calendar builder start" data-umami-event-from="hero">Customize your calendar</a>
-        <span class="muted sh-or">Three short steps, about a minute.</span>
+        <a class="btn sh-start" href="#build" data-umami-event="Calendar builder start" data-umami-event-from="hero">Build the calendar for your website</a>
+        <span class="muted sh-or">Three short steps. You get a code to paste onto your own site.</span>
       </div>
       <p class="muted sh-skip">In a hurry? <button type="button" class="linkish" id="quickcopy">Copy the standard code</button> (next 10 events of every type). <span id="quickstatus" role="status" aria-live="polite"></span></p>
     </div>
@@ -42,12 +42,13 @@ const feeds = [
 
   <section id="build" style="padding-top:0;padding-bottom:56px;scroll-margin-top:16px;">
     <div class="wrap sh-head">
-      <p class="eyebrow" style="margin:0;">Build your calendar</p>
-      <h2 style="font-size:clamp(26px,3vw,32px);">Three steps, and the preview updates as you go</h2>
+      <p class="eyebrow" style="margin:0;">Build the calendar for your website</p>
+      <h2 style="font-size:clamp(26px,3vw,32px);">Three steps to a calendar on your own site</h2>
+      <p class="sh-guide" style="margin:0;">Pick what to show and how it looks. The preview shows what visitors to your website will see. Then copy the code and paste it onto your site.</p>
       <ol class="sh-stepbar" aria-label="Steps">
         <li data-step="1"><a href="#step-1"><span class="sh-num">1</span>Choose your events</a></li>
         <li data-step="2"><a href="#step-2"><span class="sh-num">2</span>Match your site</a></li>
-        <li data-step="3"><a href="#step-3"><span class="sh-num">3</span>Copy and paste</a></li>
+        <li data-step="3"><a href="#step-3"><span class="sh-num">3</span>Paste onto your site</a></li>
       </ol>
     </div>
     <div class="wrap sh-grid">
@@ -86,8 +87,8 @@ const feeds = [
         </fieldset>
 
         <fieldset id="step-3" data-step="3">
-          <legend><span class="sh-num">3</span>Copy and paste</legend>
-          <p class="sh-guide">Your code is ready. Copy it, then paste it into your site where the calendar should appear. Steps for WordPress, Squarespace, Wix and others are just below.</p>
+          <legend><span class="sh-num">3</span>Paste it onto your website</legend>
+          <p class="sh-guide">Your code is ready. Copy it, then paste it into the page of your website where the calendar should appear. Steps for WordPress, Squarespace, Wix and others are just below.</p>
           <p class="sh-summary" id="summary" aria-live="polite"></p>
           <div class="pills sh-modes" role="radiogroup" aria-label="Kind of code">
             <label><input type="radio" name="mode" value="script" checked /><span>Auto-fit (recommended)</span></label>
@@ -118,7 +119,7 @@ const feeds = [
       <div class="sh-preview">
         <div class="row between" style="align-items:baseline;margin-bottom:10px;">
           <p class="eyebrow" style="margin:0;">Live preview</p>
-          <span class="muted" style="font-size:13px;">This is what your visitors see.</span>
+          <span class="muted" style="font-size:13px;">How it will look on your website.</span>
         </div>
         <div class="sh-stage" id="stage">
           <iframe id="preview" title="Preview of the embedded events calendar" src="/events/embed/?limit=10&frame=preview" scrolling="no"></iframe>
@@ -210,7 +211,7 @@ const feeds = [
       if (preview.getAttribute('src') !== src) preview.setAttribute('src', src);
       $('stage').classList.toggle('dark', o.theme === 'dark');
       status.textContent = '';
-      $('summary').textContent = 'Your calendar: ' + describe(o) + '.';
+      $('summary').textContent = 'Your website's calendar: ' + describe(o) + '.';
     }
 
     // Plain description of the chosen options, shown above the code.
