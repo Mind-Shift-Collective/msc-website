@@ -9,6 +9,15 @@ const members = allMembers.filter((m) => m.visibility !== 'internal');
 const roles = ['Founder', 'Builder', 'Clinician', 'Researcher', 'Funder', 'Consultant', 'Educator', 'Operator', 'Policy & legal', 'Other'];
 const focus = [...new Set(members.flatMap((m) => m.focus))].sort();
 const anySample = members.some((m) => m.sample);
+
+// One accent color per card, from the member's first role, so the grid reads at a glance.
+const accentFor = (m) => {
+  const r = (m.roles?.[0] || '').toLowerCase();
+  if (r.includes('founder') || r === 'builder' || r === 'educator') return '#FF4930';
+  if (r === 'clinician' || r === 'researcher') return '#62A1F8';
+  if (r === 'consultant' || r === 'operator') return '#D74339';
+  return '#752A32';
+};
 ---
 <Base title="Member directory" current="/directory" description="Meet the members of Mind Shift Collective: founders, clinicians, researchers, funders and builders in mental health and psychedelic medicine.">
   {anySample && <div class="notice">Preview: Nick and David are draft cards; the rest are sample members. Real cards appear as members are approved.</div>}
@@ -57,8 +66,8 @@ const anySample = members.some((m) => m.sample);
     <div class="wrap">
       <p id="empty" class="card hidden" style="text-align:center;">No members match those filters yet.</p>
       <div class="grid" id="cards">
-        {members.map((m) => (
-          <a class="card" href={`/members/${m.slug}`}
+        {members.map((m, i) => (
+          <a class="card mcard" href={`/members/${m.slug}`} style={`--acc:${accentFor(m)};--i:${i}`}
              data-roles={m.roles.join('|')}
              data-focus={m.focus.join('|')}
              data-text={`${m.name} ${m.city} ${m.headline} ${m.focus.join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''}`.toLowerCase()}>
@@ -76,6 +85,7 @@ const anySample = members.some((m) => m.sample);
               {m.highlights?.length ? <div><span class="muted">Work </span>{m.highlights.map((h) => h.title).join(' · ')}</div> : null}
               {m.openTo?.length ? <div><span class="muted">Open to </span>{m.openTo.join(', ')}</div> : null}
             </div>
+            <span class="mcard-go">View profile <span aria-hidden="true">→</span></span>
           </a>
         ))}
       </div>
@@ -118,4 +128,20 @@ const anySample = members.some((m) => m.sample);
       apply();
     });
   </script>
+  <style is:global>
+    .mcard { position: relative; overflow: hidden; border-color: #D6D7CF; background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 9%, #F3F3EE) 0, #F3F3EE 96px); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; animation: mcard-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
+    .mcard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--acc); }
+    .mcard .avatar { box-shadow: 0 0 0 3px #F3F3EE, 0 0 0 5px var(--acc); transition: transform .25s ease; }
+    .mcard:hover, .mcard:focus-visible { transform: translateY(-4px); box-shadow: 0 14px 30px -14px rgba(35,31,32,.35); border-color: var(--acc); }
+    .mcard:hover .avatar { transform: scale(1.06) rotate(-2deg); }
+    .mcard .chip { transition: background .2s ease; }
+    .mcard .chip.solid { background: color-mix(in srgb, var(--acc) 78%, #231F20); color: #fff; }
+    .mcard[style*="#62A1F8"] .chip.solid { background: color-mix(in srgb, var(--acc) 30%, #fff); color: #10294D; }
+    .mcard-go { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--forest); display: inline-flex; gap: 6px; align-items: center; opacity: .75; transition: opacity .2s ease; }
+    .mcard-go span { display: inline-block; transition: transform .25s ease; }
+    .mcard:hover .mcard-go { opacity: 1; }
+    .mcard:hover .mcard-go span { transform: translateX(5px); }
+    @keyframes mcard-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .mcard, .mcard .avatar, .mcard-go span { animation: none; transition: none; } .mcard:hover { transform: none; } }
+  </style>
 </Base>
