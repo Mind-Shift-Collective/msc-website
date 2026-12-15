@@ -22,10 +22,28 @@
   status = 200
   force = true
 
-# Renamed member profile (Renuka Surujnarain is now Renuka Narain).
+# Removed member profile (Renuka Narain, earlier Renuka Surujnarain): old links go to the directory.
+[[redirects]]
+  from = "/members/renuka-narain"
+  to = "/directory/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/members/renuka-narain/*"
+  to = "/directory/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/members/renuka-surujnarain"
+  to = "/directory/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/members/renuka-surujnarain/*"
-  to = "/members/renuka-narain/"
+  to = "/directory/"
   status = 301
   force = true
 

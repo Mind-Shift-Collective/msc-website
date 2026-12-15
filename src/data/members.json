@@ -73,266 +73,55 @@
     "draft": true,
     "name": "David Drapkin",
     "initials": "DD",
-    "city": "[City]",
-    "headline": "Co-founder of Mind Shift Collective. [One line on David's work]",
+    "photo": "/members/david-drapkin.jpg",
+    "city": "Israel",
+    "headline": "Founder, Therapist, Social Worker, Podcast Host, Clinical AI Architect",
     "roles": [
       "Founder",
+      "Clinician",
       "Consultant"
     ],
-    "focus": [],
-    "bio": "[Two or three sentences from David about his work in the field.]",
-    "helpWith": "[What David can help members with]",
-    "lookingFor": "[What David is looking for right now]",
+    "focus": [
+      "Tech & AI",
+      "Training"
+    ],
+    "bio": "David is a psychotherapist who has run his own private practice since 2017, seeing clients in Teaneck, NJ and Zichron Ya'akov, Israel. He co-founded Mind Shift Collective in December 2024. He also designs and tests the conversational AI behind EverKind, an emotional wellness platform, develops education on psychedelic-assisted care for healthcare professionals with the Psychedelic Education Partnership, and leads media at Marpa Minds.",
+    "helpWith": "Designing and testing conversational AI for mental health so it stays clinically sound, a therapist's view on care models and client experience, and building education and media for clinicians who are new to psychedelic-assisted care.",
+    "lookingFor": "Collaborators building clinical AI and education for psychedelic-assisted care, and guests and stories for his media work.",
     "openTo": [
       "Collaborating"
     ],
     "website": "",
-    "linkedin": "",
+    "linkedin": "https://www.linkedin.com/in/daviddrapkin/",
     "youtube": "",
     "companies": [
       {
         "name": "Mind Shift Collective",
-        "line": "A referral-based community of practice for builders in mental health and psychedelic medicine.",
+        "line": "Co-founder.",
         "website": "https://www.mindshiftcollective.net"
-      }
-    ],
-    "memberSince": "2025"
-  },
-  {
-    "slug": "renuka-narain",
-    "sample": false,
-    "draft": true,
-    "name": "Renuka Narain",
-    "initials": "RN",
-    "city": "Washington, DC and Baltimore",
-    "headline": "Clinical research and quality lead working to bring psychedelic therapy from trials to safe, affordable care.",
-    "roles": [
-      "Other",
-      "Researcher",
-      "Operator"
-    ],
-    "focus": [
-      "Research",
-      "Clinical trials",
-      "Policy"
-    ],
-    "bio": "Renuka has supported the execution and quality systems of psychedelic clinical trials at Sunstone Therapies, working alongside therapists, principal investigators and multiple sponsors. She is also a co-founder of Washington Integrative Mental Health Services (WIMHS). With her MPH training, she is focused on safe, affordable implementation of psychedelic therapy after FDA approval, and is beginning to work in state policy.",
-    "helpWith": "Operationalizing complex trial protocols, quality systems, how sponsors approach the therapeutic mechanism differently, REMS, informed consent in psychedelic-assisted therapy, and keeping patients psychologically safe through their care.",
-    "lookingFor": "Healthcare professionals who know where the system breaks and can bring that to psychedelic care, and people on the East Coast, especially near DC and Baltimore, working on what comes after FDA approval.",
-    "openTo": [
-      "Collaborating"
-    ],
-    "website": "",
-    "linkedin": "https://www.linkedin.com/in/renuka-narain-045881164/",
-    "youtube": "",
-    "companies": [
-      {
-        "name": "Washington Integrative Mental Health Services (WIMHS)",
-        "line": "A small integrative psychiatry clinic reimagining mental health care for patients and clinicians.",
-        "website": "https://www.linkedin.com/company/107396297/"
       },
       {
-        "name": "Sunstone Therapies",
-        "line": "A leading research site for psychedelic-assisted therapy clinical trials.",
+        "name": "David Drapkin LCSW LLC",
+        "line": "Psychotherapy in private practice, Teaneck, NJ and Zichron Ya'akov, Israel.",
         "website": ""
-      }
-    ],
-    "memberSince": "2026",
-    "otherRole": "Co-founder"
-  },
-  {
-    "slug": "maya-okafor",
-    "sample": true,
-    "name": "Maya Okafor",
-    "initials": "MO",
-    "city": "Denver, CO",
-    "headline": "Building integration care for veterans after ketamine treatment.",
-    "roles": [
-      "Founder"
-    ],
-    "focus": [
-      "Ketamine",
-      "Veterans"
-    ],
-    "bio": "Sample bio. Maya spent ten years in emergency medicine before starting Threshold Health, which pairs veterans with integration support in the weeks after ketamine treatment.",
-    "helpWith": "Building veteran referral networks, clinic partnerships, and measuring outcomes after treatment.",
-    "lookingFor": "Clinics in the Southeast to pilot with, and a payer advisor.",
-    "openTo": [
-      "Collaborating",
-      "Speaking"
-    ],
-    "website": "",
-    "linkedin": "",
-    "youtube": "",
-    "companies": [
+      },
       {
-        "name": "Threshold Health",
-        "line": "Integration support for veterans after ketamine treatment.",
+        "name": "EverKind",
+        "line": "Conversational AI designer for an emotional wellness platform.",
         "website": ""
-      }
-    ],
-    "memberSince": "2025"
-  },
-  {
-    "slug": "daniel-reyes",
-    "sample": true,
-    "name": "Daniel Reyes",
-    "initials": "DR",
-    "city": "New York, NY",
-    "headline": "Psychiatrist and researcher studying psilocybin for depression.",
-    "roles": [
-      "Clinician",
-      "Researcher"
-    ],
-    "focus": [
-      "Psilocybin",
-      "Research"
-    ],
-    "bio": "Sample bio.",
-    "helpWith": "Study design and clinical protocols.",
-    "lookingFor": "Real-world outcomes data partners.",
-    "openTo": [
-      "Advising"
-    ],
-    "website": "",
-    "linkedin": "",
-    "youtube": "",
-    "companies": [
+      },
       {
-        "name": "Northbound Research",
-        "line": "Psychedelic clinical research.",
+        "name": "Psychedelic Education Partnership",
+        "line": "Independent consultant on education for healthcare professionals.",
         "website": ""
-      }
-    ],
-    "memberSince": "2025"
-  },
-  {
-    "slug": "priya-natarajan",
-    "sample": true,
-    "name": "Priya Natarajan",
-    "initials": "PN",
-    "city": "London, UK",
-    "headline": "Early-stage investor in mental health infrastructure.",
-    "roles": [
-      "Funder"
-    ],
-    "focus": [
-      "Tech & AI",
-      "Payers"
-    ],
-    "bio": "Sample bio.",
-    "helpWith": "Fundraising strategy and investor introductions.",
-    "lookingFor": "Founders building measurement and care infrastructure.",
-    "openTo": [
-      "Investing"
-    ],
-    "website": "",
-    "linkedin": "",
-    "youtube": "",
-    "companies": [
+      },
       {
-        "name": "Open Field Capital",
-        "line": "Early-stage fund.",
+        "name": "Marpa Minds",
+        "line": "Head of Media.",
         "website": ""
       }
     ],
-    "memberSince": "2025"
-  },
-  {
-    "slug": "tom-lindqvist",
-    "sample": true,
-    "name": "Tom Lindqvist",
-    "initials": "TL",
-    "city": "Asheville, NC",
-    "headline": "Helps clinics through state licensing and payer contracts.",
-    "roles": [
-      "Consultant"
-    ],
-    "focus": [
-      "Policy",
-      "Payers"
-    ],
-    "bio": "Sample bio.",
-    "helpWith": "Licensing, payer contracting, compliance.",
-    "lookingFor": "Clinics with outcomes data willing to share it.",
-    "openTo": [
-      "Advising",
-      "Hiring"
-    ],
-    "website": "",
-    "linkedin": "",
-    "youtube": "",
-    "companies": [
-      {
-        "name": "Lattice Policy Group",
-        "line": "Regulatory and payer consulting.",
-        "website": ""
-      }
-    ],
-    "memberSince": "2025"
-  },
-  {
-    "slug": "ana-sofia-duarte",
-    "sample": true,
-    "name": "Ana Sofia Duarte",
-    "initials": "AD",
-    "city": "Lisbon, Portugal",
-    "headline": "Trains facilitators in trauma-informed group care.",
-    "roles": [
-      "Educator"
-    ],
-    "focus": [
-      "Training",
-      "Psilocybin"
-    ],
-    "bio": "Sample bio.",
-    "helpWith": "Facilitator training and curriculum design.",
-    "lookingFor": "Partners to host a pilot cohort in the US.",
-    "openTo": [
-      "Speaking"
-    ],
-    "website": "",
-    "linkedin": "",
-    "youtube": "",
-    "companies": [
-      {
-        "name": "Kinship Training Institute",
-        "line": "Facilitator training.",
-        "website": ""
-      }
-    ],
-    "memberSince": "2026"
-  },
-  {
-    "slug": "rosa-delgado",
-    "sample": true,
-    "name": "Rosa Delgado",
-    "initials": "RD",
-    "city": "Albuquerque, NM",
-    "headline": "Integration coach and community organizer.",
-    "roles": [
-      "Other"
-    ],
-    "otherRole": "Integration coach",
-    "focus": [
-      "Training"
-    ],
-    "bio": "Sample bio.",
-    "helpWith": "Community-based integration circles.",
-    "lookingFor": "Clinicians who refer to integration support.",
-    "openTo": [
-      "Collaborating"
-    ],
-    "website": "",
-    "linkedin": "",
-    "youtube": "",
-    "companies": [
-      {
-        "name": "Clearwater Integration Co.",
-        "line": "Integration support.",
-        "website": ""
-      }
-    ],
-    "memberSince": "2026"
+    "memberSince": "2025",
+    "credentials": "LCSW"
   }
 ]
