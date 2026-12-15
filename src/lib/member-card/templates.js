@@ -81,28 +81,40 @@ const fieldguide = {
       img(d.logo, { width: 170, height: 37 }), h('div', { fontSize: 18, color: MUTED }, d.url))),
 };
 
-/* 2. Baseball card: a black-label collector's card. */
+/* 2. Baseball card: a black-label collector's card, with a round photo like a profile picture. */
 const baseball = {
   name: 'Baseball card',
-  card: (d) => h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: INK, fontFamily: 'DM Sans', color: GROUND },
-    abs(30, 30, 1020, { height: 1290, border: `1.5px solid ${ORANGE}`, borderRadius: 18 }),
-    abs(70, 80, 920, { justifyContent: 'space-between', alignItems: 'center' }, eyebrow('Mind Shift Collective', GROUND), eyebrow(d.m.memberSince ? `Member since ${d.m.memberSince}` : 'Member', ORANGE)),
-    abs(116, 80, 920, { height: 820, borderRadius: 10, overflow: 'hidden', border: `1.5px solid ${GROUND}` }, face(d, 920, 820)),
-    abs(80, 820, 150, { height: 150, display: 'none' }),
-    abs(820, 80, 640, { background: GROUND, borderRadius: '0 10px 0 10px', padding: '26px 34px', flexDirection: 'column' },
-      display(d.m.name, nameSize(d.m.name, 70, 56), INK),
-      h('div', { display: 'flex', marginTop: 10, fontFamily: 'Fira Sans', fontSize: 20, letterSpacing: 3.6, color: RUST }, caps(d.roles.join(' · ')))),
-    abs(810, 820, 170, { height: 170, borderRadius: 170, background: INK, border: `3px solid ${ORANGE}`, alignItems: 'center', justifyContent: 'center' },
-      img(d.markLight, { width: 108, height: 86 })),
-    abs(1010, 80, 920, { borderTop: `1.5px solid ${GROUND}`, borderBottom: `1.5px solid ${GROUND}` },
-      ...[['Home', d.m.city], ['Position', d.roles[0]], ['Since', d.m.memberSince]].map(([k, v], i) =>
-        h('div', { display: 'flex', flexDirection: 'column', gap: 6, width: [380, 320, 220][i], padding: '18px 0 18px 22px', borderLeft: i ? `1px solid ${INK2}` : 'none' },
-          eyebrow(k, ORANGE, 15), display(v || '', 32, GROUND)))),
-    abs(1140, 80, 920, { flexDirection: 'column', gap: 10 },
-      eyebrow('Specialties', ONDARK2, 15), h('div', { fontSize: 24, color: GROUND }, listOf(d.m.focus, 5))),
-    abs(1250, 80, 920, { justifyContent: 'space-between', alignItems: 'center' },
-      d.m.headline ? h('div', { fontFamily: 'Fira Sans', fontWeight: 300, fontSize: 22, color: PALE, width: 560 }, d.m.headline) : h('div', {}, ''),
-      h('div', { fontSize: 15, color: ONDARK2, whiteSpace: 'nowrap', flexShrink: 0 }, d.url))),
+  card: (d) => {
+    const stats = [['Home', d.m.city], ['Position', d.roles[0]], ['Credentials', d.m.credentials], ['Member since', d.m.memberSince]].filter(([, v]) => v);
+    return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: INK, fontFamily: 'DM Sans', color: GROUND },
+      abs(30, 30, 1020, { height: 1290, border: `1.5px solid ${ORANGE}`, borderRadius: 18 }),
+      abs(70, 80, 920, { justifyContent: 'space-between', alignItems: 'center' }, eyebrow('Mind Shift Collective', GROUND), eyebrow('Member card', ORANGE)),
+      // Round photo: orange ring, a thin ink gap, then the photo.
+      abs(130, 80, 520, { height: 520, borderRadius: 520, background: ORANGE }),
+      abs(138, 88, 504, { height: 504, borderRadius: 504, background: INK }),
+      abs(146, 96, 488, { height: 488, borderRadius: 488, overflow: 'hidden' }, face(d, 488, 488)),
+      abs(490, 470, 150, { height: 150, borderRadius: 150, background: INK, border: `3px solid ${ORANGE}`, alignItems: 'center', justifyContent: 'center' },
+        img(d.markLight, { width: 96, height: 77 })),
+      // Stats beside the photo.
+      abs(146, 680, 320, { flexDirection: 'column' },
+        ...stats.map(([k, v], i) => h('div', { display: 'flex', flexDirection: 'column', gap: 6, padding: '26px 0', borderTop: i ? `1px solid ${INK2}` : 'none' },
+          eyebrow(k, ORANGE, 15), display(v, 34, GROUND)))),
+      abs(690, 80, 920, { flexDirection: 'column' },
+        display(d.m.name, nameSize(d.m.name, 104, 84), GROUND),
+        h('div', { display: 'flex', marginTop: 14, fontFamily: 'Fira Sans', fontSize: 22, letterSpacing: 4, color: ORANGE }, caps(d.roles.join(' · ')))),
+      rule(868, 80, 920, INK2),
+      abs(896, 80, 920, { flexDirection: 'column', gap: 14 },
+        eyebrow('Specialties', ONDARK2, 15),
+        h('div', { display: 'flex', flexWrap: 'wrap', gap: 10 },
+          ...(d.m.focus || []).slice(0, 8).map((f) => h('div', { display: 'flex', fontSize: 22, color: GROUND, border: `1.5px solid ${INK2}`, borderRadius: 40, padding: '8px 20px' }, f)))),
+      d.m.openTo?.length ? abs(1030, 80, 920, { flexDirection: 'column', gap: 8 },
+        eyebrow('Open to', ONDARK2, 15), h('div', { fontSize: 24, color: GROUND }, listOf(d.m.openTo))) : null,
+      d.m.headline ? abs(1140, 80, 920, { borderLeft: `3px solid ${ORANGE}`, paddingLeft: 18 },
+        h('div', { fontFamily: 'Fira Sans', fontWeight: 300, fontSize: 30, lineHeight: 1.25, color: PALE, width: 880 }, d.m.headline)) : null,
+      abs(1258, 80, 920, { justifyContent: 'space-between', alignItems: 'center' },
+        img(d.logoLight, { width: 170, height: 37 }),
+        h('div', { fontSize: 17, color: ONDARK2, whiteSpace: 'nowrap' }, d.url)));
+  },
 };
 
 /* 3. Backstage pass: a laminated credential on a lanyard. */
