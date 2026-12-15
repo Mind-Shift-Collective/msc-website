@@ -219,27 +219,30 @@ const og = (d) => h('div', { width: '100%', height: '100%', display: 'flex', pos
     h('div', { fontSize: 20, color: MUTED, marginTop: 30 }, d.m.city ? `${d.roles.join(', ')} · ${d.m.city}` : d.roles.join(', '))));
 
 /* LinkedIn banner (1584x396): the member's own line and work up front, MSC only as a small credit.
-   LinkedIn puts the profile photo over the lower left, so the text starts at x=540. */
+   LinkedIn covers the lower left with the profile photo and crops the sides and edges on phones,
+   so everything sits in a safe area from x=560 to x=1360 and y=70 to y=320. */
 const domainOf = (u) => (u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
 export function BANNER(d, theme = 'light') {
   const dark = theme === 'dark';
   const bg = dark ? INK : GROUND, fg = dark ? GROUND : INK, soft = dark ? ONDARK2 : MUTED, line = dark ? INK2 : '#B9BAB3';
   const lead = d.m.headline || d.m.name;
-  const size = lead.length > 80 ? 44 : 54;
+  const size = lead.length > 100 ? 32 : lead.length > 70 ? 38 : 46;
   const site = domainOf(d.m.website);
   const top = [d.roles.join(' · '), d.m.city].filter(Boolean).join('  ·  ');
+  const L = 560, W = 800;
   return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: bg, fontFamily: 'DM Sans', color: fg, overflow: 'hidden' },
     abs(-150, -170, 820, { height: 654, opacity: dark ? 0.1 : 0.13 }, img(dark ? d.markBigLight : d.markBig, { width: 820, height: 654 })),
     abs(0, 0, 1584, { height: 6, background: ORANGE }),
-    abs(72, 540, 980, { justifyContent: 'space-between', alignItems: 'center' },
-      eyebrow(top, ORANGE, 17),
-      site ? h('div', { fontSize: 20, color: soft, whiteSpace: 'nowrap' }, site) : null),
-    abs(112, 540, 980, {}, display(lead, size, fg, { lineHeight: 1.12 })),
-    abs(256, 540, 980, { flexWrap: 'wrap', gap: 10 },
-      ...(d.m.focus || []).slice(0, 6).map((f) => h('div', { display: 'flex', fontSize: 19, color: fg, border: `1.5px solid ${line}`, borderRadius: 40, padding: '6px 16px' }, f))),
-    abs(346, 540, 980, { justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
-      img(dark ? d.markLight : d.mark, { width: 26, height: 21 }),
-      h('div', { fontSize: 14, letterSpacing: 1.4, color: soft }, 'Powered by Mind Shift Collective')));
+    abs(64, L, W, { height: 268, flexDirection: 'column', justifyContent: 'center', gap: 16 },
+      eyebrow(top, ORANGE, 16),
+      display(lead, size, fg, { lineHeight: 1.12 }),
+      h('div', { display: 'flex', flexWrap: 'wrap', gap: 8, height: 38, overflow: 'hidden' },
+        ...(d.m.focus || []).slice(0, 5).map((f) => h('div', { display: 'flex', fontSize: 17, color: fg, border: `1.5px solid ${line}`, borderRadius: 40, padding: '5px 14px' }, f))),
+      h('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: W },
+        site ? h('div', { fontSize: 19, color: fg, fontWeight: 500 }, site) : h('div', {}, ''),
+        h('div', { display: 'flex', alignItems: 'center', gap: 8 },
+          img(dark ? d.markLight : d.mark, { width: 22, height: 18 }),
+          h('div', { fontSize: 13, letterSpacing: 1.2, color: soft }, 'Powered by Mind Shift Collective')))));
 }
 
 export const STYLES = { fieldguide, baseball, backstage, whimsy, rx };
