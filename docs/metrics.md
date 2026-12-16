@@ -13,6 +13,7 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 |---|---|---|
 | Directory member open | member | A card on /directory |
 | Directory add listing | kind (person, company, update) | Buttons on /directory |
+| Directory form shared | via (gmail, email-app) | "Email with Gmail" and "Other email app" in the Share this form box on /directory/submit/ |
 | Member link | member, link (linkedin, website, company, highlight, other) | A member page |
 | Member intro request | member, from (directory or profile) | "Request an introduction" opened on a directory card or member page |
 | Member intro sent | member, from | The introduction request form was sent (goes to hello@ as "[MSC Directory] Introduction request") |

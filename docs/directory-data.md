@@ -54,7 +54,7 @@ Visibility: **private** means MSC only, never shown on the site.
 | company_website | url | yes if a company is listed | | public if in show_links / company_show |
 | company_logo | image file (5 MB) | no | JPG, PNG, WebP, SVG | public only if company_show has Logo |
 | roles[] | enum list, 1 to 3 | yes | Founder, Builder, Clinician, Therapist, Researcher, Funder, Consultant, Educator, Operator, Policy & legal, Pharma & drug development, Media, Other | public |
-| role_other | string (40) | if Other | | public |
+| role_other | string (40) | if Other | free text; never shown on the card. Reviewed to decide which roles to add to the list | private |
 | modalities[] | enum list | no | Ketamine, Esketamine (Spravato), Psilocybin, MDMA, Ibogaine, 5-MeO-DMT, LSD, Non-drug and breathwork, Not modality specific | public |
 | expertise[] | enum list, 1 to 5 | yes | Clinical care, Integration, Research, Clinical trials, Drug development, Clinic operations, Payers, Compounding, Regulatory, Policy, Training, Tech & AI, Investing, Fundraising, Marketing & growth, Veterans, Harm reduction, Indigenous & traditional practice | public |
 | headline | string (120) | yes | | public |
@@ -98,7 +98,8 @@ information" panel right above them.
 | company_visibility | enum | yes | internal, external | private |
 | company_show[] | enum list | no, all unticked by default | Logo, Website, Description and what it offers, Links to the members who work there | private |
 | consent_company_listing | "I consent" (hidden) | yes | sent with the authority box below, which now covers listing the name and ticked items | private |
-| consent_company_authorized | "yes" | yes | can make decisions for the organization, wants it included, agrees to the Company Listing Consent terms | private |
+| consent_company_represent | "yes" | yes | "Yes, I'm able to represent this organization" and share these details for its listing | private |
+| consent_company_authorized | "yes" | yes | wants the organization listed with the items ticked and agrees to the Company Listing Consent terms (which include authority) | private |
 | company_quick_file, company_quick_note | PDF, Word or PowerPoint (5 MB), string (500) | company quick path: website or file | sent only when "A company only" plus "Just send your website or deck" | **private** (file never published) |
 | company_signature | string (120) | yes | typed full name | private |
 | company_signed_date, company_terms_version | date, "2026-11-15" | hidden | | private |
