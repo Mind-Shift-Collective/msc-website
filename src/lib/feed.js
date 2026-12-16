@@ -15,7 +15,10 @@ export const typeBySlug = (slug) => TYPES.find((t) => t.slug === slug);
 export const typeLabel = (value) => TYPES.find((t) => t.value === value)?.label || value;
 export const typeSlug = (value) => TYPES.find((t) => t.value === value)?.slug || '';
 
-export const REGION_ORDER = ['United States', 'Canada', 'Europe', 'Latin America', 'Asia-Pacific', 'Africa', 'Online'];
+export const REGION_ORDER = ['United States', 'Canada', 'Europe', 'Israel', 'Latin America', 'Asia-Pacific', 'Africa', 'Online'];
+// Regions offered in the filters even when no event is listed there yet.
+export const ALWAYS_REGIONS = ['Israel'];
+export const regionsFor = (events) => REGION_ORDER.filter((r) => ALWAYS_REGIONS.includes(r) || events.some((e) => e.region === r));
 export const FORMATS = ['In person', 'Online', 'Hybrid'];
 
 export const eventUrl = (e) => `${SITE}/events/${e.id}/`;

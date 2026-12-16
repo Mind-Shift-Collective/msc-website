@@ -7,9 +7,9 @@ import Base from '../../layouts/Base.astro';
 import Sunburst from '../../components/Sunburst.astro';
 import events from '../../data/events.json';
 import { AUDIENCES } from '../../lib/audiences.js';
-import { SITE, TYPES, REGION_ORDER, FORMATS } from '../../lib/feed.js';
+import { SITE, TYPES, FORMATS, regionsFor } from '../../lib/feed.js';
 
-const REGIONS = REGION_ORDER.filter((r) => events.some((e) => e.region === r));
+const REGIONS = regionsFor(events);
 const url = `${SITE}/events/share/`;
 const ics = `${SITE}/events/calendar.ics`;
 const webcal = (u) => u.replace(/^https:/, 'webcal:');

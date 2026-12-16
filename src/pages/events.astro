@@ -6,6 +6,7 @@ import EventActions from '../components/EventActions.astro';
 import events from '../data/events.json';
 import { fmtRange } from '../lib/dates.js';
 import { AUDIENCES, audiencesFor } from '../lib/audiences.js';
+import { regionsFor } from '../lib/feed.js';
 
 const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -31,7 +32,7 @@ const CATS = ['Psychedelic', 'Psychedelic + mental health', 'Mental & behavioral
 const catLabel = (c) => ({ 'Psychedelic + mental health': 'Psychedelic & Mental Health', 'Mental & behavioral health': 'Mental & Behavioral Health' }[c] || c);
 const audKey = (e) => audiencesFor(e).join('|');
 const catClass = (c) => ({ 'Psychedelic': 'c-psy', 'Psychedelic + mental health': 'c-mix', 'Mental & behavioral health': 'c-mh' }[c] || 'c-mh');
-const REGIONS = ['United States', 'Canada', 'Europe', 'Latin America', 'Asia-Pacific', 'Africa', 'Online'].filter((r) => events.some((e) => e.region === r));
+const REGIONS = regionsFor(events);
 const shortDate = (e) => {
   const [, sm, sd] = e.start.split('-').map(Number);
   const [, em, ed] = e.end.split('-').map(Number);
@@ -58,7 +59,7 @@ const calDetails = (e) => [e.focus, e.website].filter(Boolean).join('\n\n');
 const gcal = (e) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: e.name, dates: `${e.start.replaceAll('-', '')}/${dayAfter(e.end || e.start).replaceAll('-', '')}`, details: calDetails(e), location: e.city || '' }).toString().replace('%2F', '/');
 const outlook = (e) => 'https://outlook.live.com/calendar/0/action/compose?' + new URLSearchParams({ subject: e.name, startdt: e.start, enddt: dayAfter(e.end || e.start), allday: 'true', body: calDetails(e), location: e.city || '' });
 const searchText = (e) => [e.name, e.org, e.city, e.region, e.topic, e.focus, e.audience, e.category, e.group, e.format].join(' ').toLowerCase();
-const updated = 'Dec 10, 2026';
+const updated = 'Dec 16, 2026';
 // schema.org ItemList of upcoming events, pointing at each event page (which carries its own Event data).
 const todayIso = new Date().toISOString().slice(0, 10);
 const upcoming = dated.filter((e) => (e.end || e.start) >= todayIso);

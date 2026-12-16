@@ -1967,5 +1967,58 @@
   "imageAlt": "Psyched at Davos logo: two hands shaking between mushrooms and a molecule diagram, above the words Connecting Psychedelic Innovators",
   "imageWidth": 600,
   "imageHeight": 574
+ },
+ {
+  "id": "canada-psychedelic-week-2027",
+  "name": "Canada Psychedelic Week",
+  "category": "Psychedelic",
+  "topic": "Psychedelic Science, Community, Business & Policy",
+  "org": "Psychedelic Association of Canada, with Bizdelics",
+  "start": "2027-02-08",
+  "end": "2027-02-14",
+  "dateNote": "Online conference on Feb 8, 9, 11 and 12, with an Integration Day on Feb 10. Community-led in-person events run in cities across Canada from Feb 8 to 14.",
+  "city": "Online + community events across Canada",
+  "region": "Canada",
+  "venue": "Online, plus local events organized by community members",
+  "format": "Hybrid",
+  "group": "",
+  "focus": "The future of psychedelics in Canada",
+  "about": "A national week of online talks and community-led events on the future of psychedelics in Canada, rooted in Montreal. The online days follow four themes: science, medicine and research; community, healing and wisdom keepers; business, policy and innovation; and co-creating the future. Speakers are still to be announced, and scholarships offer a free pass to the online conference.",
+  "audience": "Researchers, clinicians, advocates, Indigenous wisdom keepers, entrepreneurs and community members",
+  "price": "$30 a day or $99 for all four online days; until Dec 31, $21 a day or $69 for all four with code EARLYBIRD",
+  "free": false,
+  "website": "https://canadapsychedelicweek.com/",
+  "pick": false,
+  "deadlines": [
+   {
+    "label": "Early bird ($69 for all four days) ends",
+    "date": "Dec 31, 2026"
+   }
+  ],
+  "going": []
+ },
+ {
+  "id": "expanding-consciousness-womens-psychedelic-conference-2026",
+  "name": "Expanding Consciousness (Marhivot Todaa): Women's Psychedelic Conference",
+  "category": "Psychedelic",
+  "topic": "Women and Psychedelics",
+  "org": "Marhivot Todaa (Expanding Consciousness), supported by the Psychedelic Women Network, MAPS Israel, Jewish Healing Society, Psycircle and Israelis for Ibogaine",
+  "start": "2026-12-18",
+  "end": "2026-12-18",
+  "dateNote": "9 AM to 3 PM Israel time. Held in Hebrew.",
+  "city": "Bnei Brak (Ramat Gan border), Israel",
+  "region": "Israel",
+  "venue": "My Campus conference hall, Lehi 21",
+  "format": "In person",
+  "group": "",
+  "focus": "Where psychedelics, consciousness and women's experience meet",
+  "about": "Israel's first women's psychedelic conference, now in its second year, bringing together scientific, experiential and spiritual content on psychedelic care, research and personal experience. Open to all genders, with no prior knowledge needed. Co-founded by Tali Avron, Dana Bar-Zvi and Dr. Yana Lechtman.",
+  "audience": "Professionals in women's health and psychedelic care, and the general public",
+  "price": "Tickets through the organizers' ticket page; the organizers offer help for anyone who needs financial support to attend",
+  "free": false,
+  "website": "https://www.marhivottodaa.org/",
+  "pick": false,
+  "deadlines": [],
+  "going": []
  }
 ]
