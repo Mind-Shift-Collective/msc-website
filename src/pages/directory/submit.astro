@@ -184,7 +184,7 @@ const guidelinesUrl = '/community-guidelines';
             <small class="ds-hint" id="q-cv-msg">Kept private. Used only to draft your listing.</small>
           </div>
           <div class="field"><label for="q-note">Anything to highlight <small>(optional)</small></label><textarea id="q-note" name="quick_note" rows="2" maxlength="500"></textarea></div>
-          <div class="field"><label for="q-video">Video intro <small>(optional, a link)</small></label><input id="q-video" name="video_intro_url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="Google Drive, Dropbox, Loom or YouTube link" data-url data-video /><small class="ds-hint">60 to 90 seconds on your phone works well. We post it as an unlisted video on the Mind Shift Collective YouTube channel, so it shows on your page but not in YouTube search.</small></div>
+          <div class="field"><label for="q-video">Video intro <small>(optional, a link)</small></label><input id="q-video" name="video_intro_url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="Google Drive, Dropbox, Loom or YouTube link" data-url data-video /><small class="ds-hint">Not required: leave it blank and add one later from your member kit. 60 to 90 seconds on your phone works well. We post it as an unlisted video on the Mind Shift Collective YouTube channel, so it shows on your page but not in YouTube search.</small></div>
           <label class="check ds-vidok"><input type="checkbox" name="consent_video" value="I consent" id="q-video-ok" /> <span>Mind Shift Collective may post this video, unlisted, on its YouTube channel and show it on my page and member kit.</span></label>
         </div>
         </div>
@@ -375,6 +375,7 @@ const guidelinesUrl = '/community-guidelines';
         <div class="ds-step" data-step="video" data-name="Video intro">
         <div class="ds-group" data-show="full">
         <h2 class="ds-h" id="video"><span></span> Video intro <small class="ds-opt">Optional</small></h2>
+        <p class="ds-later"><strong>Not ready? Skip it.</strong> Your listing goes in without a video, and you can add one any time from your member kit.</p>
         <div class="ds-vid">
           <span class="ds-vid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
           <div class="stack" style="gap:6px;">
@@ -384,7 +385,6 @@ const guidelinesUrl = '/community-guidelines';
         </div>
         <div class="field"><label for="d-video">Link to your video</label><input id="d-video" name="video_intro_url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="Google Drive, Dropbox, Loom or YouTube link" data-url data-video /><small class="ds-hint">Set the link so anyone who has it can view it. Video files are too large to upload here.</small></div>
         <label class="check ds-vidok"><input type="checkbox" name="consent_video" value="I consent" id="d-video-ok" /> <span>Mind Shift Collective may post this video, unlisted, on its YouTube channel and show it on my page and member kit.</span></label>
-        <p class="ds-hint" style="margin:0;">No video yet? Skip this. You can send one later with Update.</p>
         </div>
         </div>
 
@@ -444,7 +444,7 @@ const guidelinesUrl = '/community-guidelines';
         <div class="o-errors" id="d-errors" role="alert" hidden></div>
         <div class="ds-nav" id="d-nav" hidden>
           <button type="button" class="btn ghost" id="d-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
-          <button type="button" class="btn" id="d-next">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button type="button" class="btn" id="d-next"><span id="d-next-t">Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </div>
       </form>
       <button type="button" class="ds-peek" id="ds-peek" aria-haspopup="dialog" aria-controls="ds-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>See your card</button>
@@ -730,6 +730,12 @@ const guidelinesUrl = '/community-guidelines';
     const steps = [...form.querySelectorAll<HTMLElement>('.ds-step')];
     let curStep = steps[0];
     const liveSteps = () => steps.filter((st) => st.dataset.step === 'review' || [...st.querySelectorAll<HTMLInputElement>('input,select,textarea')].some((f) => !f.disabled && f.type !== 'hidden'));
+    // On the video step with no link, Next reads "Skip for now", so a missing video never feels like a blocker.
+    function nextLabel() {
+      const v = $('d-video') as HTMLInputElement;
+      const skip = curStep?.dataset.step === 'video' && !v.disabled && !v.value.trim();
+      $('d-next-t').textContent = skip ? 'Skip for now' : 'Next';
+    }
     function syncSteps() {
       const vis = liveSteps();
       if (!vis.includes(curStep)) curStep = steps.slice(0, steps.indexOf(curStep) + 1).reverse().find((st) => vis.includes(st)) || vis[0];
@@ -752,6 +758,7 @@ const guidelinesUrl = '/community-guidelines';
       ($('d-prog-fill') as unknown as HTMLElement).style.width = `${Math.round(((i + 1) / vis.length) * 100)}%`;
       ($('d-back') as unknown as HTMLElement).classList.toggle('is-gone', i === 0);
       ($('d-next') as unknown as HTMLElement).hidden = i === vis.length - 1;
+      nextLabel();
       if (curStep.dataset.step === 'review') buildReview(vis);
     }
     function go(st: HTMLElement, focus = true) {
@@ -820,7 +827,7 @@ const guidelinesUrl = '/community-guidelines';
         edit.addEventListener('click', () => go(st));
         head.append(h, edit);
         const dl = document.createElement('dl');
-        if (!rows.length) { const p = document.createElement('p'); p.className = 'ds-hint'; p.textContent = 'Nothing added. That is fine for this step.'; dl.append(p); }
+        if (!rows.length) { const p = document.createElement('p'); p.className = 'ds-hint'; p.textContent = st.dataset.step === 'video' ? 'No video yet. You can add one later from your member kit.' : 'Nothing added. That is fine for this step.'; dl.append(p); }
         for (const [k, v] of rows) { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); }
         sec.append(head, dl);
         box.append(sec);
@@ -905,6 +912,7 @@ const guidelinesUrl = '/community-guidelines';
       go(vis[vis.indexOf(curStep) + 1] || curStep);
     };
     $('d-next').addEventListener('click', nextStep);
+    $('d-video').addEventListener('input', nextLabel);
     $('d-back').addEventListener('click', () => { hideErr(); const vis = liveSteps(); go(vis[vis.indexOf(curStep) - 1] || vis[0]); });
     form.addEventListener('submit', (ev) => {
       const vis = liveSteps();
@@ -1062,6 +1070,8 @@ const guidelinesUrl = '/community-guidelines';
     .ds-review :global(dd) { margin: 0; overflow-wrap: anywhere; }
     .ds-review :global(dl > p) { grid-column: 1 / -1; margin: 0; }
     @media (max-width: 560px) { .ds-review :global(dl) { grid-template-columns: 1fr; } .ds-review :global(dd) { margin-bottom: 6px; } }
+    .ds-later { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--tint, #EAEBE4); border: 1px solid var(--line-2); font-size: 15px; color: var(--ink-2); }
+    .ds-later strong { color: var(--ink); }
     .ds-opt { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; }
     .ds-vid { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 12px; background: linear-gradient(135deg, #FFF4F1, #F3EEF0); border: 1px solid #F1D5CF; }
     .ds-vid-play { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: linear-gradient(135deg, #FF4930, #752A32); }
