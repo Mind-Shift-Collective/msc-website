@@ -9,9 +9,11 @@
 //
 // Click counts: give that element data-event-id, data-event-name and data-event-from,
 // and each link or button you want counted a data-click value (page, website, going,
-// calendar, details). Counts go to Umami as custom events, one name per kind of
+// calendar, details; full list in ClickTracker.astro). Counts go to Umami as custom events, one name per kind of
 // click, with the conference as a property. No cookies, nothing about the visitor.
+import ClickTracker from './ClickTracker.astro';
 ---
+<ClickTracker />
 <!-- "I'm going": one form, moved under whichever event's button was tapped. -->
 <form id="going-form" class="going-form hidden" name="event-going" method="POST" action="/thank-you?f=going" data-netlify="true" netlify-honeypot="going_website">
   <input type="hidden" name="form-name" value="event-going" />
@@ -53,15 +55,8 @@
 <script>
   const $$ = (s) => [...document.querySelectorAll(s)];
 
-  // Per-conference click counts in Umami. Runs after each button's own handler,
-  // so "details" can count only opens and "going" can skip people already going.
-  const CLICK_NAMES: Record<string, string> = {
-    page: 'Conference page',
-    website: 'Conference website',
-    going: "Conference I'm going",
-    calendar: 'Conference add to calendar',
-    details: 'Conference details',
-  };
+  // Click counts live in ClickTracker.astro. The going signup is counted here,
+  // because only this script knows the form went through.
   const track = (name: string, data: Record<string, string>) => {
     try { (window as any).umami?.track(name, data); } catch {}
   };
@@ -69,18 +64,6 @@
     conference: box.dataset.eventName || '',
     id: box.dataset.eventId || '',
     from: box.dataset.eventFrom || '',
-  });
-  document.addEventListener('click', (ev) => {
-    const el = (ev.target as Element).closest('[data-click]') as HTMLElement | null;
-    const box = el?.closest('[data-event-id]') as HTMLElement | null;
-    if (!el || !box) return;
-    const kind = el.dataset.click!;
-    if (kind === 'details' && el.getAttribute('aria-expanded') !== 'true') return;
-    if (kind === 'going' && el.classList.contains('is-going')) return;
-    const data: Record<string, string> = eventData(box);
-    if (kind === 'calendar') data.calendar = el.dataset.cal || '';
-    if (kind === 'website') data.affiliate = el.dataset.affiliate || 'no';
-    track(CLICK_NAMES[kind] || `Conference ${kind}`, data);
   });
 
   // Add to calendar: build an .ics file in the browser.

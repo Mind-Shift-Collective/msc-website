@@ -321,7 +321,17 @@ const yearOf = (e) => (e.start && !e.name.includes(e.start.slice(0, 4)) ? ` (${e
         const m = document.getElementById('o-filemsg') as HTMLElement;
         m.textContent = 'Those files are over 8 MB in total. Please send smaller versions, or email them to hello@mindshiftcollective.net.';
         m.style.color = 'var(--red, #D74339)';
+        return;
       }
+      // Umami: count the send, with the listing it's about (or the site of a new event's link).
+      const mode = modes.find((r) => r.checked)?.dataset.mode || 'update';
+      const opt = sel.selectedOptions[0];
+      const data: Record<string, string> = { mode };
+      if (mode === 'update' && opt && !opt.value.startsWith('__')) { data.conference = opt.value; data.id = opt.dataset.id || ''; }
+      if (!qLink.disabled && qLink.value) { try { data.site = new URL(qLink.value).hostname.replace(/^www\./, ''); } catch {} }
+      const correct = form.querySelector('input[name="Listing correct"]:checked') as HTMLInputElement | null;
+      if (correct) data.listing = correct.value;
+      try { (window as any).umami?.track('Organizer form sent', data); } catch {}
     });
   </script>
   <style>

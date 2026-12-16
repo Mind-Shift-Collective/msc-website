@@ -45,11 +45,11 @@ const url = `${SITE}/events/badge/`;
           <select id="bd-event">
             <option value="">The full events calendar</option>
             <optgroup label="Upcoming and to be announced">
-              {upcoming.map((e) => <option value={e.id}>{e.name}{yearOf(e)}</option>)}
+              {upcoming.map((e) => <option value={e.id} data-name={e.name}>{e.name}{yearOf(e)}</option>)}
             </optgroup>
             {past.length > 0 && (
               <optgroup label="Past">
-                {past.map((e) => <option value={e.id}>{e.name}{yearOf(e)}</option>)}
+                {past.map((e) => <option value={e.id} data-name={e.name}>{e.name}{yearOf(e)}</option>)}
               </optgroup>
             )}
           </select>
@@ -135,8 +135,14 @@ const url = `${SITE}/events/badge/`;
 
     sel.addEventListener('change', render);
     document.querySelectorAll('input[name="bd-style"]').forEach((r) => r.addEventListener('change', render));
-    $('bd-copy').addEventListener('click', () => copy(code.value, 'Copied. Paste it into your site.'));
-    $('bd-copylink').addEventListener('click', () => copy(linkFor(sel.value), 'Link copied.'));
+    // Umami: which conference's badge was taken, and how.
+    const track = (what) => {
+      const o = sel.options[sel.selectedIndex];
+      try { window.umami && window.umami.track('Event badge copied', { conference: sel.value ? (o.dataset.name || o.text) : 'whole calendar', id: sel.value || '', what, style: style() }); } catch (e) {}
+    };
+    $('bd-copy').addEventListener('click', () => { copy(code.value, 'Copied. Paste it into your site.'); track('code'); });
+    $('bd-copylink').addEventListener('click', () => { copy(linkFor(sel.value), 'Link copied.'); track('link'); });
+    $('bd-download').addEventListener('click', () => track('image'));
     code.addEventListener('focus', () => code.select());
     render();
   </script>

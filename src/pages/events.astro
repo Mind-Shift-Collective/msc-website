@@ -273,7 +273,7 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
 
       <div class="ev-foot">
         <p class="muted">Listings are free and neutral, and affiliate links are labeled. Details come from event organizers. Always confirm dates and prices on the event website before booking.</p>
-        <p class="muted">Share it: <a href="/events/share/">put this calendar on your site</a>, subscribe in <a href="/events/share/#subscribe">Google, Apple or Outlook calendar</a>, or use the <a href="/events/feed.json">open data feed</a>.</p>
+        <p class="muted">Share it: <a href="/events/share/" data-umami-event="Calendar footer link" data-umami-event-link="embed">put this calendar on your site</a>, subscribe in <a href="/events/share/#subscribe" data-umami-event="Calendar footer link" data-umami-event-link="subscribe">Google, Apple or Outlook calendar</a>, or use the <a href="/events/feed.json" data-umami-event="Calendar footer link" data-umami-event-link="feed">open data feed</a>.</p>
       </div>
     </div>
   </section>
@@ -490,19 +490,34 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
     }
 
-    let timer;
-    $('#q').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 120); });
-    $('#f-format').addEventListener('change', (e) => { state.format = e.target.value; render(); });
-    $('#f-region').addEventListener('change', (e) => { state.region = e.target.value; render(); });
-    $('#f-group').addEventListener('change', (e) => { state.group = e.target.value; render(); });
-    $('#f-free').addEventListener('change', (e) => { state.free = e.target.checked; render(); });
-    $('#f-past').addEventListener('change', (e) => { state.past = e.target.checked; render(); });
-    $('#f-cat').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.cat = b.dataset.value; render(); });
+    // Umami: which filters people use and what they search for (no cookies, nothing about the visitor).
+    const track = (name, data) => { try { window.umami?.track(name, data); } catch {} };
+    const shownCount = () => String(cards.filter((c) => !c.classList.contains('hidden')).length);
+    const filtered = (filter, value) => track('Calendar filter', { filter, value: value || 'any', results: shownCount() });
+    let timer, searchTimer, lastSearch = '';
+    $('#q').addEventListener('input', (e) => {
+      clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 120);
+      // Count a search once the visitor stops typing, so "keta", "ketam"... aren't each counted.
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        const q = state.q.toLowerCase().slice(0, 60);
+        if (q.length < 2 || q === lastSearch) return;
+        lastSearch = q;
+        track('Calendar search', { query: q, results: shownCount() });
+      }, 1500);
+    });
+    $('#f-format').addEventListener('change', (e) => { state.format = e.target.value; render(); filtered('format', state.format); });
+    $('#f-region').addEventListener('change', (e) => { state.region = e.target.value; render(); filtered('region', state.region); });
+    $('#f-group').addEventListener('change', (e) => { state.group = e.target.value; render(); filtered('audience', state.group); });
+    $('#f-free').addEventListener('change', (e) => { state.free = e.target.checked; render(); filtered('free only', state.free ? 'on' : 'off'); });
+    $('#f-past').addEventListener('change', (e) => { state.past = e.target.checked; render(); filtered('show past', state.past ? 'on' : 'off'); });
+    $('#f-cat').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.cat = b.dataset.value; render(); filtered('type', state.cat); });
     $('#strip').addEventListener('click', (e) => {
       const b = e.target.closest('.mtile'); if (!b) return;
       const key = b.dataset.month;
       state.month = state.month === key ? 'all' : key;
       render();
+      filtered('month', state.month);
       const target = state.month === 'all' ? $('#timeline') : $(`#m-${state.month}`);
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -511,8 +526,8 @@ const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${M
       $('#q').value = ''; $('#f-format').value = ''; $('#f-region').value = ''; $('#f-group').value = '';
       $('#f-free').checked = false; $('#f-past').checked = false; render();
     };
-    $('#clear').addEventListener('click', clear);
-    $('#clear2').addEventListener('click', clear);
+    $('#clear').addEventListener('click', () => { clear(); filtered('clear', 'all'); });
+    $('#clear2').addEventListener('click', () => { clear(); filtered('clear', 'no results'); });
     // Divider between past months and upcoming months in the strip.
     const firstUpcoming = tiles.find((t) => t.dataset.month !== 'all' && t.dataset.month !== 'past' && (t.dataset.month === 'tba' || t.dataset.month >= thisMonth));
     if (firstUpcoming) firstUpcoming.insertAdjacentHTML('beforebegin', '<span class="strip-div" aria-hidden="true"><span>Past</span><i></i><span>Upcoming</span></span>');

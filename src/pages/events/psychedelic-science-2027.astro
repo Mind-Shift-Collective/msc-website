@@ -5,6 +5,7 @@
 // Conference facts below are from psychedelicscience.org and maps.org, checked Dec 14, 2026.
 import Base from '../../layouts/Base.astro';
 import Sunburst from '../../components/Sunburst.astro';
+import ClickTracker from '../../components/ClickTracker.astro';
 import events from '../../data/events.json';
 import { fmtRange } from '../../lib/dates.js';
 import { PS27_ID, PS27_HUB, isPs27Side } from '../../lib/ps27.js';
@@ -91,10 +92,10 @@ const ld = [
       <p class="eyebrow">Denver · May 3 to 7, 2027</p>
       <h1>Psychedelic Science 2027, <em>and everything around it.</em></h1>
       <p class="lede">MAPS brings the field to Denver for five days. This page gathers the side events, mixers, dinners and parties happening around it, day by day, so you can plan the whole week in one place.</p>
-      <div class="ps-actions">
+      <div class="ps-actions" data-event-id={PS27_ID} data-event-name={ps?.name || 'Psychedelic Science 2027'} data-event-from="ps27 week">
         <a class="btn" href="#week">See the week</a>
         <a class="btn ghost" href="#host">List your side event</a>
-        <a class="ps-official" href="https://psychedelicscience.org/" target="_blank" rel="noopener">Official PS27 site <span aria-hidden="true">↗</span></a>
+        <a class="ps-official" data-click="website" href="https://psychedelicscience.org/" target="_blank" rel="noopener">Official PS27 site <span aria-hidden="true">↗</span></a>
       </div>
       <dl class="ps-facts">
         {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
@@ -129,13 +130,13 @@ const ld = [
             <div class="ps-side">
               <p class="ps-col">Around town</p>
               {d.events.map((e) => (
-                <article class="ps-card" data-event>
-                  <h3><a href={`/events/${e.id}/`}>{e.name}</a></h3>
+                <article class="ps-card" data-event data-event-id={e.id} data-event-name={e.name} data-event-from="ps27 week">
+                  <h3><a data-click="page" href={`/events/${e.id}/`}>{e.name}</a></h3>
                   <p class="ps-meta">{[e.dateNote && /\d/.test(e.dateNote) ? e.dateNote.replace(/,? during Psychedelic Science 2027\.?$/i, '').replace(/^\w+day (evening|morning|afternoon), /i, '') : (e.end && e.end !== e.start ? fmtRange(e.start, e.end) : ''), e.venue && !/to be announced|not specified/i.test(e.venue) ? e.venue : '', e.org].filter(Boolean).join(' · ')}</p>
                   {(e.focus || e.about) && <p class="ps-about">{e.focus || e.about}</p>}
                   <p class="ps-links">
-                    <a href={`/events/${e.id}/`}>Details</a>
-                    {e.website && <a href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? 'noopener sponsored' : 'noopener'}>Event website <span aria-hidden="true">↗</span></a>}
+                    <a data-click="page" href={`/events/${e.id}/`}>Details</a>
+                    {e.website && <a data-click="website" data-affiliate={e.affiliate ? 'yes' : 'no'} href={e.affiliate || e.website} target="_blank" rel={e.affiliate ? 'noopener sponsored' : 'noopener'}>Event website <span aria-hidden="true">↗</span></a>}
                   </p>
                 </article>
               ))}
@@ -158,7 +159,7 @@ const ld = [
         <h2>Hosting something during PS27?</h2>
         <p>Dinners, mixers, panels, workshops, screenings and parties are all welcome, as long as they're legal and above ground. Listing is free and neutral. Your event gets its own page, a spot on this week view, and a badge you can put on your site.</p>
         <div class="ps-host-actions">
-          <a class="btn" href="/events/organizers/?type=new">Add your side event</a>
+          <a class="btn" href="/events/organizers/?type=new" data-umami-event="Event add listing" data-umami-event-kind="ps27 side event">Add your side event</a>
           <button type="button" class="btn ghost ps-drop-open" aria-expanded="false" aria-controls="ps-drop">Just drop us the link</button>
         </div>
         <form id="ps-drop" class="ps-drop" name="event-suggestion" method="POST" action="/thank-you?f=suggest" data-netlify="true" netlify-honeypot="sg_website" hidden>
@@ -174,13 +175,13 @@ const ld = [
         </form>
       </div>
 
-      <div class="ps-dates">
+      <div class="ps-dates" data-event-id={PS27_ID} data-event-name={ps?.name || 'Psychedelic Science 2027'} data-event-from="ps27 week">
         <p class="eyebrow">Dates to know</p>
         <ul>
           {dates.map((x) => <li><span class="chip">{x.d}</span><span>{x.t}</span></li>)}
         </ul>
-        <p class="ps-small">From <a href="https://psychedelicscience.org/" target="_blank" rel="noopener">psychedelicscience.org</a>. Check prices and deadlines there before you book.</p>
-        {ps && <a class="ps-more" href={`/events/${ps.id}/`}>Conference listing <span aria-hidden="true">→</span></a>}
+        <p class="ps-small">From <a data-click="website" href="https://psychedelicscience.org/" target="_blank" rel="noopener">psychedelicscience.org</a>. Check prices and deadlines there before you book.</p>
+        {ps && <a class="ps-more" data-click="page" href={`/events/${ps.id}/`}>Conference listing <span aria-hidden="true">→</span></a>}
       </div>
     </div>
   </section>
@@ -196,7 +197,11 @@ const ld = [
     </div>
   </section>
 
+  <ClickTracker />
+
   <script>
+    const track = (name: string, data: Record<string, string>) => { try { (window as any).umami?.track(name, data); } catch {} };
+    const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
     for (const box of document.querySelectorAll('.ps-host')) {
       const open = box.querySelector('.ps-drop-open') as HTMLButtonElement;
       const form = box.querySelector('.ps-drop') as HTMLFormElement;
@@ -206,7 +211,7 @@ const ld = [
       open.addEventListener('click', () => {
         form.hidden = !form.hidden;
         open.setAttribute('aria-expanded', String(!form.hidden));
-        if (!form.hidden) link.focus();
+        if (!form.hidden) { link.focus(); track('Event suggestion open', { kind: 'ps27 side event' }); }
       });
       form.addEventListener('submit', async (ev) => {
         ev.preventDefault();
@@ -219,6 +224,7 @@ const ld = [
         try {
           const r = await fetch('/thank-you/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data as any).toString() });
           if (!r.ok) throw new Error(String(r.status));
+          track('Event suggestion sent', { kind: 'ps27 side event', site: hostOf(link.value) });
           form.reset();
           msg.textContent = "Thanks, we've got it. We'll check the details and add it to the week.";
         } catch {

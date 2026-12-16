@@ -6,9 +6,9 @@ interface Props { kind: 'conference' | 'webinar'; }
 const { kind } = Astro.props;
 const addHref = kind === 'webinar' ? '/events/organizers?type=webinar' : '/events/organizers?type=new';
 ---
-<div class="linkdrop">
+<div class="linkdrop" data-kind={kind}>
   <p class="ld-line">
-    Hosting one? <a href={addHref}>Add your {kind}</a>. Know of one? <button type="button" class="ld-open" aria-expanded="false" aria-controls="ld-form">Drop us the link</button>.
+    Hosting one? <a href={addHref} data-umami-event="Event add listing" data-umami-event-kind={kind}>Add your {kind}</a>. Know of one? <button type="button" class="ld-open" aria-expanded="false" aria-controls="ld-form">Drop us the link</button>.
     <span class="ld-small">Listings are free and neutral. Organizers can <a href="/events/organizers">check or update a listing</a>.</span>
   </p>
   <form id="ld-form" class="ld-form" name="event-suggestion" method="POST" action="/thank-you?f=suggest" data-netlify="true" netlify-honeypot="sg_website" hidden>
@@ -25,13 +25,20 @@ const addHref = kind === 'webinar' ? '/events/organizers?type=webinar' : '/event
 </div>
 
 <script>
+  // Umami: counts opens and sends, with the kind of listing and the site the link points to.
+  const track = (name: string, data: Record<string, string>) => { try { (window as any).umami?.track(name, data); } catch {} };
+  const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
   for (const box of document.querySelectorAll('.linkdrop')) {
     const open = box.querySelector('.ld-open') as HTMLButtonElement;
     const form = box.querySelector('.ld-form') as HTMLFormElement;
     const msg = box.querySelector('.ld-msg') as HTMLElement;
     const link = form.querySelector('input[name=Link]') as HTMLInputElement;
+    const kind = box.getAttribute('data-kind') || '';
     const show = () => { form.hidden = false; open.setAttribute('aria-expanded', 'true'); link.focus(); };
-    open.addEventListener('click', () => (form.hidden ? show() : (form.hidden = true, open.setAttribute('aria-expanded', 'false'))));
+    open.addEventListener('click', () => {
+      if (form.hidden) { show(); track('Event suggestion open', { kind }); }
+      else { form.hidden = true; open.setAttribute('aria-expanded', 'false'); }
+    });
     if (location.hash === '#suggest') show();
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
@@ -41,6 +48,7 @@ const addHref = kind === 'webinar' ? '/events/organizers?type=webinar' : '/event
       try {
         const r = await fetch('/thank-you/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form) as any).toString() });
         if (!r.ok) throw new Error(String(r.status));
+        track('Event suggestion sent', { kind, site: hostOf(link.value) });
         form.reset();
         msg.textContent = "Thanks, we've got it. We'll take a look and add it if it fits.";
       } catch {
