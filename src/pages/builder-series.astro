@@ -5,6 +5,13 @@ const sorted = [...sessions].sort((a, b) => b.date.localeCompare(a.date));
 const posters = sorted.filter((s) => s.image);
 const SITE = 'https://www.mindshiftcollective.net';
 const url = `${SITE}/builder-series/`;
+// Pacific offset for a date: -07:00 in daylight time (second Sunday of March to first Sunday of November), else -08:00.
+const pacific = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  const nthSunday = (month, n) => { const first = new Date(Date.UTC(y, month - 1, 1)).getUTCDay(); return 1 + ((7 - first) % 7) + 7 * (n - 1); };
+  const t = m * 100 + d;
+  return t >= 300 + nthSunday(3, 2) && t < 1100 + nthSunday(11, 1) ? '-07:00' : '-08:00';
+};
 // schema.org EventSeries with each past session as an Event, so search engines understand the series.
 const ld = {
   '@context': 'https://schema.org',
@@ -16,7 +23,12 @@ const ld = {
   subEvent: sorted.map((s) => ({
     '@type': 'Event',
     name: `Builder Series: ${s.title}`,
-    startDate: s.date,
+    // Online, third Tuesday 10 to 11:30am Pacific (see the chips below).
+    startDate: `${s.date}T10:00:00${pacific(s.date)}`,
+    endDate: `${s.date}T11:30:00${pacific(s.date)}`,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+    location: { '@type': 'VirtualLocation', url: `${url}#${s.slug}` },
     description: s.summary,
     url: `${url}#${s.slug}`,
     ...(s.image ? { image: `${SITE}${s.image}` } : {}),
