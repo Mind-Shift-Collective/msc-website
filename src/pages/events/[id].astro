@@ -90,7 +90,7 @@ const crumbs = {
         {e.dateNote && <p class="evp-note">{e.dateNote}</p>}
         {e.focus && <p class="lede">{e.focus}</p>}
         {ps27 && (
-          <a class="evp-hub" href={PS27_HUB}>
+          <a class="evp-hub" data-click="week" href={PS27_HUB}>
             <span class="evp-hub-k">{ps27 === 'main' ? 'Plan the whole week' : 'Psychedelic Science 2027 week'}</span>
             <span>{ps27 === 'main' ? 'Side events, mixers and parties around PS27 in Denver, day by day' : 'See everything else happening in Denver that week'} <span aria-hidden="true">→</span></span>
           </a>
@@ -130,13 +130,13 @@ const crumbs = {
 
       <aside class="evp-side">
         {e.image && <img class="evp-img" src={e.image} alt={e.imageAlt || `${e.name} logo`} width={e.imageWidth || 600} height={e.imageHeight || 600} loading="eager" />}
-        <div class="evp-box evp-org">
+        <div class="evp-box evp-org" data-event-id={e.id} data-event-name={e.name} data-event-from="event page">
           <span class="evp-sun" aria-hidden="true"></span>
           <p class="eyebrow">For organizers</p>
           <h2>Run this event?</h2>
           <p>Check your listing and tell us what to fix. You can also send a program or logo, share a discount for our members, or ask about a newsletter feature. It takes two minutes.</p>
-          <a class="btn ghost evp-btn" href={`/events/organizers/?event=${encodeURIComponent(e.id)}`}>Check or update this listing</a>
-          <a class="evp-badge" href={`/events/badge/?event=${encodeURIComponent(e.id)}`}>
+          <a class="btn ghost evp-btn" data-click="update" href={`/events/organizers/?event=${encodeURIComponent(e.id)}`}>Check or update this listing</a>
+          <a class="evp-badge" data-click="badge" href={`/events/badge/?event=${encodeURIComponent(e.id)}`}>
             <img src="/brand/badge/msc-events-badge-light.png" alt="" width="120" height="40" loading="lazy" />
             <span><strong>Get a badge</strong> for your website that links to this page.</span>
           </a>
@@ -150,7 +150,7 @@ const crumbs = {
           <div class="evp-box evp-rule">
             <p class="eyebrow">Similar upcoming events</p>
             <ul class="evp-rel">
-              {related.map((o) => <li><a href={`/events/${o.id}/`}>{o.name}</a><span class="chip evp-date">{fmtRange(o.start, o.end)}{o.city && <> · {o.city}</>}</span></li>)}
+              {related.map((o) => <li data-event-id={o.id} data-event-name={o.name} data-event-from="similar events"><a data-click="page" href={`/events/${o.id}/`}>{o.name}</a><span class="chip evp-date">{fmtRange(o.start, o.end)}{o.city && <> · {o.city}</>}</span></li>)}
             </ul>
           </div>
         )}

@@ -34,7 +34,45 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 | Contribute click | from (footer, presenter-series, presenter-why) | Contribute buttons |
 
 ### Events calendar
-Conference page, Conference website, Conference I'm going, Conference add to calendar, Conference details (src/components/EventActions.astro); Calendar subscribe, Calendar builder start (hero button), Calendar builder step (step, from the Next links or the phone bar: from=mobile-bar), Calendar builder preview (phone bar Preview button, from=mobile-bar), Calendar builder preview close, Calendar embed code copied, Calendar embed link, Calendar embed view (/events/share/ and the embed); Partner kit download (asset: partner-badge-light, partner-badge-dark, logo, logo-white, mark, mark-white), Partner kit copied (field: name, link, short, long) and Partner badge copied (what: code, link) on /events/partner/.
+Every conference event carries the same three properties, so any of them can be read per conference:
+`conference` (its name), `id` (its page slug) and `from` (calendar, event page, similar events, ps27 week, embed).
+
+| Event | Extra properties | Where |
+|---|---|---|
+| Conference page | site (embed only) | Conference name or Details link on /events, a similar event on an event page, the PS27 week, a partner site's embed |
+| Conference website | affiliate (yes, no) | "Event website" on /events, an event page or the PS27 week, and the official PS27 links |
+| Conference add to calendar | calendar (Google Calendar, Outlook, Apple or other) | "Add to calendar" menu on /events and event pages |
+| Conference I'm going | | "I'm going" button (not counted again for people already going) |
+| Conference going signup | | The "I'm going" email form was sent |
+| Conference details | | "Details" opened on a card on /events (closing isn't counted) |
+| Conference listing update | | "Check or update this listing" on an event page |
+| Conference badge open | | "Get a badge" on an event page |
+| Conference PS27 week | | "Plan the whole week" link on PS27 event pages |
+| Event badge copied | conference, id, what (code, link, image), style | /events/badge/ (conference is "whole calendar" when no event is picked) |
+| Organizer form sent | mode (update, new, webinar), conference and id (updates), site (link sent for a new event or webinar), listing (correct or needs changes) | /events/organizers/ |
+| Event add listing | kind (conference, webinar, ps27 side event) | "Add your conference/webinar" and "Add your side event" links |
+| Event suggestion open | kind | "Drop us the link" opened on /events, /events/webinars or the PS27 week |
+| Event suggestion sent | kind, site (the suggested link's website) | That form was sent |
+| Calendar filter | filter (region, format, audience, type, free only, show past, month, clear), value, results | Filters and month tiles on /events |
+| Calendar search | query (lower case, first 60 characters), results | Search box on /events, counted once the visitor stops typing |
+| Calendar footer link | link (embed, subscribe, feed) | "Share it" line at the bottom of /events |
+| Webinar register | webinar, host | "Register" on /events/webinars |
+| Webinar add to calendar | webinar, host, calendar | "Add to calendar" on /events/webinars |
+| Webinar recording | webinar, host | "Watch recording" on /events/webinars |
+
+Sharing and embedding the calendar: Calendar subscribe (calendar, feed), Calendar builder start (hero button), Calendar builder step (step, from the Next links or the phone bar: from=mobile-bar), Calendar builder preview (phone bar Preview button, from=mobile-bar), Calendar builder preview close, Calendar embed code copied, Calendar embed link (link, site), Calendar embed view (site, filters, events) on /events/share/ and the embed; Partner kit download (asset: partner-badge-light, partner-badge-dark, logo, logo-white, mark, mark-white), Partner kit copied (field: name, link, short, long) and Partner badge copied (what: code, link) on /events/partner/.
+
+Click tracking for conference cards lives in src/components/ClickTracker.astro: wrap a conference in an element with `data-event-id`, `data-event-name` and `data-event-from`, and mark each link with `data-click` (page, website, going, calendar, details, update, badge, week).
+
+Not countable in Umami: people who subscribe to the .ics feeds keep fetching them from their calendar app, and those fetches don't run our page, so only the subscribe click is counted.
+
+### Reading results per conference
+- Which conferences get attention: Events, then the Properties tab. Pick an event (for example "Conference website" or "Conference add to calendar") and the property `conference`. The table counts each conference.
+- Everything about one conference: on the website's main view or the Events page, add a filter on the event property `conference` (or `id`) equal to that conference. Page views of its page are under Pages, path /events/&lt;id&gt;/.
+- Where visits came from: the UTM report and Referrers. Embeds show utm_medium=embed with the partner's site as utm_source; badges show utm_source=badge with the conference id as utm_campaign.
+- What people look for: Properties for "Calendar search" (query) and "Calendar filter" (filter, value). A search with results 0 is a conference we may be missing.
+- What people add: Properties for "Event suggestion sent" (site) and "Organizer form sent" (mode, conference).
+- Saved views: a filter can be saved as a segment and reused, and a board (Umami's dashboards) can hold several of these tables on one page.
 
 ### Presenter Series
 Presenter talk play, Presenter talk share, Presenter intro request, Presenter intro sent, Presenter welcome view, Presenter welcome click, Presenter embed code copied, Presenter embed link, Presenter embed view.
@@ -49,6 +87,7 @@ Presenter talk play, Presenter talk share, Presenter intro request, Presenter in
 | Member badge | badge | referral | member-&lt;slug&gt; |
 | Event badge | badge | referral | &lt;event id&gt; |
 | Community partner badge (/events/partner/) | partner-badge | referral | partner's name as a slug, or community-partner |
+| Conference links in the calendar embed on partner sites | the partner's site (host name) | embed | events-calendar |
 
 The member's page path already names the member, so member-kit and member-share links don't repeat it.
 

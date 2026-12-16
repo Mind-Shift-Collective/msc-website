@@ -1,0 +1,43 @@
+---
+// Per-conference click counts in Umami, shared by every page that lists conferences
+// (the calendar, each event page, the PS27 week). Put it once on a page.
+//
+// Wrap each conference in an element with data-event-id, data-event-name and
+// data-event-from (where on the site the click happened), and give each link or
+// button you want counted a data-click value. Every event carries the conference
+// name as `conference`, so results can be read per conference in Umami.
+// No cookies, nothing about the visitor.
+---
+<script>
+  const CLICK_NAMES: Record<string, string> = {
+    page: 'Conference page',
+    website: 'Conference website',
+    going: "Conference I'm going",
+    calendar: 'Conference add to calendar',
+    details: 'Conference details',
+    update: 'Conference listing update',
+    badge: 'Conference badge open',
+    week: 'Conference PS27 week',
+  };
+  const track = (name: string, data: Record<string, string>) => {
+    try { (window as any).umami?.track(name, data); } catch {}
+  };
+  // Runs after each button's own handler, so "details" can count only opens
+  // and "going" can skip people already going.
+  document.addEventListener('click', (ev) => {
+    const el = (ev.target as Element).closest('[data-click]') as HTMLElement | null;
+    const box = el?.closest('[data-event-id]') as HTMLElement | null;
+    if (!el || !box) return;
+    const kind = el.dataset.click!;
+    if (kind === 'details' && el.getAttribute('aria-expanded') !== 'true') return;
+    if (kind === 'going' && el.classList.contains('is-going')) return;
+    const data: Record<string, string> = {
+      conference: box.dataset.eventName || '',
+      id: box.dataset.eventId || '',
+      from: box.dataset.eventFrom || '',
+    };
+    if (kind === 'calendar') data.calendar = el.dataset.cal || '';
+    if (kind === 'website') data.affiliate = el.dataset.affiliate || 'no';
+    track(CLICK_NAMES[kind] || `Conference ${kind}`, data);
+  });
+</script>

@@ -92,6 +92,10 @@ import LinkDrop from '../../components/LinkDrop.astro';
     const fmt = (d: Date, opts: Intl.DateTimeFormatOptions, tz?: string) => new Intl.DateTimeFormat(undefined, { ...opts, timeZone: tz }).format(d);
     const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
     const isFree = (w: W) => !w.price || /^free$/i.test(w.price.trim());
+    // Umami: per-webinar clicks, with the title and host as properties.
+    const track = (name: string, w: W, extra: Record<string, string> = {}) => {
+      try { (window as any).umami?.track(name, { webinar: w.title, host: w.host || '', ...extra }); } catch {}
+    };
 
     const pad = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     function ics(w: W) {
@@ -118,9 +122,10 @@ import LinkDrop from '../../components/LinkDrop.astro';
       m.append(el('summary', 'btn ghost', 'Add to calendar'));
       const pop = el('div', 'calpop');
       for (const [label, href] of [['Google Calendar', g], ['Outlook', o]]) {
-        const a = el('a', '', label) as HTMLAnchorElement; a.href = href; a.target = '_blank'; a.rel = 'noopener'; pop.append(a);
+        const a = el('a', '', label) as HTMLAnchorElement; a.href = href; a.target = '_blank'; a.rel = 'noopener';
+        a.addEventListener('click', () => track('Webinar add to calendar', w, { calendar: label })); pop.append(a);
       }
-      const b = el('button', '', 'Apple or other (.ics file)') as HTMLButtonElement; b.type = 'button'; b.onclick = () => ics(w); pop.append(b);
+      const b = el('button', '', 'Apple or other (.ics file)') as HTMLButtonElement; b.type = 'button'; b.onclick = () => { ics(w); track('Webinar add to calendar', w, { calendar: 'Apple or other' }); }; pop.append(b);
       m.append(pop);
       return m;
     }
@@ -142,7 +147,7 @@ import LinkDrop from '../../components/LinkDrop.astro';
       if (meta) b.append(el('p', 'wb-meta', meta));
       if (w.about) b.append(el('p', 'wb-about', w.about));
       const act = el('div', 'wb-actions');
-      if (w.register) { const a = el('a', 'btn', 'Register') as HTMLAnchorElement; a.href = w.register; a.target = '_blank'; a.rel = 'noopener'; act.append(a); }
+      if (w.register) { const a = el('a', 'btn', 'Register') as HTMLAnchorElement; a.href = w.register; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', () => track('Webinar register', w)); act.append(a); }
       act.append(calMenu(w));
       b.append(act);
       const tags = el('div', 'wb-tags');
@@ -160,6 +165,7 @@ import LinkDrop from '../../components/LinkDrop.astro';
       left.append(el('strong', '', w.title));
       left.append(el('p', 'wb-meta', [fmt(new Date(w.start), { month: 'short', day: 'numeric', year: 'numeric' }), w.host].filter(Boolean).join(' · ')));
       const a = el('a', 'btn ghost', 'Watch recording') as HTMLAnchorElement; a.href = w.recording; a.target = '_blank'; a.rel = 'noopener';
+      a.addEventListener('click', () => track('Webinar recording', w));
       r.append(left, a);
       return r;
     }
