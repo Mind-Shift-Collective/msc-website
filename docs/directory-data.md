@@ -27,6 +27,11 @@ raise `schema_version`.
 
 ## Submission fields (schema_version 2)
 
+The form shows one stage at a time (Start, You, Organization, Your listing, Work and links,
+Video intro, Membership, Review and send). Stages with nothing to fill for the chosen path are
+skipped. Every field is still part of the one Netlify form, so the stages change nothing about
+what is sent. Without JavaScript the form shows as one page.
+
 Only the fields for the chosen path are sent. Hidden parts are switched off.
 
 Visibility: **private** means MSC only, never shown on the site.
@@ -44,7 +49,9 @@ Visibility: **private** means MSC only, never shown on the site.
 | region_group | enum | yes | US and Canada, Latin America, UK and Ireland, Europe, Africa, Middle East, Asia, Australia and New Zealand | public |
 | work_mode | enum | no | local, remote, both | public |
 | headshot | image file (5 MB) | no | JPG, PNG, WebP | public only with consent_photo |
-| quick_link, cv_file, quick_note | url, PDF or Word (5 MB), string (500) | quick path: link or CV | | **private** (CV never published) |
+| quick_link, cv_file, quick_note | url, PDF or Word (5 MB), string (500) | quick path: link, CV or video link | | **private** (CV never published) |
+| video_intro_url | url (300) | no | Full path: the "Video intro" step. Quick path: in "Your link or CV". A shareable link (Drive, Dropbox, Loom, YouTube). MSC downloads it and posts it on the MSC YouTube channel | public once posted, as `videoIntro` |
+| consent_video | "I consent" or empty | yes if a video link is given | MSC may post the video on its YouTube channel and show it on the member page and kit | private |
 | remove_what | enum | remove path | profile, company, both, photo | private |
 | remove_company_name, remove_note, remove_confirm | string, string, "yes" | confirm required | | private |
 | list_company | enum | person paths | yes, no, already | private |
@@ -136,6 +143,7 @@ status, government IDs or money.
   "linkedin": "https://www.linkedin.com/in/...",
   "otherProfile": "",
   "companies": [{ "name": "...", "line": "...", "website": "https://...", "logo": "/members/logos/org.png" }],
+  "videoIntro": "https://www.youtube.com/watch?v=...",
   "slackOk": false,
   "visibility": "external",
   "matchOptIn": "anyone",

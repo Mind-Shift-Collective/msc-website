@@ -13,6 +13,7 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 |---|---|---|
 | Directory member open | member | A card on /directory |
 | Directory add listing | kind (person, company, update) | Buttons on /directory |
+| Directory form step | step (Start, You, Organization, Your listing, Work and links, Video intro, Membership, Review and send), n, of | Each move between stages of /directory/submit/ (Next, Back, Edit). Shows where people stop |
 | Directory form shared | via (gmail, email-app) | "Email with Gmail" and "Other email app" in the Share this form box on /directory/submit/ |
 | Member link | member, link (linkedin, website, company, highlight, other) | A member page |
 | Member intro request | member, from (directory or profile) | "Request an introduction" opened on a directory card or member page |
@@ -23,6 +24,9 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 | Kit download | member, asset (linkedin-banner-light/dark, video-background-light/dark, qr-card, qr-code, social-card, social-card-baseball/backstage/whimsy/rx, social-card-wide) | Download buttons on /members/&lt;slug&gt;/kit/ |
 | Kit card style | member, style (fieldguide, baseball, backstage, whimsy, rx) | Card style buttons on the kit's social card |
 | Kit signature copied | member | "Copy signature" on the kit |
+| Kit video add | member | "Add a video intro" on the kit, when the member has no video yet |
+| Kit video link copied | member | "Copy video link" on the kit |
+| Kit video open | member | "Watch on YouTube" on the kit |
 | Kit badge open | member | "Member badge" link on the kit |
 | Badge code copied | member, style | /directory/badge/ |
 | Badge link copied | member | /directory/badge/ |
