@@ -70,7 +70,7 @@ const feeds = [
             <div class="field"><label for="o-limit">How many</label>
               <select id="o-limit" data-k="limit"><option value="5">Next 5</option><option value="10" selected>Next 10</option><option value="20">Next 20</option><option value="">All upcoming</option></select></div>
           </div>
-          <p class="sh-nextrow"><a class="sh-next" href="#step-2" data-umami-event="Calendar builder step" data-umami-event-step="2">Next: match your site ↓</a><a class="sh-peek" href="#stage">See the preview</a></p>
+          <p class="sh-nextrow"><a class="sh-next" href="#step-2" data-umami-event="Calendar builder step" data-umami-event-step="2">Next: match your site ↓</a></p>
         </fieldset>
 
         <fieldset id="step-2" data-step="2">
@@ -83,7 +83,7 @@ const feeds = [
             <div class="field"><label for="o-theme">Colors</label>
               <select id="o-theme" data-k="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Match the visitor's device</option></select></div>
           </div>
-          <p class="sh-nextrow"><a class="sh-next" href="#step-3" data-umami-event="Calendar builder step" data-umami-event-step="3">Next: copy your code ↓</a><a class="sh-peek" href="#stage">See the preview</a></p>
+          <p class="sh-nextrow"><a class="sh-next" href="#step-3" data-umami-event="Calendar builder step" data-umami-event-step="3">Next: copy your code ↓</a></p>
         </fieldset>
 
         <fieldset id="step-3" data-step="3">
@@ -116,7 +116,10 @@ const feeds = [
         </details>
       </div>
 
-      <div class="sh-preview">
+      <div class="sh-preview" id="shpreview" role="region" aria-label="Live preview">
+        <div class="sh-ovtop">
+          <button type="button" class="btn ghost" id="shback" data-umami-event="Calendar builder preview close">← Back to editing</button>
+        </div>
         <div class="row between" style="align-items:baseline;margin-bottom:10px;">
           <p class="eyebrow" style="margin:0;">Live preview</p>
           <span class="muted" style="font-size:13px;">How it will look on your website.</span>
@@ -125,6 +128,10 @@ const feeds = [
           <iframe id="preview" title="Preview of the embedded events calendar" src="/events/embed/?limit=10&frame=preview" scrolling="no"></iframe>
         </div>
       </div>
+    </div>
+    <div class="sh-mbar" id="shbar" aria-label="Calendar builder">
+      <button type="button" class="btn ghost" id="shpeek" aria-controls="shpreview" aria-expanded="false" data-umami-event="Calendar builder preview" data-umami-event-from="mobile-bar">Preview</button>
+      <button type="button" class="btn" id="shnext">Next: match your site</button>
     </div>
   </section>
 
@@ -256,6 +263,46 @@ const feeds = [
     for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', () => { copy(b.dataset.copy, ''); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy link'), 1800); track('Calendar subscribe', { calendar: 'Copy link', feed: b.dataset.copy.split('/').pop() }); });
     for (const a of document.querySelectorAll('[data-sub]')) a.addEventListener('click', () => track('Calendar subscribe', { calendar: a.dataset.sub, feed: a.closest('.sh-feed').querySelector('strong').textContent }));
     render();
+
+    // Phones: a bar pinned to the bottom with Preview and the current step's Next.
+    // Preview slides the live calendar up full screen; desktop keeps the side-by-side view.
+    const narrow = window.matchMedia('(max-width: 960px)');
+    const bar = $('shbar'), pv = $('shpreview'), peek = $('shpeek'), next = $('shnext');
+    const steps = [...document.querySelectorAll('.sh-panel fieldset[data-step]')];
+    const NEXT = { 1: 'Next: match your site', 2: 'Next: copy your code', 3: 'Copy code' };
+    let cur = 1;
+    const setStep = (n) => { cur = n; next.textContent = NEXT[n]; };
+    const io = new IntersectionObserver((ents) => {
+      for (const e of ents) if (e.isIntersecting) setStep(+e.target.dataset.step);
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    steps.forEach((f) => io.observe(f));
+    next.addEventListener('click', () => {
+      if (cur < 3) {
+        track('Calendar builder step', { step: String(cur + 1), from: 'mobile-bar' });
+        $('step-' + (cur + 1)).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setStep(cur + 1);
+      } else {
+        $('copy').click();
+        if (!pv.classList.contains('open')) $('step-3').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+    function openPreview() {
+      pv.classList.add('open'); document.body.classList.add('sh-lock');
+      peek.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => pv.classList.add('in'));
+      pv.scrollTop = 0; $('shback').focus();
+    }
+    function closePreview() {
+      pv.classList.remove('in'); peek.setAttribute('aria-expanded', 'false');
+      setTimeout(() => { pv.classList.remove('open'); document.body.classList.remove('sh-lock'); }, 220);
+      peek.focus();
+    }
+    peek.addEventListener('click', openPreview);
+    $('shback').addEventListener('click', closePreview);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pv.classList.contains('open')) closePreview(); });
+    narrow.addEventListener('change', (e) => { if (!e.matches && pv.classList.contains('open')) { pv.classList.remove('open', 'in'); document.body.classList.remove('sh-lock'); } });
+    // Show the bar only while the builder is on screen.
+    new IntersectionObserver(([e]) => { bar.classList.toggle('show', e.isIntersecting); document.body.classList.toggle('sh-hasbar', e.isIntersecting); }, { rootMargin: '0px 0px -30% 0px' }).observe($('build'));
   </script>
 
   <style>
@@ -299,7 +346,6 @@ const feeds = [
     .sh-summary { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--ground); font-size: 15px; }
     .sh-nextrow { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0 0; font-size: 15px; }
     .sh-next { font-weight: 600; }
-    .sh-peek { display: none; }
     #stage { scroll-margin-top: 20px; }
     .btn.done { background: var(--forest); border-color: var(--forest); color: #fff; }
     .sh-copy { min-width: 150px; }
@@ -318,10 +364,20 @@ const feeds = [
     .sh-feed { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
     .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--forest); text-decoration: underline; cursor: pointer; }
     code { font-size: 14px; background: var(--ground); padding: 1px 6px; border-radius: 6px; }
+    .sh-ovtop, .sh-mbar { display: none; }
     @media (max-width: 960px) {
       .sh-grid, .sh-more { grid-template-columns: 1fr; gap: 32px; }
       .sh-preview { position: static; }
-      .sh-peek { display: inline; }
+      /* Bottom bar: Preview beside the step's Next, in reach of the thumb. */
+      .sh-mbar { display: flex; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(35,31,32,.08); transform: translateY(110%); transition: transform .2s ease; }
+      .sh-mbar.show { transform: none; }
+      .sh-mbar .btn { flex: 1; justify-content: center; text-align: center; margin: 0; }
+      body.sh-hasbar { padding-bottom: 76px; }
+      /* Full-screen preview that slides up from the bottom. */
+      .sh-preview.open { position: fixed; inset: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--ground); padding: 0 16px 24px; transform: translateY(100%); transition: transform .22s ease; }
+      .sh-preview.open.in { transform: none; }
+      .sh-preview.open .sh-ovtop { display: flex; position: sticky; top: 0; z-index: 1; margin: 0 -16px 14px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+      body.sh-lock { overflow: hidden; }
     }
     @media (max-width: 520px) {
       .sh-fields { grid-template-columns: 1fr; }

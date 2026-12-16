@@ -13,6 +13,7 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 |---|---|---|
 | Directory member open | member | A card on /directory |
 | Directory add listing | kind (person, company, update) | Buttons on /directory |
+| Directory form shared | via (gmail, email-app) | "Email with Gmail" and "Other email app" in the Share this form box on /directory/submit/ |
 | Member link | member, link (linkedin, website, company, highlight, other) | A member page |
 | Member intro request | member, from (directory or profile) | "Request an introduction" opened on a directory card or member page |
 | Member intro sent | member, from | The introduction request form was sent (goes to hello@ as "[MSC Directory] Introduction request") |
@@ -33,7 +34,7 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 | Contribute click | from (footer, presenter-series, presenter-why) | Contribute buttons |
 
 ### Events calendar
-Conference page, Conference website, Conference I'm going, Conference add to calendar, Conference details (src/components/EventActions.astro); Calendar subscribe, Calendar builder start (hero button), Calendar builder step (step, from the Next links), Calendar embed code copied, Calendar embed link, Calendar embed view (/events/share/ and the embed).
+Conference page, Conference website, Conference I'm going, Conference add to calendar, Conference details (src/components/EventActions.astro); Calendar subscribe, Calendar builder start (hero button), Calendar builder step (step, from the Next links or the phone bar: from=mobile-bar), Calendar builder preview (phone bar Preview button, from=mobile-bar), Calendar builder preview close, Calendar embed code copied, Calendar embed link, Calendar embed view (/events/share/ and the embed).
 
 ### Presenter Series
 Presenter talk play, Presenter talk share, Presenter intro request, Presenter intro sent, Presenter welcome view, Presenter welcome click, Presenter embed code copied, Presenter embed link, Presenter embed view.
