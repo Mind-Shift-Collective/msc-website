@@ -1052,15 +1052,15 @@ const guidelinesUrl = '/community-guidelines';
     .ds-nav #d-next { margin-left: auto; }
     .ds-sub2 { font-size: 17px; font-weight: 600; margin: 8px 0 0; }
     .ds-review { display: flex; flex-direction: column; gap: 10px; }
-    .ds-review section { border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; background: #fff; }
-    .ds-rev-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
-    .ds-rev-h h3 { font-size: 15px; font-weight: 600; margin: 0; }
-    .ds-rev-edit { font: inherit; font-size: 13px; font-weight: 600; color: #B3261E; background: none; border: 0; padding: 4px 6px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-    .ds-review dl { display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
-    .ds-review dt { color: var(--ink-2); }
-    .ds-review dd { margin: 0; overflow-wrap: anywhere; }
-    .ds-review dl > p { grid-column: 1 / -1; margin: 0; }
-    @media (max-width: 560px) { .ds-review dl { grid-template-columns: 1fr; } .ds-review dd { margin-bottom: 6px; } }
+    .ds-review :global(section) { border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; background: #fff; }
+    .ds-review :global(.ds-rev-h) { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .ds-review :global(.ds-rev-h h3) { font-size: 15px; font-weight: 600; margin: 0; }
+    .ds-review :global(.ds-rev-edit) { font: inherit; font-size: 13px; font-weight: 600; color: #B3261E; background: none; border: 0; padding: 4px 6px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .ds-review :global(dl) { display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+    .ds-review :global(dt) { color: var(--ink-2); }
+    .ds-review :global(dd) { margin: 0; overflow-wrap: anywhere; }
+    .ds-review :global(dl > p) { grid-column: 1 / -1; margin: 0; }
+    @media (max-width: 560px) { .ds-review :global(dl) { grid-template-columns: 1fr; } .ds-review :global(dd) { margin-bottom: 6px; } }
     .ds-opt { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; }
     .ds-vid { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 12px; background: linear-gradient(135deg, #FFF4F1, #F3EEF0); border: 1px solid #F1D5CF; }
     .ds-vid-play { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: linear-gradient(135deg, #FF4930, #752A32); }
