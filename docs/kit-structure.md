@@ -30,6 +30,8 @@ Last name, Company, Job title, City, LinkedIn, Member status, Primary persona, F
 | Events: Email me reminders (retired Dec 2026) | Yes (they asked) | Status: Follower, Source: Event reminder, Interest: Event deadlines, Event: name, chosen category interests, Persona |
 | Newsletter | Yes (they asked) | Status: Follower, Source: Newsletter form, chosen Interest tags, Persona |
 | Presenter pitch, advisory brief, company consent | No. These are business inquiries, not opt-ins | |
+| Directory listing (/directory/submit/) | No. Listings go to Netlify Forms for review; the form has no newsletter opt-in | |
+| Request an introduction (directory cards, member pages, Presenter Series) | No. It goes to hello@ so MSC can make the introduction; the form promises the email is used only for that | |
 
 ## Segments to build in Kit (by hand; the API cannot create segments)
 

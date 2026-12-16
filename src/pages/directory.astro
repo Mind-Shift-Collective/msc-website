@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Sunburst from '../components/Sunburst.astro';
+import IntroRequestForm from '../components/IntroRequestForm.astro';
 import allMembers from '../data/members.json';
 import companyData from '../data/companies.json';
 import sampleCompanyData from '../data/sample-companies.json';
@@ -87,13 +88,13 @@ const accentFor = (m) => {
       <div id="view-people" role="tabpanel" aria-labelledby="tab-people">
       <div class="grid" id="cards">
         {members.map((m, i) => (
-          <a class="card mcard" href={`/members/${m.slug}`} data-umami-event="Directory member open" data-umami-event-member={m.slug} style={`--acc:${accentFor(m)};--i:${i}`}
+          <article class="card mcard" style={`--acc:${accentFor(m)};--i:${i}`}
              data-roles={m.roles.join('|')}
              data-focus={m.focus.join('|')}
              data-text={`${m.name} ${m.city} ${m.headline} ${m.focus.join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''}`.toLowerCase()}>
             <div class="row" style="gap:14px;flex-wrap:nowrap;">
               <div class="avatar" aria-hidden="true">{m.photo ? <img src={m.photo} alt="" loading="lazy" /> : m.initials}</div>
-              <div style="min-width:0;"><div style="font-weight:600;font-size:18px;">{m.name}{m.credentials ? `, ${m.credentials}` : ''}</div><div class="muted">{m.city}</div></div>
+              <div style="min-width:0;"><a class="mcard-name" href={`/members/${m.slug}`} data-umami-event="Directory member open" data-umami-event-member={m.slug}>{m.name}{m.credentials ? `, ${m.credentials}` : ''}</a><div class="muted">{m.city}</div></div>
             </div>
             <p style="font-size:15px;color:var(--ink-2);">{m.headline}</p>
             <div class="row" style="gap:6px;">
@@ -105,8 +106,11 @@ const accentFor = (m) => {
               {m.highlights?.length ? <div><span class="muted">Work </span>{m.highlights.map((h) => h.title).join(' · ')}</div> : null}
               {m.openTo?.length ? <div><span class="muted">Open to </span>{m.openTo.join(', ')}</div> : null}
             </div>
-            <span class="mcard-go">View profile <span aria-hidden="true">→</span></span>
-          </a>
+            <div class="mcard-acts" data-mail-host>
+              <a class="mcard-intro" href={`mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + m.name)}`} data-intro-form data-member={m.slug} data-who={m.name} data-from="directory" aria-expanded="false" data-umami-event="Member intro request" data-umami-event-member={m.slug} data-umami-event-from="directory">Request an introduction</a>
+              <span class="mcard-go" aria-hidden="true">View profile <span>→</span></span>
+            </div>
+          </article>
         ))}
       </div>
       </div>
@@ -156,9 +160,11 @@ const accentFor = (m) => {
     </div>
   </section>
 
+  <IntroRequestForm />
+  <script is:inline defer src="/presenter-series/intro-form.js"></script>
   <script>
     const state = { role: 'All', focus: 'All', q: '', view: 'people' };
-    const cards = [...document.querySelectorAll('#cards > a')];
+    const cards = [...document.querySelectorAll('#cards > article')];
     const coCards = [...document.querySelectorAll('#co-cards > article')];
     const count = document.getElementById('count');
     const empty = document.getElementById('empty');
@@ -240,12 +246,23 @@ const accentFor = (m) => {
     .mcard { position: relative; overflow: hidden; border-color: #D6D7CF; background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 9%, #F3F3EE) 0, #F3F3EE 96px); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; animation: mcard-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
     .mcard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--acc); }
     .mcard .avatar { box-shadow: 0 0 0 3px #F3F3EE, 0 0 0 5px var(--acc); transition: transform .25s ease; }
-    .mcard:hover, .mcard:focus-visible { transform: translateY(-4px); box-shadow: 0 14px 30px -14px rgba(35,31,32,.35); border-color: var(--acc); }
+    .mcard:hover, .mcard:focus-within { transform: translateY(-4px); box-shadow: 0 14px 30px -14px rgba(35,31,32,.35); border-color: var(--acc); }
     .mcard:hover .avatar { transform: scale(1.06) rotate(-2deg); }
     .mcard .chip { transition: background .2s ease; }
     .mcard .chip.solid { background: color-mix(in srgb, var(--acc) 78%, #231F20); color: #fff; }
     .mcard[style*="#62A1F8"] .chip.solid { background: color-mix(in srgb, var(--acc) 30%, #fff); color: #10294D; }
-    .mcard-go { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--forest); display: inline-flex; gap: 6px; align-items: center; opacity: .75; transition: opacity .2s ease; }
+    /* The name link covers the whole card, so a tap anywhere opens the profile; the intro button sits above it. */
+    .mcard-name { font-weight: 600; font-size: 18px; color: var(--ink); text-decoration: none; }
+    .mcard-name::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+    .mcard-name:focus-visible { outline: none; }
+    .mcard:has(.mcard-name:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .mcard-acts { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+    .mcard-intro { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--acc); background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .mcard-intro:hover, .mcard-intro[aria-expanded="true"] { background: var(--acc); color: #fff; }
+    .mcard[style*="#62A1F8"] .mcard-intro:hover, .mcard[style*="#62A1F8"] .mcard-intro[aria-expanded="true"] { color: #10294D; }
+    .mcard-intro:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .mcard .msc-intro { position: relative; z-index: 2; margin: 0; }
+    .mcard-go { font-size: 14px; font-weight: 600; color: var(--forest); display: inline-flex; gap: 6px; align-items: center; opacity: .75; transition: opacity .2s ease; }
     .mcard-go span { display: inline-block; transition: transform .25s ease; }
     .mcard:hover .mcard-go { opacity: 1; }
     .mcard:hover .mcard-go span { transform: translateX(5px); }
