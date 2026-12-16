@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+// Mission, vision and values: copy from "MSC MVV V2 Aug 22 2026 - FINAL" (Nick, David, Renée and Paul),
+// laid out per Renée's About page spec (MSC Website PRD v1.1, section 7.2).
+// Wording is verbatim except em-dashes, which become commas (site writing rule).
+const mission = 'Mind Shift Collective convenes and catalyzes a purpose-driven community of leaders building an ethical future for mental health and emerging medicine, with psychedelics as its leading edge.';
+const vision = 'A mental health ecosystem where builders, the clinicians, researchers, entrepreneurs, educators, and funders constructing the psychedelic field’s infrastructure, are resourced, connected, and moving with certainty, where capital flows to the right problems, and the most ethical, socially generative operators, innovation cycles faster, and breakthrough solutions reach people because the system works.';
+const values = [
+  ['Stewardship over Extraction', 'Prioritizing heart-driven, high-integrity leaders who care for the ecosystem and put long-term human impact above short-term profit.', 'var(--gold)'],
+  ['Radical Collaboration', 'Fostering an open, cooperative environment where insights and resources are shared freely to accelerate the quality and safety of global innovation.', 'var(--red)'],
+  ['Intergenerational Humanism', 'We anchor every innovation in the safety, agency, and healing of the individual, honoring the work by indigenous knowledge keepers, activists, and scientists who stewarded this field with integrity. We build on their legacy, not apart from it.', 'var(--forest)'],
+  ['Generative Economics', 'We are builders, not spectators. By pooling our entrepreneurial capital, clinical insights, and strategic networks, we permanently expand the field’s capacity. As our ventures grow, we intentionally reinvest our networks, wisdom, and capital to ensure compounding advancement for all.', 'var(--blue)'],
+  ['Authentic Alignment', 'We build with people who genuinely want to be here, whose values match ours, whose presence is real, whose commitment is rooted in the work itself, not in what it offers them. Signal over noise.', 'var(--gold)'],
+];
+const belief = 'We believe that professional certificates and intellectual property are no longer enough; the world needs system builders equipped to deliberately shape the healthcare system we truly need. As a catalyst for this movement, we activate a multi-disciplinary community-of-practice because true breakthroughs happen at the crossings of disciplines. By inviting cross-sector experts into a shared ‘sandbox,’ we eliminate the false choice between integrity and scale, accelerating a new frontier of collaborative, human-first care.';
+---
+<Base title="Mission, vision and values" current="/about" description="Mind Shift Collective's mission, vision and values: a purpose-driven community of leaders building an ethical future for mental health and emerging medicine, with psychedelics as its leading edge.">
+  <section style="padding:72px 0 24px;">
+    <div class="wrap stack-lg" style="align-items:center;text-align:center;">
+      <p class="eyebrow">Mission, vision and values</p>
+      <h1 style="max-width:900px;font-size:clamp(40px,5.5vw,64px);">Built by the people building the field.</h1>
+      <p class="lede" style="margin:0 auto;">Founders, funders, clinicians, researchers, regulators and operators.</p>
+      <p class="fact-line"><span class="nw"><strong>16 time zones</strong> represented</span> <span aria-hidden="true">&middot;</span> <span class="nw">Grown one trusted introduction at a time</span></p>
+    </div>
+  </section>
+
+  <section id="mission" style="padding:32px 0;">
+    <div class="wrap narrow stack" style="text-align:center;">
+      <h2 style="font-size:clamp(30px,4vw,42px);">Mission</h2>
+      <p class="lede" style="margin:0 auto;color:var(--ink);">{mission}</p>
+    </div>
+  </section>
+
+  <section id="vision" style="padding:32px 0;">
+    <div class="wrap narrow stack" style="text-align:center;">
+      <h2 style="font-size:clamp(30px,4vw,42px);">Vision</h2>
+      <p style="margin:0 auto;color:var(--ink-2);font-size:18px;">{vision}</p>
+    </div>
+  </section>
+
+  <section id="values" style="padding:32px 0 64px;">
+    <div class="wrap stack-lg">
+      <h2 style="font-size:clamp(30px,4vw,42px);text-align:center;">Values</h2>
+      <div class="grid values-grid">
+        {values.map(([t, d, c]) => (
+          <article class="card" style={`border-top:4px solid ${c};`}>
+            <h3 style="margin:0;font-size:22px;font-weight:500;">{t}</h3>
+            <p style="margin:0;color:var(--ink-2);">{d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="belief" class="band" style="padding:56px 0;">
+    <div class="wrap" style="max-width:980px;">
+      <p class="eyebrow" style="text-align:center;">What we believe</p>
+      <blockquote style="margin:0;font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(22px,2.6vw,30px);line-height:1.45;text-align:center;color:var(--ink);">{belief}</blockquote>
+    </div>
+  </section>
+
+  <section style="padding:48px 0 64px;">
+    <div class="wrap stack" style="align-items:center;text-align:center;">
+      <p style="margin:0;color:var(--ink-2);max-width:620px;">If this sounds like the work you are doing, we would like to meet you.</p>
+      <a class="btn" href="/join" data-umami-event="Join click" data-umami-event-from="about">Request to join</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fact-line { display:inline-block; margin:4px auto 0; padding:8px 18px; border:1px solid var(--line); border-radius:999px; font-size:15px; color:var(--ink-2); background:var(--ground-2); }
+  .fact-line strong { color:var(--forest); }
+  .fact-line .nw { white-space:nowrap; }
+  .values-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+</style>

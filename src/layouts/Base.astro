@@ -2,13 +2,16 @@
 import '../styles/global.css';
 interface Props { title: string; description?: string; current?: string; index?: boolean; canonical?: string; }
 const { title, description = 'Mind Shift Collective is a referral-based community of practice for the people building the future of mental health and psychedelic medicine.', current = '', index = false, canonical } = Astro.props;
+// Header links. live: true shows the link in join-only mode too; flip a link to live when its page is ready (directory next).
 const nav = [
+  { href: '/about', label: 'Mission and values', live: true, event: 'MVV nav click' },
+  { href: '/events', label: 'Events', live: true, event: 'Events nav click' },
   { href: '/directory', label: 'Directory' },
   { href: '/builder-series', label: 'Builder Series' },
   { href: '/presenter-series', label: 'Presenter Series' },
-  { href: '/events', label: 'Events' },
   { href: '/advisory', label: 'Work with experts' },
 ];
+const isCurrent = (href: string) => current === href || current.startsWith(href + '/');
 const fullTitle = title === 'Home' ? 'Mind Shift Collective' : `${title} · Mind Shift Collective`;
 const isPreview = import.meta.env.PUBLIC_SITE_LIVE !== 'true';
 // Join-only mode: hide the menu and links to the rest of the site everywhere. Set to false to show the full site.
@@ -47,15 +50,15 @@ const JOIN_ONLY = true;
 <body>
   <a href="#main" class="skip" style="position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:10" onfocus="this.style.left='8px'" onblur="this.style.left='-999px'">Skip to content</a>
   <header style="border-bottom:1px solid var(--gold);background:var(--ground);">
-    <div class="wrap row" style="justify-content:space-between;padding-top:18px;padding-bottom:18px;">
-      <a href={JOIN_ONLY ? '/join' : '/'} style="text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:12px;">
+    <div class="wrap site-head">
+      <a href={JOIN_ONLY ? '/join' : '/'} class="site-logo">
         <img src="/brand/msc-logo.png" alt="Mind Shift Collective" height="40" style="height:40px;width:auto;display:block;" />
-              </a>
-      <nav aria-label="Main" data-site-only class="row" style="gap:22px;font-size:15px;">
+      </a>
+      <nav aria-label="Main" class="site-nav">
         {nav.map((n) => (
-          <a href={n.href} aria-current={current === n.href ? 'page' : undefined} style={`text-decoration:none;color:${current === n.href ? 'var(--forest)' : 'var(--ink)'};font-weight:${current === n.href ? 600 : 400}`}>{n.label}</a>
+          <a href={n.href} data-site-only={n.live ? undefined : ''} aria-current={isCurrent(n.href) ? 'page' : undefined} data-umami-event={n.event}>{n.label}</a>
         ))}
-        <a href="/join" class="btn" style="min-height:44px;padding:10px 20px;font-size:15px;">Request to join</a>
+        <a href="/join" data-site-only class="btn" style="min-height:44px;padding:10px 20px;font-size:15px;">Request to join</a>
       </nav>
     </div>
   </header>
@@ -92,6 +95,7 @@ const JOIN_ONLY = true;
         Rooted in relationship. <a href="https://northstar.guide/ethicspledge">North Star Ethics Pledge</a> signatory.
       </span>
       <span class="row" style="gap:18px;">
+        <a href="/about">Mission and values</a>
         <a data-site-only href="/directory/?view=companies">Companies</a>
         <a data-site-only href="/partners">Partners</a>
         <a data-site-only href="/archive">Events archive</a>

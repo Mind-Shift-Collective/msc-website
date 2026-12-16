@@ -11,6 +11,7 @@ export function GET() {
   const pages = [
     { loc: '/', lastmod: '2026-11-23' },
     { loc: '/privacy', lastmod: '2026-11-23' },
+    { loc: '/about/', lastmod: '2026-12-16' },
     { loc: '/events/', lastmod: today },
     { loc: '/events/webinars/', lastmod: today },
     { loc: '/events/badge/', lastmod: '2026-12-14' },
