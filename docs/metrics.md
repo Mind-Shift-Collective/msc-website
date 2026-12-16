@@ -14,7 +14,8 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 | Directory member open | member | A card on /directory |
 | Directory add listing | kind (person, company, update) | Buttons on /directory |
 | Member link | member, link (linkedin, website, company, highlight, other) | A member page |
-| Member intro request | member | "Request an introduction" on a member page |
+| Member intro request | member, from (directory or profile) | "Request an introduction" opened on a directory card or member page |
+| Member intro sent | member, from | The introduction request form was sent (goes to hello@ as "[MSC Directory] Introduction request") |
 | Member save contact | member | "Save contact" on a member page |
 | Member share | member, network (linkedin, x, facebook, copy-link, phone), from (profile, kit) | Share buttons on a member page or kit |
 | Member kit open | member | "Get your member kit" link on a member page |

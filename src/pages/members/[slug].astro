@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import IntroRequestForm from '../../components/IntroRequestForm.astro';
 import members from '../../data/members.json';
 
 export function getStaticPaths() {
@@ -127,7 +128,7 @@ const schema = {
           {m.website && <a href={m.website} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="website" data-umami-event-member={m.slug} style="font-weight:500;">Personal website</a>}
           {company?.website && <a href={company.website} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="company" data-umami-event-member={m.slug} style="font-weight:500;">Company website</a>}
           {m.otherProfile && <a href={m.otherProfile} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="other" data-umami-event-member={m.slug} style="font-weight:500;">More from {m.name.split(' ')[0]}</a>}
-          <a class="btn" data-umami-event="Member intro request" data-umami-event-member={m.slug} href={`mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + m.name)}&body=${encodeURIComponent(`Hi MSC,\n\nI'd like an introduction to ${m.name}.\n\nWho I am:\n\nWhat I'd like to talk about:\n`)}`}>Request an introduction</a>
+          <a class="btn" data-intro-form data-member={m.slug} data-who={m.name} data-from="profile" data-umami-event="Member intro request" data-umami-event-member={m.slug} data-umami-event-from="profile" href={`mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + m.name)}&body=${encodeURIComponent(`Hi MSC,\n\nI'd like an introduction to ${m.name}.\n\nWho I am:\n\nWhat I'd like to talk about:\n`)}`}>Request an introduction</a>
           <a href={`/members/${m.slug}/contact.vcf`} download={`${m.slug}.vcf`} data-umami-event="Member save contact" data-umami-event-member={m.slug} style="font-weight:500;">Save contact</a>
           <p class="muted" style="border-top:1px solid #EDE8DD;padding-top:14px;">MSC makes introductions by email. {m.name.split(' ')[0]}'s address stays private.{m.slackOk ? ` Members can also message ${m.name.split(' ')[0]} in Slack.` : ''}</p>
         </div>
@@ -166,4 +167,6 @@ const schema = {
       setTimeout(() => { b.textContent = 'Copy link'; }, 2000);
     }));
   </script>
+  <IntroRequestForm />
+  <script is:inline defer src="/presenter-series/intro-form.js"></script>
 </Base>

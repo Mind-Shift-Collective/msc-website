@@ -1,5 +1,8 @@
 /*
- * "Request an introduction" for Presenter Series talks.
+ * "Request an introduction" for Presenter Series talks and directory members.
+ *
+ * A link with data-member="<slug>" is a directory member (directory cards and member pages);
+ * otherwise it is a Presenter Series talk.
  *
  * Any link with data-intro-form opens a short form right under it: name, email and an optional note.
  * It posts to the "intro-request" Netlify form (see IntroRequestForm.astro), which emails
@@ -53,7 +56,7 @@
     var card = a.closest('.tk');
     var d = card ? card.dataset : {};
     var who = a.dataset.who || (d.person && d.person !== 'Speaker to be announced' ? d.person + (d.org && d.org !== d.person ? ' (' + d.org + ')' : '') : d.org) || '';
-    return { who: who, talk: a.dataset.talk || d.title || '', id: a.dataset.talkId || d.id || '' };
+    return { who: who, talk: a.dataset.talk || d.title || '', id: a.dataset.talkId || d.id || '', member: a.dataset.member || '' };
   }
 
   function build(a) {
@@ -89,7 +92,7 @@
       var site = window.__mscSite || '';
       var data = new URLSearchParams();
       data.set('form-name', 'intro-request');
-      data.set('subject', '[MSC Presenter Series] Introduction request: ' + (t.who || t.talk));
+      data.set('subject', (t.member ? '[MSC Directory]' : '[MSC Presenter Series]') + ' Introduction request: ' + (t.who || t.talk));
       data.set('ir_website', hp.firstChild.value);
       data.set('name', name.value.trim());
       data.set('email', email.value.trim());
@@ -97,6 +100,7 @@
       data.set('presenter', t.who);
       data.set('talk', t.talk);
       data.set('talk_id', t.id);
+      data.set('member', t.member);
       data.set('page', location.pathname);
       data.set('site', site);
       send.disabled = true;
@@ -107,7 +111,12 @@
           while (box.firstChild) box.removeChild(box.firstChild);
           box.appendChild(el('p', { class: 'ir-h' }, 'Thanks, your request is in.'));
           box.appendChild(el('p', { class: 'ir-s', style: 'margin:0' }, 'We\'ll follow up at ' + email.value.trim() + ' once we\'ve reached out' + (t.who ? ' to ' + t.who : '') + '.'));
-          try { window.umami && window.umami.track('Presenter intro sent', { talk: t.talk, id: t.id, site: site || 'series' }); } catch (e) {}
+          try {
+            if (window.umami) {
+              if (t.member) window.umami.track('Member intro sent', { member: t.member, from: a.dataset.from || '' });
+              else window.umami.track('Presenter intro sent', { talk: t.talk, id: t.id, site: site || 'series' });
+            }
+          } catch (e) {}
           box.setAttribute('tabindex', '-1'); box.focus();
         })
         .catch(function () {
