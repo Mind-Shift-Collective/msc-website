@@ -3,6 +3,7 @@
 // Everything is drawn from the member's card, so it stays in step when the card changes.
 import Base from '../../../layouts/Base.astro';
 import members from '../../../data/members.json';
+import YouTube from '../../../components/YouTube.astro';
 import { memberUrl, memberLink, STYLE_LIST, DEFAULT_STYLE } from '../../../lib/member-card/render.js';
 
 export function getStaticPaths() {
@@ -19,6 +20,9 @@ const roles = (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filt
 const domainOf = (u) => (u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
 const site = domainOf(m.website);
 const img = (p) => `/members/${m.slug}/${p}`;
+// Video intro: hosted unlisted on the Mind Shift Collective YouTube channel once MSC posts it.
+const introId = ((m.videoIntro || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1] || '';
+const introUrl = introId ? `https://www.youtube.com/watch?v=${introId}` : '';
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Email signature: a plain table with inline styles, which Gmail, Outlook and Apple Mail all keep.
@@ -70,6 +74,30 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
           <button type="button" class="btn" data-copy-sig data-umami-event="Kit signature copied" data-umami-event-member={m.slug}>Copy signature</button>
           <template data-sig set:html={signature} />
           <p class="muted how"><strong>Gmail:</strong> Settings, See all settings, Signature, then paste. <strong>Outlook:</strong> Settings, Mail, Signatures, then paste.</p>
+        </article>
+
+        <article class="card kit">
+          <p class="eyebrow">Video intro</p>
+          {introId ? (
+            <>
+              <YouTube video={introId} title={`${m.name}: video intro`} />
+              <div class="kit-btns">
+                <button type="button" class="btn" data-copy-video={introUrl} data-umami-event="Kit video link copied" data-umami-event-member={m.slug}>Copy video link</button>
+                <a class="btn ghost" href={introUrl} target="_blank" rel="noopener" data-umami-event="Kit video open" data-umami-event-member={m.slug}>Watch on YouTube</a>
+              </div>
+              <p class="muted how">It plays on your member page too. Put the link in your LinkedIn Featured section, your email signature or a pitch.</p>
+            </>
+          ) : (
+            <>
+              <div class="vid-empty">
+                <span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+                <strong>Let people meet you before they meet you.</strong>
+                <span>60 to 90 seconds: who you are, what you're building, and how people can help.</span>
+              </div>
+              <a class="btn" href="/directory/submit/?request=update&mode=quick#q-video" data-umami-event="Kit video add" data-umami-event-member={m.slug}>Add a video intro</a>
+              <p class="muted how">Record it on your phone and send us a link. Mind Shift Collective posts it as an unlisted video on its YouTube channel, then it plays on your member page and here.</p>
+            </>
+          )}
         </article>
 
         <article class="card kit">
@@ -139,6 +167,11 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     .kit-opt img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 18px rgba(35,31,32,.14); }
     .kit-btns { display: flex; gap: 10px; flex-wrap: wrap; }
     .how { margin: 0; font-size: 13px; line-height: 1.5; }
+    .vid-empty { aspect-ratio: 16 / 9; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px; text-align: center; color: #E0E2D8; background: radial-gradient(circle at 30% 20%, #752A32, #231F20 70%); }
+    .vid-empty strong { color: #fff; font-size: 17px; font-weight: 600; }
+    .vid-empty span:last-child { font-size: 14px; max-width: 320px; }
+    .vid-play { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 999px; background: #FF4930; margin-bottom: 4px; }
+    .vid-play svg { width: 22px; height: 22px; fill: #fff; margin-left: 3px; }
     .sig-box { background: #fff; border-radius: 10px; padding: 18px; overflow-x: auto; }
     .social { display: grid; grid-template-columns: minmax(0, 280px) 1fr; gap: 24px; align-items: start; }
     @media (max-width: 640px) { .social { grid-template-columns: 1fr; } }
@@ -187,6 +220,9 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     const box = document.querySelector('.card-lightbox');
     document.querySelector('[data-open-card]')?.addEventListener('click', () => box?.showModal());
     box?.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+    document.querySelectorAll('[data-copy-video]').forEach((b) => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copyVideo); b.textContent = 'Copied'; } catch { b.textContent = b.dataset.copyVideo; }
+    }));
     document.querySelectorAll('[data-copy-link]').forEach((b) => b.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(b.dataset.copyLink); b.textContent = 'Copied'; } catch { b.textContent = b.dataset.copyLink; }
       setTimeout(() => { b.textContent = 'Copy link'; }, 2000);
