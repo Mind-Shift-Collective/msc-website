@@ -20,7 +20,7 @@ const roles = (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filt
 const domainOf = (u) => (u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
 const site = domainOf(m.website);
 const img = (p) => `/members/${m.slug}/${p}`;
-// Video intro: hosted on the Mind Shift Collective YouTube channel once MSC posts it.
+// Video intro: hosted unlisted on the Mind Shift Collective YouTube channel once MSC posts it.
 const introId = ((m.videoIntro || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1] || '';
 const introUrl = introId ? `https://www.youtube.com/watch?v=${introId}` : '';
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -95,7 +95,7 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
                 <span>60 to 90 seconds: who you are, what you're building, and how people can help.</span>
               </div>
               <a class="btn" href="/directory/submit/?request=update&mode=quick#q-video" data-umami-event="Kit video add" data-umami-event-member={m.slug}>Add a video intro</a>
-              <p class="muted how">Record it on your phone and send us a link. Mind Shift Collective posts it on its YouTube channel, then it plays on your member page and here.</p>
+              <p class="muted how">Record it on your phone and send us a link. Mind Shift Collective posts it as an unlisted video on its YouTube channel, then it plays on your member page and here.</p>
             </>
           )}
         </article>

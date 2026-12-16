@@ -50,8 +50,8 @@ Visibility: **private** means MSC only, never shown on the site.
 | work_mode | enum | no | local, remote, both | public |
 | headshot | image file (5 MB) | no | JPG, PNG, WebP | public only with consent_photo |
 | quick_link, cv_file, quick_note | url, PDF or Word (5 MB), string (500) | quick path: link, CV or video link | | **private** (CV never published) |
-| video_intro_url | url (300) | no | Full path: the "Video intro" step. Quick path: in "Your link or CV". A shareable link (Drive, Dropbox, Loom, YouTube). MSC downloads it and posts it on the MSC YouTube channel | public once posted, as `videoIntro` |
-| consent_video | "I consent" or empty | yes if a video link is given | MSC may post the video on its YouTube channel and show it on the member page and kit | private |
+| video_intro_url | url (300) | no | Full path: the "Video intro" step. Quick path: in "Your link or CV". A shareable link (Drive, Dropbox, Loom, YouTube). MSC downloads it and Nick uploads it to the MSC YouTube channel as unlisted | public once posted, as `videoIntro` |
+| consent_video | "I consent" or empty | yes if a video link is given | MSC may post the video, unlisted, on its YouTube channel and show it on the member page and kit | private |
 | remove_what | enum | remove path | profile, company, both, photo | private |
 | remove_company_name, remove_note, remove_confirm | string, string, "yes" | confirm required | | private |
 | list_company | enum | person paths | yes, no, already | private |
