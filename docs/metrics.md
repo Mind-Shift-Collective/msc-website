@@ -33,7 +33,7 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 | Contribute click | from (footer, presenter-series, presenter-why) | Contribute buttons |
 
 ### Events calendar
-Conference page, Conference website, Conference I'm going, Conference add to calendar, Conference details (src/components/EventActions.astro); Calendar subscribe, Calendar builder start (hero button), Calendar builder step (step, from the Next links), Calendar embed code copied, Calendar embed link, Calendar embed view (/events/share/ and the embed).
+Conference page, Conference website, Conference I'm going, Conference add to calendar, Conference details (src/components/EventActions.astro); Calendar subscribe, Calendar builder start (hero button), Calendar builder step (step, from the Next links or the phone bar: from=mobile-bar), Calendar builder preview (phone bar Preview button, from=mobile-bar), Calendar builder preview close, Calendar embed code copied, Calendar embed link, Calendar embed view (/events/share/ and the embed).
 
 ### Presenter Series
 Presenter talk play, Presenter talk share, Presenter intro request, Presenter intro sent, Presenter welcome view, Presenter welcome click, Presenter embed code copied, Presenter embed link, Presenter embed view.
