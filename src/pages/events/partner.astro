@@ -2,6 +2,8 @@
 // Community partner kit: everything a conference or organization needs to list Mind Shift Collective
 // as a community partner on their own site (logo, name, link, short description), on one page.
 // Lives under /events/ so it is public on the real domain during the soft launch (see netlify.toml).
+// Step 1 is a "Community partner" badge: a plain <a><img></a> snippet (same approach as /events/badge/)
+// so the link back to us comes with the image. UTM tags let Umami show which partner sent each visitor.
 import Base from '../../layouts/Base.astro';
 import Sunburst from '../../components/Sunburst.astro';
 
@@ -17,6 +19,11 @@ const LOGOS = [
   { id: 'mark', label: 'Mark, black', note: 'Square spaces and small sizes', src: '/brand/msc-mark.png', file: 'mind-shift-collective-mark-black.png', dark: false },
   { id: 'mark-white', label: 'Mark, white', note: 'Square spaces on dark backgrounds', src: '/brand/msc-mark-white.png', file: 'mind-shift-collective-mark-white.png', dark: true },
 ];
+const BADGE = {
+  light: `${SITE}/brand/badge/msc-partner-badge-light.png`,
+  dark: `${SITE}/brand/badge/msc-partner-badge-dark.png`,
+};
+const BADGE_ALT = 'Community partner: Mind Shift Collective';
 const FIELDS = [
   { id: 'name', label: 'Name', text: NAME },
   { id: 'link', label: 'Website link', text: LINK },
@@ -31,9 +38,10 @@ const FIELDS = [
       <div class="stack" style="gap:14px;">
         <p class="eyebrow" style="margin:0;">Community partner kit</p>
         <h1 style="font-size:clamp(34px,4.5vw,46px);">List us as a community partner</h1>
-        <p style="color:var(--ink-2);">Thanks for having Mind Shift Collective as a community partner. Everything you need for your website or program is on this page: our logo, name, link and a short description, ready to copy.</p>
+        <p style="color:var(--ink-2);">Thanks for having Mind Shift Collective as a community partner. Everything you need for your website or program is on this page: a partner badge that links to us, our logo, name, link and a short description, ready to copy.</p>
         <div class="howlist">
           <div><strong>Non-monetary</strong><span>Community partnerships involve no fees or payments on either side. We help spread the word to our members, and you list us on your site.</span></div>
+          <div><strong>One line of code</strong><span>The partner badge is a plain image and link with no script, so it works in Squarespace, Wix, WordPress, Webflow or a hand-built site.</span></div>
           <div><strong>No member data</strong><span>Partners never get access to member data.</span></div>
           <div><strong>Questions or an agreement</strong><span>Email <a href="mailto:hello@mindshiftcollective.net?subject=%5BMSC%20Partner%5D%20Community%20partner">hello@mindshiftcollective.net</a> and we'll reply.</span></div>
         </div>
@@ -41,8 +49,50 @@ const FIELDS = [
       </div>
 
       <div class="panel pk-panel">
+        <div class="pk-badge" id="badge">
+          <p class="pk-k">1. Partner badge for your website <span class="pk-tag">Easiest</span></p>
+          <p class="muted pk-sub">Paste one line of code and the badge links back to us. Please use this on your website so the link comes with it.</p>
+          <div class="field">
+            <label for="pb-org">Your organization (optional)</label>
+            <input id="pb-org" type="text" placeholder="For example, CAPS27" autocomplete="organization" />
+            <span class="muted pk-hint">Adds your name to the link so we can thank you for the visitors you send.</span>
+          </div>
+          <fieldset>
+            <legend>Style</legend>
+            <div class="pb-styles">
+              <label class="pb-style"><input type="radio" name="pb-style" value="light" checked /><span><img src="/brand/badge/msc-partner-badge-light.png" alt="" width="240" height="80" /><b>Light</b> for white or pale backgrounds</span></label>
+              <label class="pb-style dark-bg"><input type="radio" name="pb-style" value="dark" /><span><img src="/brand/badge/msc-partner-badge-dark.png" alt="" width="240" height="80" /><b>Dark</b> for dark footers and headers</span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="pb-code">Copy the code and paste it into your site</label>
+            <textarea id="pb-code" rows="5" readonly spellcheck="false"></textarea>
+            <div class="row" style="gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="pb-copy" data-umami-event="Partner badge copied" data-umami-event-what="code">Copy code</button>
+              <button type="button" class="btn ghost" id="pb-copylink" data-umami-event="Partner badge copied" data-umami-event-what="link">Copy link only</button>
+              <a class="btn ghost" id="pb-download" href="/brand/badge/msc-partner-badge-light.png" download="mind-shift-collective-partner-badge-light.png" data-umami-event="Partner kit download" data-umami-event-asset="partner-badge">Download image</a>
+            </div>
+            <p class="muted pk-status" id="pb-status" role="status" aria-live="polite"></p>
+            <p class="muted pb-linkline">Using the image in a newsletter, slide or a site with no HTML option? Link it to:<br /><code id="pb-link"></code></p>
+          </div>
+          <details class="pb-help">
+            <summary>Where do I paste it?</summary>
+            <ul>
+              <li><strong>Squarespace:</strong> add a Code block (your partners section or footer) and paste.</li>
+              <li><strong>Wix:</strong> Add, Embed code, Embed HTML, then paste.</li>
+              <li><strong>WordPress:</strong> add a Custom HTML block or widget and paste.</li>
+              <li><strong>Webflow:</strong> drag in an Embed element and paste.</li>
+              <li><strong>No HTML option?</strong> Download the image, add it like any picture, and link it with "Copy link only".</li>
+            </ul>
+          </details>
+          <div class="pb-preview">
+            <p class="muted" style="margin:0 0 8px;">Preview</p>
+            <a id="pb-prev-link" href="/events/" target="_blank" rel="noopener"><img id="pb-prev-img" src="/brand/badge/msc-partner-badge-light.png" alt={BADGE_ALT} width="240" height="80" /></a>
+          </div>
+        </div>
+
         <div>
-          <p class="pk-k">1. Logo</p>
+          <p class="pk-k">2. Logo</p>
           <div class="pk-logos">
             {LOGOS.map((l) => (
               <div class={`pk-logo${l.dark ? ' dark-bg' : ''}`}>
@@ -58,7 +108,7 @@ const FIELDS = [
 
         {FIELDS.map((f, i) => (
           <div class="field">
-            <label for={`pk-${f.id}`}>{i + 2}. {f.label}</label>
+            <label for={`pk-${f.id}`}>{i + 3}. {f.label}</label>
             {f.text.length > 80
               ? <textarea id={`pk-${f.id}`} rows={f.id === 'long' ? 5 : 3} readonly>{f.text}</textarea>
               : <input id={`pk-${f.id}`} type="text" readonly value={f.text} />}
@@ -72,7 +122,47 @@ const FIELDS = [
     </div>
   </section>
 
-  <script>
+  <script define:vars={{ SITE, BADGE, BADGE_ALT }}>
+    const $ = (id) => document.getElementById(id);
+    const org = $('pb-org');
+    const code = $('pb-code');
+    const pbStatus = $('pb-status');
+    const slug = (t) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+    const linkFor = () => {
+      const params = new URLSearchParams({ utm_source: 'partner-badge', utm_medium: 'referral', utm_campaign: slug(org.value) || 'community-partner' });
+      return `${SITE}/events/?${params}`;
+    };
+    const style = () => document.querySelector('input[name="pb-style"]:checked').value;
+    function render() {
+      const s = style();
+      const href = linkFor();
+      code.value = `<a href="${href}" title="${BADGE_ALT}"><img src="${BADGE[s]}" alt="${BADGE_ALT}" width="240" height="80" style="border:0;"></a>`;
+      $('pb-link').textContent = href;
+      $('pb-prev-link').href = href;
+      $('pb-prev-img').src = BADGE[s].replace(SITE, '');
+      const dl = $('pb-download');
+      dl.href = BADGE[s].replace(SITE, '');
+      dl.setAttribute('download', `mind-shift-collective-partner-badge-${s}.png`);
+      dl.setAttribute('data-umami-event-asset', `partner-badge-${s}`);
+      pbStatus.textContent = '';
+    }
+    async function copyText(text, done) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const t = document.createElement('textarea');
+        t.value = text; document.body.appendChild(t); t.select();
+        document.execCommand('copy'); t.remove();
+      }
+      pbStatus.textContent = done;
+    }
+    org.addEventListener('input', render);
+    document.querySelectorAll('input[name="pb-style"]').forEach((r) => r.addEventListener('change', render));
+    $('pb-copy').addEventListener('click', () => copyText(code.value, 'Copied. Paste it into your site.'));
+    $('pb-copylink').addEventListener('click', () => copyText(linkFor(), 'Link copied.'));
+    code.addEventListener('focus', () => code.select());
+    render();
+
     document.querySelectorAll('.pk-copy').forEach((b) => {
       b.addEventListener('click', async () => {
         const el = document.getElementById(b.dataset.copy);
@@ -86,7 +176,7 @@ const FIELDS = [
         if (status) status.textContent = 'Copied.';
       });
     });
-    document.querySelectorAll('.pk-panel input, .pk-panel textarea').forEach((el) => el.addEventListener('focus', () => el.select()));
+    document.querySelectorAll('.pk-panel input[readonly], .pk-panel textarea').forEach((el) => el.addEventListener('focus', () => el.select()));
   </script>
 
   <style>
@@ -106,6 +196,25 @@ const FIELDS = [
     .pk-dl { min-height: 36px; padding: 6px 14px; font-size: 14px; white-space: nowrap; }
     .pk-panel textarea, .pk-panel input[type='text'] { background: var(--ground); font-size: 15px; line-height: 1.5; }
     .pk-status { font-size: 14px; }
+    .pk-badge { display: flex; flex-direction: column; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+    .pk-badge .pk-k { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pk-tag { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; background: var(--forest); color: var(--ground); border-radius: 999px; padding: 2px 10px; }
+    .pk-sub { margin: -6px 0 0; font-size: 15px; }
+    .pk-hint { font-size: 13px; }
+    .pb-styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .pb-style { font-weight: 400; cursor: pointer; }
+    .pb-style input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .pb-style span { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; font-size: 14px; height: 100%; }
+    .pb-style.dark-bg span { background: #3A3536; color: #E0E2D8; }
+    .pb-style img { width: 100%; max-width: 240px; height: auto; }
+    .pb-style input:checked + span { border: 2px solid var(--forest); padding: 13px; }
+    .pb-style input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+    #pb-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; }
+    .pb-linkline { margin: 0; font-size: 14px; }
+    .pb-linkline code { font-size: 12.5px; word-break: break-all; }
+    .pb-help summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+    .pb-help ul { margin: 10px 0 0; padding-left: 20px; font-size: 15px; display: grid; gap: 4px; }
+    .pb-preview { padding-top: 4px; }
     @media (max-width: 900px) { .pk-grid { grid-template-columns: 1fr; gap: 32px; } }
   </style>
 </Base>

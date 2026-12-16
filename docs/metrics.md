@@ -34,7 +34,7 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 | Contribute click | from (footer, presenter-series, presenter-why) | Contribute buttons |
 
 ### Events calendar
-Conference page, Conference website, Conference I'm going, Conference add to calendar, Conference details (src/components/EventActions.astro); Calendar subscribe, Calendar builder start (hero button), Calendar builder step (step, from the Next links or the phone bar: from=mobile-bar), Calendar builder preview (phone bar Preview button, from=mobile-bar), Calendar builder preview close, Calendar embed code copied, Calendar embed link, Calendar embed view (/events/share/ and the embed); Partner kit download (asset: logo, logo-white, mark, mark-white) and Partner kit copied (field: name, link, short, long) on /events/partner/.
+Conference page, Conference website, Conference I'm going, Conference add to calendar, Conference details (src/components/EventActions.astro); Calendar subscribe, Calendar builder start (hero button), Calendar builder step (step, from the Next links or the phone bar: from=mobile-bar), Calendar builder preview (phone bar Preview button, from=mobile-bar), Calendar builder preview close, Calendar embed code copied, Calendar embed link, Calendar embed view (/events/share/ and the embed); Partner kit download (asset: partner-badge-light, partner-badge-dark, logo, logo-white, mark, mark-white), Partner kit copied (field: name, link, short, long) and Partner badge copied (what: code, link) on /events/partner/.
 
 ### Presenter Series
 Presenter talk play, Presenter talk share, Presenter intro request, Presenter intro sent, Presenter welcome view, Presenter welcome click, Presenter embed code copied, Presenter embed link, Presenter embed view.
@@ -48,6 +48,7 @@ Presenter talk play, Presenter talk share, Presenter intro request, Presenter in
 | Share buttons for a member page | linkedin, x, facebook, copy_link | social | member-share |
 | Member badge | badge | referral | member-&lt;slug&gt; |
 | Event badge | badge | referral | &lt;event id&gt; |
+| Community partner badge (/events/partner/) | partner-badge | referral | partner's name as a slug, or community-partner |
 
 The member's page path already names the member, so member-kit and member-share links don't repeat it.
 
