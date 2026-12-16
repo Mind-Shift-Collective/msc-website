@@ -15,6 +15,7 @@ export function GET() {
     { loc: '/events/webinars/', lastmod: today },
     { loc: '/events/badge/', lastmod: '2026-12-14' },
     { loc: '/events/share/', lastmod: '2026-12-14' },
+    { loc: '/events/partner/', lastmod: '2026-12-16' },
     { loc: '/presenter-series/share/', lastmod: '2026-12-14' },
     { loc: '/events/psychedelic-science-2027/', lastmod: today },
     { loc: '/directory/submit/', lastmod: '2026-12-14' },
