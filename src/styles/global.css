@@ -96,11 +96,17 @@ legend { font-size: 15px; font-weight: 600; padding: 0 0 8px; }
 .filter-btn { font: inherit; font-size: 14px; font-weight: 500; min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; color: var(--ink); cursor: pointer; }
 .filter-btn[aria-pressed=true] { background: var(--forest); border-color: var(--forest); color: #fff; }
 
-.topbar { background: var(--deep); text-align: center; padding: 9px 16px; font-size: 14px; }
-.topbar a { color: var(--ground); text-decoration: none; font-weight: 500; }
-.topbar a:hover { color: #fff; text-decoration: underline; }
-.topbar a[aria-current="page"] { text-decoration: underline; text-underline-offset: 3px; }
-.topbar-sep { color: var(--ground); opacity: .6; margin: 0 10px; }
+.site-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+.site-logo { flex: 0 0 auto; text-decoration: none; color: var(--ink); display: flex; align-items: center; }
+.site-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 24px; font-size: 15px; }
+.site-nav a:not(.btn) { text-decoration: none; color: var(--ink); font-weight: 500; white-space: nowrap; }
+.site-nav a:not(.btn):hover { color: var(--forest); }
+.site-nav a[aria-current="page"]:not(.btn) { color: var(--forest); font-weight: 600; }
+@media (max-width: 560px) {
+  .site-head { padding-top: 14px; padding-bottom: 14px; gap: 12px; }
+  .site-logo img { height: 32px !important; }
+  .site-nav { gap: 6px 16px; font-size: 14px; }
+}
 .notice { background: #F3E7C2; color: #3E2F05; font-size: 14px; text-align: center; padding: 10px 16px; }
 
 @media (max-width: 640px) {
