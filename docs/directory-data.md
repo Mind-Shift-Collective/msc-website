@@ -99,7 +99,8 @@ Visibility: **private** means MSC only, never shown on the site.
 | looking_for_tags[] | enum list | no | Co-founder, Clinical partner, Research partner, Funding, Advisors, Pilot sites or customers, Hiring, A new role, Referral partners, Mentorship, Policy allies | public |
 | can_help_with | string (200) | yes | "I can help with" | public |
 | looking_for | string (200) | no | | public |
-| open_to[] | enum list | no | Advising, Collaborating, Speaking, Mentoring, Investing, Press and media | public |
+| open_to[] | enum list | no | Advising, Collaborating, Speaking, Mentoring, Investing, Press and media, Other | public |
+| open_to_other | string (20) | if Other is ticked | one word, shown on the card in place of "Other" | public |
 | highlight_N_title, highlight_N_type, highlight_N_url (N = 1 to 3) | string, enum, url | no (title and url together) | type: Company or product, Publication or study, Talk or podcast, Program or clinic, Article or writing, Other | public |
 | linkedin_url | url | yes | linkedin.com | public if in show_links |
 | personal_website | url | no | | public if in show_links |
@@ -112,7 +113,7 @@ Visibility: **private** means MSC only, never shown on the site.
 | member_status | enum | yes | member, requested, not_yet | private |
 | referred_by | string (80) | no | asked only when member_status is requested or not_yet | private |
 | note_to_reviewers | string (500) | no | | private |
-| consent_profile | "I consent" | person paths | show my profile to the audience I chose | private |
+| consent_profile | "I consent" or empty | no | "Show my profile in the public directory" (optional). Stays in step with visibility: ticked means external, unticked means internal (members only) | private |
 | consent_photo | "I consent" or empty | if a headshot was uploaded | "Show this photo on my card", beside the headshot upload | private |
 | consent_terms_privacy | "I agree" | yes (not on remove) | one box: accurate, mine to share, legal work only, agrees to Terms, Privacy Policy and community guidelines. Netlify stores the submission time | private |
 

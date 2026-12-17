@@ -17,7 +17,7 @@ import { companyTerms, companyTermsVersion, companyTypes, companyLookingFor } fr
 // Fixed lists (not free text) so listings can be filtered now and matched later.
 const regions = ['US and Canada', 'Latin America', 'UK and Ireland', 'Europe', 'Africa', 'Middle East', 'Asia', 'Australia and New Zealand'];
 const lookingForTags = ['Co-founder', 'Clinical partner', 'Research partner', 'Funding', 'Advisors', 'Pilot sites or customers', 'Hiring', 'A new role', 'Referral partners', 'Mentorship', 'Policy allies'];
-const openTo = ['Advising', 'Collaborating', 'Speaking', 'Mentoring', 'Investing', 'Press and media'];
+const openTo = ['Advising', 'Collaborating', 'Speaking', 'Mentoring', 'Investing', 'Press and media', 'Other'];
 const workTypes = ['Company or product', 'Publication or study', 'Talk or podcast', 'Program or clinic', 'Article or writing', 'Other'];
 const companyShow = ['Logo', 'Website', 'Description and what it offers', 'Links to the members who work there'];
 const SITE = 'https://www.mindshiftcollective.net';
@@ -309,9 +309,10 @@ const guidelinesUrl = '/community-guidelines';
           <div class="field"><label for="d-help">I can help with <b aria-hidden="true">*</b></label><textarea id="d-help" name="can_help_with" rows="2" required maxlength="200" data-max="200" placeholder="e.g. Clinic licensing in NC, payer contracts"></textarea></div>
           <fieldset>
             <legend>Open to <small>(any)</small></legend>
-            <div class="pills">
+            <div class="pills" id="d-opento">
               {openTo.map((o) => <label><input type="checkbox" name="open_to[]" value={o} /><span>{o}</span></label>)}
             </div>
+            <div class="field hidden ds-other" id="d-opento-other-f"><label for="d-opento-other">Other, in a word</label><input id="d-opento-other" name="open_to_other" type="text" maxlength="20" size="20" placeholder="e.g. Volunteering" autocomplete="off" /></div>
           </fieldset>
         </div>
         <div class="ds-pair">
@@ -415,7 +416,10 @@ const guidelinesUrl = '/community-guidelines';
         </div>
         <p class="ds-hint" style="margin:0;">Each box is a separate choice.</p>
         <div class="stack ds-consents" style="gap:8px;">
-          <label class="check" data-show="full quick"><input type="checkbox" name="consent_profile" value="I consent" required /> <span id="d-consent-vis">List my profile where I chose above.</span></label>
+          <div class="ds-pubbox" data-show="full quick">
+            <label class="check"><input type="checkbox" name="consent_profile" value="I consent" id="d-public" /> <span>Show my profile in the public directory. <small class="ds-hint">(Optional)</small></span></label>
+            <p class="ds-hint ds-pubnote" id="d-consent-vis">Left unticked, your listing is for members only. We save it now and list it once members can sign in.</p>
+          </div>
           <div data-show="full quick" class="ds-match">
             <label class="check"><input type="checkbox" name="consent_matching" value="I consent" id="d-match" /> <span>Suggest matches for me. <small class="ds-hint">(Optional)</small></span></label>
             <div class="ds-match-who" id="d-match-who">
@@ -556,6 +560,16 @@ const guidelinesUrl = '/community-guidelines';
     // "Other" role shows a short text box.
     const otherRole = document.querySelector<HTMLInputElement>('#d-roles input[value="Other"]')!;
     otherRole.addEventListener('change', () => { $('d-otherrole-f').classList.toggle('hidden', !otherRole.checked); $('d-otherrole').required = otherRole.checked; });
+    // "Other" in Open to shows one short word box, shown on the card in place of "Other".
+    const otherOpen = document.querySelector<HTMLInputElement>('#d-opento input[value="Other"]')!;
+    otherOpen.addEventListener('change', () => { $('d-opento-other-f').classList.toggle('hidden', !otherOpen.checked); $('d-opento-other').required = otherOpen.checked; if (otherOpen.checked) $('d-opento-other').focus(); });
+    // The public directory box follows the Internal or External choice, and changes it.
+    document.getElementById('d-public')?.addEventListener('change', (e) => {
+      const want = (e.target as HTMLInputElement).checked ? 'external' : 'internal';
+      const r = document.querySelector<HTMLInputElement>(`input[name="visibility"][value="${want}"]`);
+      if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+      render();
+    });
     // Work highlights: one at first, up to three.
     const addWork = $('d-addwork') as unknown as HTMLButtonElement;
     addWork.addEventListener('click', () => {
@@ -616,8 +630,10 @@ const guidelinesUrl = '/community-guidelines';
       if (shot) { if (photoUrl) { const img = document.createElement('img'); img.src = photoUrl; img.alt = ''; shot.replaceChildren(img); } else shot.textContent = ((first[0] || '') + (last[0] || '')).toUpperCase() || 'MS'; }
       document.querySelector('.ds-shot-ok')?.classList.toggle('is-shut', !photoUrl);
       const vis = radio('visibility');
+      const pub = document.getElementById('d-public') as HTMLInputElement | null;
+      if (pub) pub.checked = vis === 'external';
       const visLine = document.getElementById('d-consent-vis');
-      if (visLine) visLine.textContent = vis === 'internal' ? 'Save my profile for members only. It is not listed until members can sign in.' : vis === 'external' ? 'Show my profile in the public directory.' : 'List my profile where I chose above.';
+      if (visLine) visLine.textContent = vis === 'external' ? 'You chose External above, so your listing goes on the public site. Untick to keep it for members only.' : 'Left unticked, your listing is for members only. We save it now and list it once members can sign in.';
       const s = state();
       const personOn = s.has('full'), coOn = s.has('colist');
       const both = personOn && coOn;
@@ -651,7 +667,8 @@ const guidelinesUrl = '/community-guidelines';
           focusList.forEach((f) => chips.append(el('span', 'chip', f)));
           const foot = el('div', 'ds-foot');
           if (works.length) foot.append(el('div', '', `Work · ${works.join(' · ')}`));
-          const open = checked('open_to[]');
+          const otherOpen = $('d-opento-other').value.trim();
+          const open = checked('open_to[]').map((o) => o === 'Other' ? otherOpen : o).filter(Boolean);
           if (open.length) foot.append(el('div', '', `Open to · ${open.join(', ')}`));
           card.append(top, head, ...(chips.childElementCount ? [chips] : []), ...(foot.childElementCount ? [foot] : []));
           if (both) out.push(el('p', 'ds-cardtag', 'You'));
@@ -955,6 +972,18 @@ const guidelinesUrl = '/community-guidelines';
     .ds-work { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--ground); }
     .ds-work.hidden { display: none !important; }
     .pills .ds-off span { opacity: .45; cursor: not-allowed; }
+    /* Tick groups: compact pills with a plus that turns into a check, so several picks read as normal. */
+    .ds-form .pills { gap: 6px; }
+    .ds-form .pills span { min-height: 36px; padding: 6px 12px 6px 10px; gap: 6px; font-size: 14px; border: 1.5px solid #CFCFC6; transition: background .15s, border-color .15s; }
+    .ds-form .pills span::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 999px; background: #EDEEE8; color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1; }
+    .ds-form .pills label:hover span { border-color: var(--maroon, #752A32); }
+    .ds-form .pills input:checked + span { background: var(--maroon, #752A32); border-color: var(--maroon, #752A32); color: #fff; }
+    .ds-form .pills input:checked + span::before { content: "✓"; background: rgba(255, 255, 255, .22); color: #fff; font-size: 11px; }
+    .ds-form fieldset legend + .pills { margin-top: 2px; }
+    @media (max-width: 640px) { .ds-form .pills span { font-size: 13.5px; min-height: 34px; padding: 5px 11px 5px 8px; } }
+    .ds-other { margin-top: 8px; max-width: 260px; }
+    .ds-pubbox { display: flex; flex-direction: column; gap: 2px; }
+    .ds-pubnote { margin: 0 0 4px 30px; }
     .ds-vis.is-bad .mode { border-color: #D74339; }
     .ref-shut { display: none !important; }
     /* "Write it yourself" is the preferred option for everyone: shown first, with the Preferred badge and highlight.
