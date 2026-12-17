@@ -4,13 +4,21 @@ import Sunburst from '../components/Sunburst.astro';
 import IntroRequestForm from '../components/IntroRequestForm.astro';
 import allMembers from '../data/members.json';
 import companyData from '../data/companies.json';
+import { roles, modalities, expertise } from '../lib/directory-options.js';
 import sampleCompanyData from '../data/sample-companies.json';
 
 // Internal listings (members only) never appear on the public directory.
 const members = allMembers.filter((m) => m.visibility !== 'internal');
 
-const roles = ['Founder', 'Builder', 'Clinician', 'Researcher', 'Funder', 'Consultant', 'Educator', 'Operator', 'Policy & legal', 'Other'];
-const focus = [...new Set(members.flatMap((m) => m.focus))].sort();
+// Role lists every role the form offers. Modality and Expertise list only what members have picked,
+// in the form's order, so the filters never offer a choice that finds nobody.
+// A member's focus holds both their modalities and their expertise; split it here by the form's lists.
+const isModality = (f) => modalities.includes(f) && f !== 'Not modality specific';
+const modsOf = (m) => m.focus.filter(isModality);
+const expOf = (m) => m.focus.filter((f) => !modalities.includes(f));
+const usedFocus = new Set(members.flatMap((m) => m.focus));
+const modalityOpts = modalities.filter((f) => isModality(f) && usedFocus.has(f));
+const expertiseOpts = [...expertise.filter((f) => usedFocus.has(f)), ...[...usedFocus].filter((f) => !modalities.includes(f) && !expertise.includes(f)).sort()];
 
 // Companies view. An organization is listed only when someone authorized to act for it has signed the
 // Company Listing Consent (consentDate set in companies.json), and never when it is internal (members only).
@@ -25,6 +33,12 @@ const companies = [...confirmed, ...sampleCompanies]
   .filter((c) => { const k = norm(c.name); if (!k || seenCo.has(k)) return false; seenCo.add(k); return true; })
   .map((c) => ({ ...c, people: members.filter((m) => m.companies.some((x) => norm(x.name) === norm(c.name)) || (c.members || []).some((x) => x.slug === m.slug)) }))
   .sort((a, b) => (a.sample - b.sample) || a.name.localeCompare(b.name));
+const countBy = (fn) => (o) => members.filter((m) => fn(m).includes(o)).length;
+const groups = [
+  { key: 'role', label: 'Role', opts: roles, count: countBy((m) => m.roles || []) },
+  { key: 'modality', label: 'Modality', opts: modalityOpts, count: countBy(modsOf) },
+  { key: 'expertise', label: 'Expertise', opts: expertiseOpts, count: countBy(expOf) },
+].filter((g) => g.opts.length > 0);
 const monogram = (name) => name.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 // One accent color per card, from the member's first role, so the grid reads at a glance.
@@ -42,10 +56,12 @@ const accentFor = (m) => {
     <div class="wrap stack">
       <p class="eyebrow">The directory</p>
       <h1 style="font-size:clamp(40px,6vw,56px);">Members of the collective</h1>
-      <p class="lede">The cross-disciplinary team building psychedelic medicine and mental health care. Every person here was referred by a member and reviewed, and chose what shows on their card.</p>
+      <p class="lede">The cross-disciplinary team building psychedelic medicine and mental health care. Every member was referred by another member, reviewed by hand, and chose what appears on their card.</p>
       <div class="row" style="gap:12px 20px;">
-        <a class="btn" href="/directory/submit/" data-umami-event="Directory add listing" data-umami-event-kind="person">Add your listing</a>
-        <a class="btn ghost" href="/directory/submit/?type=company" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
+        <div class="dir-ctas">
+          <a class="btn" href="/directory/submit/" data-umami-event="Directory add listing" data-umami-event-kind="person">Add your listing</a>
+          <a class="btn ghost" href="/directory/submit/?type=company" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
+        </div>
         <a href="/directory/submit/?request=update" data-umami-event="Directory add listing" data-umami-event-kind="update" style="font-weight:500;font-size:15px;">Update or remove a listing</a>
       </div>
     </div>
@@ -61,23 +77,25 @@ const accentFor = (m) => {
         <label for="q">Search by name, company or topic</label>
         <input id="q" type="search" placeholder="Try ketamine, policy, Denver" />
       </div>
-      <div class="stack" data-for="people" style="gap:8px;">
-        <span style="font-size:14px;font-weight:600;">Role</span>
-        <div class="pills" data-group="role">
-          <button type="button" class="filter-btn" data-value="All" aria-pressed="true">All</button>
-          {roles.map((r) => <button type="button" class="filter-btn" data-value={r} aria-pressed="false">{r}</button>)}
-        </div>
-      </div>
-      <div class="stack" data-for="people" style="gap:8px;">
-        <span style="font-size:14px;font-weight:600;">Focus</span>
-        <div class="pills" data-group="focus">
-          <button type="button" class="filter-btn" data-value="All" aria-pressed="true">All</button>
-          {focus.map((f) => <button type="button" class="filter-btn" data-value={f} aria-pressed="false">{f}</button>)}
-        </div>
+      <div class="dfilters" data-for="people" style={`--cols:${groups.length}`}>
+        {groups.map((g) => (
+          <div class="dfilter">
+            <span class="dfilter-label" id={`fl-${g.key}`}>{g.label}</span>
+            <details class="msel" data-group={g.key}>
+              <summary aria-labelledby={`fl-${g.key} fs-${g.key}`}><span id={`fs-${g.key}`} class="msel-sum">All</span></summary>
+              <div class="msel-panel" role="group" aria-labelledby={`fl-${g.key}`}>
+                {g.opts.map((o) => (
+                  <label class="msel-opt"><input type="checkbox" value={o} /><span>{o}</span>{g.count(o) > 0 && <span class="msel-n">{g.count(o)}</span>}</label>
+                ))}
+                <button type="button" class="msel-clear">Clear</button>
+              </div>
+            </details>
+          </div>
+        ))}
       </div>
       <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;">
         <span id="count" class="muted" aria-live="polite">{members.length} members</span>
-        <button type="button" id="clear" class="filter-btn" style="border:0;background:none;text-decoration:underline;color:var(--forest);">Clear filters</button>
+        <button type="button" id="clear" class="filter-btn hidden" style="border:0;background:none;text-decoration:underline;color:var(--forest);">Clear filters</button>
       </div>
     </div>
   </section>
@@ -90,7 +108,8 @@ const accentFor = (m) => {
         {members.map((m, i) => (
           <article class="card mcard" style={`--acc:${accentFor(m)};--i:${i}`}
              data-roles={m.roles.join('|')}
-             data-focus={m.focus.join('|')}
+             data-modality={modsOf(m).join('|')}
+             data-expertise={expOf(m).join('|')}
              data-text={`${m.name} ${m.city} ${m.headline} ${m.focus.join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''}`.toLowerCase()}>
             <div class="row" style="gap:14px;flex-wrap:nowrap;">
               <div class="avatar" aria-hidden="true">{m.photo ? <img src={m.photo} alt="" loading="lazy" /> : m.initials}</div>
@@ -163,7 +182,9 @@ const accentFor = (m) => {
   <IntroRequestForm />
   <script is:inline defer src="/presenter-series/intro-form.js"></script>
   <script>
-    const state = { role: 'All', focus: 'All', q: '', view: 'people' };
+    const state = { role: new Set(), modality: new Set(), expertise: new Set(), q: '', view: 'people' };
+    const anyIn = (set, vals) => set.size === 0 || vals.some((v) => set.has(v));
+    const noFilters = () => !state.role.size && !state.modality.size && !state.expertise.size;
     const cards = [...document.querySelectorAll('#cards > article')];
     const coCards = [...document.querySelectorAll('#co-cards > article')];
     const count = document.getElementById('count');
@@ -179,6 +200,7 @@ const accentFor = (m) => {
           if (ok) k++;
         }
         count.textContent = k === 1 ? '1 company' : `${k} companies`;
+        document.getElementById('clear').classList.toggle('hidden', !state.q);
         empty.classList.add('hidden');
         if (coEmpty) coEmpty.classList.toggle('hidden', k !== 0 || coCards.length === 0);
         return;
@@ -186,25 +208,43 @@ const accentFor = (m) => {
       let n = 0;
       for (const c of cards) {
         const roles = c.dataset.roles.split('|');
-        const focus = c.dataset.focus.split('|');
-        const ok = (state.role === 'All' || roles.includes(state.role)) &&
-          (state.focus === 'All' || focus.includes(state.focus)) &&
+        const mods = (c.dataset.modality || '').split('|');
+        const exp = (c.dataset.expertise || '').split('|');
+        const ok = anyIn(state.role, roles) && anyIn(state.modality, mods) && anyIn(state.expertise, exp) &&
           (!state.q || c.dataset.text.includes(state.q));
         c.classList.toggle('hidden', !ok);
         if (ok) n++;
       }
       count.textContent = n === 1 ? '1 member' : `${n} members`;
+      document.getElementById('clear').classList.toggle('hidden', noFilters() && !state.q);
       empty.classList.toggle('hidden', n !== 0);
     }
-    for (const group of document.querySelectorAll('[data-group]')) {
-      group.addEventListener('click', (e) => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        state[group.dataset.group] = b.dataset.value;
-        for (const x of group.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+    const msels = [...document.querySelectorAll('details.msel')];
+    function syncMsel(d) {
+      const set = state[d.dataset.group];
+      const sum = d.querySelector('.msel-sum');
+      sum.textContent = set.size === 0 ? 'All' : set.size === 1 ? [...set][0] : `${set.size} picked`;
+      d.classList.toggle('on', set.size > 0);
+      for (const cb of d.querySelectorAll('input[type=checkbox]')) cb.checked = set.has(cb.value);
+    }
+    for (const d of msels) {
+      d.addEventListener('toggle', () => { if (d.open) for (const o of msels) if (o !== d) o.open = false; });
+      d.addEventListener('change', (e) => {
+        const cb = e.target;
+        if (!(cb instanceof HTMLInputElement)) return;
+        const set = state[d.dataset.group];
+        if (cb.checked) set.add(cb.value); else set.delete(cb.value);
+        if (window.umami && cb.checked) window.umami.track('Directory filter', { group: d.dataset.group, value: cb.value });
+        syncMsel(d);
         apply();
       });
+      d.querySelector('.msel-clear').addEventListener('click', () => { state[d.dataset.group].clear(); syncMsel(d); d.open = false; apply(); });
     }
+    document.addEventListener('click', (e) => { for (const d of msels) if (d.open && !d.contains(e.target)) d.open = false; });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      for (const d of msels) if (d.open) { d.open = false; d.querySelector('summary').focus(); }
+    });
     function setView(v, push) {
       state.view = v === 'companies' ? 'companies' : 'people';
       for (const t of tabs) {
@@ -236,9 +276,9 @@ const accentFor = (m) => {
     setView(startView, false);
     document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
     document.getElementById('clear').addEventListener('click', () => {
-      state.role = 'All'; state.focus = 'All'; state.q = '';
+      state.role.clear(); state.modality.clear(); state.expertise.clear(); state.q = '';
       document.getElementById('q').value = '';
-      for (const g of document.querySelectorAll('[data-group]')) for (const x of g.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.value === 'All'));
+      for (const d of msels) { syncMsel(d); d.open = false; }
       apply();
     });
   </script>
@@ -272,6 +312,30 @@ const accentFor = (m) => {
     .dview button[aria-selected="true"] { background: var(--ink); color: #fff; }
     .dview button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     .dview-n { font-size: 12px; font-weight: 600; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); }
+    .dfilters { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; max-width: 720px; }
+    .dfilter { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .dfilter-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+    .msel { position: relative; }
+    .msel summary { list-style: none; display: flex; align-items: center; min-height: 44px; padding: 8px 30px 8px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center; font-size: 16px; color: var(--ink); cursor: pointer; user-select: none; }
+    .msel summary::-webkit-details-marker { display: none; }
+    .msel-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .msel[open] summary { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .msel.on summary { border-color: var(--forest); box-shadow: inset 0 0 0 1px var(--forest); font-weight: 600; }
+    .msel summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .msel-panel { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: max-content; min-width: 100%; max-width: min(300px, 86vw); max-height: 340px; overflow-y: auto; padding: 6px; border-radius: 12px; border: 1px solid var(--line-2); background: #fff; box-shadow: 0 14px 30px -12px rgba(35,31,32,.3); }
+    .dfilter:last-child:not(:first-child) .msel-panel { left: auto; right: 0; }
+    .msel-opt { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 8px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+    .msel-opt:hover { background: var(--tag, #EAEBE4); }
+    .msel-opt input { width: 18px; height: 18px; flex: none; accent-color: var(--forest); margin: 0; }
+    .msel-opt span:first-of-type { flex: 1; }
+    .msel-n { font-size: 12px; color: var(--muted, #6B6767); }
+    .msel-clear { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; font-size: 14px; color: var(--forest); text-decoration: underline; cursor: pointer; text-align: left; }
+    @media (max-width: 420px) { .dfilters { gap: 8px; } .msel summary { padding-left: 10px; padding-right: 26px; background-position: right 9px center; } }
+    .dir-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+    @media (max-width: 560px) {
+      .dir-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+      .dir-ctas .btn { padding: 12px 10px; font-size: 15px; white-space: nowrap; }
+    }
     .ccard { position: relative; overflow: hidden; border-color: #D6D7CF; background: linear-gradient(180deg, color-mix(in srgb, #752A32 7%, #F3F3EE) 0, #F3F3EE 96px); animation: mcard-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
     .ccard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: #752A32; }
     .avatar.co { border-radius: 14px; background: #752A32; color: #fff; font-family: var(--sans, inherit); font-size: 18px; font-weight: 700; letter-spacing: .02em; }

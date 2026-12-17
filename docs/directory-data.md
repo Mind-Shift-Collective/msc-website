@@ -96,7 +96,7 @@ information" panel right above them.
 | company_type | enum | yes | Clinic or practice, Startup or company, Pharma or biotech, Research group or university, Funder or investor, Nonprofit or advocacy, Training or education, Services or consulting, Media, Other | public |
 | company_location | string (80) | yes | city and region, or Remote | public |
 | company_region_group | enum | no | the region list plus Global | public |
-| company_areas[] | enum list, up to 5 | no | same list as expertise | public |
+| company_areas[] | enum list, up to 5 (labeled Expertise on the form) | no | same list as expertise | public |
 | company_modalities[] | enum list | no | same list as modalities | public |
 | company_about | string (400) | no | | public if company_show has Description |
 | company_offers | string (300) | no | | public if company_show has Description |
@@ -151,7 +151,7 @@ status, government IDs or money.
 }
 ```
 
-- `focus` is what the directory filters on: expertise plus modalities (leave out "Not modality specific").
+- `focus` is what the directory filters on: expertise plus modalities (leave out "Not modality specific"). The directory splits it back into a Modality filter and an Expertise filter using the lists in src/lib/directory-options.js, which the form uses too.
 - Leave a link out of the card when the member did not tick it in show_links.
 - Email never goes in members.json. Keep it with the submission (Netlify Forms or the sheet).
 - `memberSince` is not asked on the form. At review, match the submitter's email to the "Accepted" tab of the "MSC Member Applications" sheet and use the year in its "Submitted" column. Members who joined before that sheet (the March 2026 Slack export has no join dates) have no year there: leave it empty or ask Nick.
