@@ -19,6 +19,9 @@ const shareText = `${m.name}, member of Mind Shift Collective`;
 const roles = (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filter(Boolean);
 const domainOf = (u) => (u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
 const site = domainOf(m.website);
+// LinkedIn banner choices: the tags it can show (up to five) and what the in-page editor starts from.
+const focus = m.focus || [];
+const bannerData = JSON.stringify({ slug: m.slug, name: m.name, site, top: [roles.join(' · '), m.city].filter(Boolean).join('  ·  ') });
 const img = (p) => `/members/${m.slug}/${p}`;
 // Video intro: hosted unlisted on the Mind Shift Collective YouTube channel once MSC posts it.
 const introId = ((m.videoIntro || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1] || '';
@@ -57,11 +60,33 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
       </div>
 
       <div class="kit-grid">
-        <article class="card kit">
+        <article class="card kit" data-banner-custom data-banner={bannerData}>
           <p class="eyebrow">LinkedIn banner</p>
+          <details class="bc">
+            <summary>Customize</summary>
+            <form class="bc-form" data-bc-form onsubmit="return false">
+              <div class="bc-field">
+                <label for="bc-headline">Headline</label>
+                <textarea id="bc-headline" name="bc-headline" rows="2" maxlength="140">{m.headline || ''}</textarea>
+              </div>
+              {focus.length > 0 && (
+                <fieldset class="bc-field">
+                  <legend>Tags <span class="muted" data-bc-note></span></legend>
+                  <div class="bc-tags">
+                    {focus.map((f, i) => <label><input type="checkbox" name="bc-tag" value={f} checked={i < 5} /> {f}</label>)}
+                  </div>
+                </fieldset>
+              )}
+              <div class="bc-row">
+                {site ? <label class="bc-check"><input type="checkbox" name="bc-site" checked /> Show {site}</label> : <span />}
+                <button type="button" class="bc-reset" data-bc-reset>Reset</button>
+              </div>
+            </form>
+          </details>
           {['light', 'dark'].map((t) => (
-            <div class="kit-opt">
+            <div class="kit-opt" data-bc-theme={t}>
               <img src={img(`linkedin-banner-${t}.png`)} alt={`LinkedIn banner, ${t}`} width="1584" height="396" loading="lazy" />
+              <canvas hidden aria-label={`LinkedIn banner, ${t}, as customized`} role="img"></canvas>
               <a class="btn ghost" href={img(`linkedin-banner-${t}.png`)} download={`${m.slug}-linkedin-banner-${t}.png`} data-umami-event="Kit download" data-umami-event-asset={`linkedin-banner-${t}`} data-umami-event-member={m.slug}>Download {t}</a>
             </div>
           ))}
@@ -161,7 +186,21 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     .kit .eyebrow { margin: 0; }
     .kit-wide { grid-column: 1 / -1; }
     .kit-opt { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-    .kit-opt img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 18px rgba(35,31,32,.14); }
+    .kit-opt img, .kit-opt canvas { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 18px rgba(35,31,32,.14); }
+    .kit-opt canvas[hidden], .kit-opt img[hidden] { display: none; }
+    .bc { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+    .bc summary { cursor: pointer; font-weight: 500; font-size: 15px; padding: 10px 0; color: var(--forest); }
+    .bc-form { display: flex; flex-direction: column; gap: 14px; padding-bottom: 14px; }
+    .bc-field { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .bc-field label, .bc-field legend { font-size: 14px; font-weight: 500; padding: 0; }
+    .bc-field textarea { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; resize: vertical; width: 100%; }
+    .bc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bc-tags label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 400; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+    .bc-tags label:has(input:checked) { border-color: var(--ink); }
+    .bc-tags label:has(input:disabled) { opacity: .5; cursor: default; }
+    .bc-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+    .bc-check { display: inline-flex; align-items: center; gap: 6px; }
+    .bc-reset { font: inherit; font-size: 14px; background: none; border: 0; padding: 0; color: var(--forest); text-decoration: underline; cursor: pointer; }
     .kit-btns { display: flex; gap: 10px; flex-wrap: wrap; }
     .how { margin: 0; font-size: 13px; line-height: 1.5; }
     .steps { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -186,6 +225,8 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     .card-lightbox form { display: flex; justify-content: center; margin-top: 14px; }
   </style>
   <script>
+    import { initBannerCustomizer } from '../../../scripts/banner-customizer.js';
+    initBannerCustomizer(document.querySelector('[data-banner-custom]'));
     // Card style picker: swaps the preview and the download. The field guide stays card.png.
     const pick = document.querySelector('.style-pick');
     const slug = pick?.dataset.slug;
