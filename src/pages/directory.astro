@@ -452,7 +452,7 @@ const accentFor = (m) => {
     .mcard-name:focus-visible { outline: none; }
     .mcard:has(.mcard-name:focus-visible), .ccard:has(.mcard-name:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
     .mcard-acts { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
-    .mcard-intro { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--acc); background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: background .2s ease, color .2s ease; }
+    .mcard-intro { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--acc); background: #fff; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; transition: background .2s ease, color .2s ease; }
     .mcard-intro:hover, .mcard-intro[aria-expanded="true"] { background: var(--acc); color: #fff; }
     .mcard[style*="#62A1F8"] .mcard-intro:hover, .mcard[style*="#62A1F8"] .mcard-intro[aria-expanded="true"] { color: #10294D; }
     .mcard-intro:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -462,10 +462,10 @@ const accentFor = (m) => {
     .mcard:hover .mcard-go, .ccard:hover .mcard-go { opacity: 1; }
     .mcard:hover .mcard-go span, .ccard:hover .mcard-go span { transform: translateX(5px); }
     @keyframes mcard-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    .dview { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: #fff; border: 2px solid #752A32; align-self: flex-start; }
-    .dview button { font: inherit; font-family: var(--serif); font-size: 19px; font-weight: 600; min-height: 52px; padding: 10px 26px; border: 0; border-radius: 999px; background: transparent; color: #752A32; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: background .2s ease, color .2s ease; }
-    .dview button:hover:not([aria-selected="true"]) { background: color-mix(in srgb, #752A32 10%, transparent); }
-    .dview button[aria-selected="true"] { background: #752A32; color: #fff; }
+    .dview { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; border: 1px solid var(--line-2); align-self: flex-start; }
+    .dview button { font: inherit; font-size: 16px; font-weight: 600; min-height: 46px; padding: 9px 22px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background .2s ease, color .2s ease; }
+    .dview button:hover:not([aria-selected="true"]) { background: #EAEBE4; color: var(--ink); }
+    .dview button[aria-selected="true"] { background: var(--ink); color: #fff; }
     .dview button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     .dview-n { font-size: 12px; font-weight: 600; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); }
     .dfilters { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; max-width: min(100%, calc(var(--cols, 3) * 240px)); }
@@ -540,13 +540,13 @@ const accentFor = (m) => {
     .sp-close { font: inherit; font-size: 14px; background: none; border: 0; color: #B9BAB3; text-decoration: underline; margin-top: 12px; cursor: pointer; }
     @media (prefers-reduced-motion: reduce) { .is-dealt .sp-card { animation: none; } }
     .dir-ctas { display: flex; flex-wrap: wrap; gap: 8px; }
-    .dcta { display: inline-flex; align-items: center; min-height: 38px; padding: 7px 16px; border: 1.5px solid #231F20; border-radius: 999px; background: #fff; color: #231F20; font-size: 14px; font-weight: 600; text-decoration: none; transition: background .15s ease, color .15s ease; }
-    .dcta:hover { background: #231F20; color: #fff; }
+    .dcta { display: inline-flex; align-items: center; min-height: 38px; padding: 7px 16px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; color: #231F20; font-size: 14px; font-weight: 500; text-decoration: none; transition: background .15s ease, color .15s ease; }
+    .dcta:hover { border-color: var(--ink); }
     .dcta:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     @media (max-width: 560px) {
       .dview { display: flex; align-self: stretch; }
-      .dview button { flex: 1; justify-content: center; font-size: 17px; padding: 10px 12px; }
-      .dcta { padding: 6px 13px; font-size: 13.5px; }
+      .dview button { flex: 1; justify-content: center; padding: 9px 12px; }
+      .dcta { padding: 6px 13px; }
     }
     .ccard { --acc: #752A32; position: relative; overflow: hidden; border-color: #D6D7CF; background: linear-gradient(180deg, color-mix(in srgb, #752A32 7%, #F3F3EE) 0, #F3F3EE 96px); animation: mcard-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
     .ccard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: #752A32; }
