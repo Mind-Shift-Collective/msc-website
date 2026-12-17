@@ -69,34 +69,36 @@ const accentFor = (m) => {
         <label for="q">Search by name, company or topic</label>
         <input id="q" type="search" placeholder="Try ketamine, policy, Denver" />
       </div>
-      <div class="stack" data-for="people" style="gap:8px;">
-        <span style="font-size:14px;font-weight:600;">Role</span>
-        <div class="pills" data-group="role">
-          <button type="button" class="filter-btn" data-value="All" aria-pressed="true">All</button>
-          {roles.map((r) => <button type="button" class="filter-btn" data-value={r} aria-pressed="false">{r}</button>)}
+      <div class="dfilters" data-for="people" style={`--cols:${1 + (modalityOpts.length > 0 ? 1 : 0) + (expertiseOpts.length > 0 ? 1 : 0)}`}>
+        <div class="dfilter">
+          <label for="f-role">Role</label>
+          <select id="f-role" data-group="role">
+            <option value="All">All</option>
+            {roles.map((r) => <option value={r}>{r}</option>)}
+          </select>
         </div>
+        {modalityOpts.length > 0 && (
+          <div class="dfilter">
+            <label for="f-modality">Modality</label>
+            <select id="f-modality" data-group="modality">
+              <option value="All">All</option>
+              {modalityOpts.map((f) => <option value={f}>{f}</option>)}
+            </select>
+          </div>
+        )}
+        {expertiseOpts.length > 0 && (
+          <div class="dfilter">
+            <label for="f-expertise">Expertise</label>
+            <select id="f-expertise" data-group="expertise">
+              <option value="All">All</option>
+              {expertiseOpts.map((f) => <option value={f}>{f}</option>)}
+            </select>
+          </div>
+        )}
       </div>
-      {modalityOpts.length > 0 && (
-        <div class="stack" data-for="people" style="gap:8px;">
-          <span style="font-size:14px;font-weight:600;">Modality</span>
-          <div class="pills" data-group="modality">
-            <button type="button" class="filter-btn" data-value="All" aria-pressed="true">All</button>
-            {modalityOpts.map((f) => <button type="button" class="filter-btn" data-value={f} aria-pressed="false">{f}</button>)}
-          </div>
-        </div>
-      )}
-      {expertiseOpts.length > 0 && (
-        <div class="stack" data-for="people" style="gap:8px;">
-          <span style="font-size:14px;font-weight:600;">Expertise</span>
-          <div class="pills" data-group="expertise">
-            <button type="button" class="filter-btn" data-value="All" aria-pressed="true">All</button>
-            {expertiseOpts.map((f) => <button type="button" class="filter-btn" data-value={f} aria-pressed="false">{f}</button>)}
-          </div>
-        </div>
-      )}
       <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;">
         <span id="count" class="muted" aria-live="polite">{members.length} members</span>
-        <button type="button" id="clear" class="filter-btn" style="border:0;background:none;text-decoration:underline;color:var(--forest);">Clear filters</button>
+        <button type="button" id="clear" class="filter-btn hidden" style="border:0;background:none;text-decoration:underline;color:var(--forest);">Clear filters</button>
       </div>
     </div>
   </section>
@@ -199,6 +201,7 @@ const accentFor = (m) => {
           if (ok) k++;
         }
         count.textContent = k === 1 ? '1 company' : `${k} companies`;
+        document.getElementById('clear').classList.toggle('hidden', !state.q);
         empty.classList.add('hidden');
         if (coEmpty) coEmpty.classList.toggle('hidden', k !== 0 || coCards.length === 0);
         return;
@@ -216,14 +219,15 @@ const accentFor = (m) => {
         if (ok) n++;
       }
       count.textContent = n === 1 ? '1 member' : `${n} members`;
+      document.getElementById('clear').classList.toggle('hidden', state.role === 'All' && state.modality === 'All' && state.expertise === 'All' && !state.q);
       empty.classList.toggle('hidden', n !== 0);
     }
-    for (const group of document.querySelectorAll('[data-group]')) {
-      group.addEventListener('click', (e) => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        state[group.dataset.group] = b.dataset.value;
-        for (const x of group.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
+    const selects = [...document.querySelectorAll('select[data-group]')];
+    for (const sel of selects) {
+      sel.addEventListener('change', () => {
+        state[sel.dataset.group] = sel.value;
+        sel.classList.toggle('on', sel.value !== 'All');
+        if (window.umami && sel.value !== 'All') window.umami.track('Directory filter', { group: sel.dataset.group, value: sel.value });
         apply();
       });
     }
@@ -260,7 +264,7 @@ const accentFor = (m) => {
     document.getElementById('clear').addEventListener('click', () => {
       state.role = 'All'; state.modality = 'All'; state.expertise = 'All'; state.q = '';
       document.getElementById('q').value = '';
-      for (const g of document.querySelectorAll('[data-group]')) for (const x of g.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.value === 'All'));
+      for (const sel of selects) { sel.value = 'All'; sel.classList.remove('on'); }
       apply();
     });
   </script>
@@ -294,6 +298,13 @@ const accentFor = (m) => {
     .dview button[aria-selected="true"] { background: var(--ink); color: #fff; }
     .dview button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     .dview-n { font-size: 12px; font-weight: 600; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); }
+    .dfilters { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; max-width: 720px; }
+    .dfilter { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .dfilter label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+    .dfilter select { font: inherit; font-size: 16px; width: 100%; min-height: 44px; padding: 8px 30px 8px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23231F20' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center; color: var(--ink); appearance: none; -webkit-appearance: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer; }
+    .dfilter select.on { border-color: var(--forest); box-shadow: inset 0 0 0 1px var(--forest); font-weight: 600; }
+    .dfilter select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    @media (max-width: 420px) { .dfilters { gap: 8px; } .dfilter select { padding-left: 10px; padding-right: 26px; background-position: right 9px center; } }
     .ccard { position: relative; overflow: hidden; border-color: #D6D7CF; background: linear-gradient(180deg, color-mix(in srgb, #752A32 7%, #F3F3EE) 0, #F3F3EE 96px); animation: mcard-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
     .ccard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: #752A32; }
     .avatar.co { border-radius: 14px; background: #752A32; color: #fff; font-family: var(--sans, inherit); font-size: 18px; font-weight: 700; letter-spacing: .02em; }
