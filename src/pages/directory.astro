@@ -4,13 +4,21 @@ import Sunburst from '../components/Sunburst.astro';
 import IntroRequestForm from '../components/IntroRequestForm.astro';
 import allMembers from '../data/members.json';
 import companyData from '../data/companies.json';
+import { roles, modalities, expertise } from '../lib/directory-options.js';
 import sampleCompanyData from '../data/sample-companies.json';
 
 // Internal listings (members only) never appear on the public directory.
 const members = allMembers.filter((m) => m.visibility !== 'internal');
 
-const roles = ['Founder', 'Builder', 'Clinician', 'Researcher', 'Funder', 'Consultant', 'Educator', 'Operator', 'Policy & legal', 'Other'];
-const focus = [...new Set(members.flatMap((m) => m.focus))].sort();
+// Role lists every role the form offers. Modality and Expertise list only what members have picked,
+// in the form's order, so the filters never offer a choice that finds nobody.
+// A member's focus holds both their modalities and their expertise; split it here by the form's lists.
+const isModality = (f) => modalities.includes(f) && f !== 'Not modality specific';
+const modsOf = (m) => m.focus.filter(isModality);
+const expOf = (m) => m.focus.filter((f) => !modalities.includes(f));
+const usedFocus = new Set(members.flatMap((m) => m.focus));
+const modalityOpts = modalities.filter((f) => isModality(f) && usedFocus.has(f));
+const expertiseOpts = [...expertise.filter((f) => usedFocus.has(f)), ...[...usedFocus].filter((f) => !modalities.includes(f) && !expertise.includes(f)).sort()];
 
 // Companies view. An organization is listed only when someone authorized to act for it has signed the
 // Company Listing Consent (consentDate set in companies.json), and never when it is internal (members only).
@@ -42,7 +50,7 @@ const accentFor = (m) => {
     <div class="wrap stack">
       <p class="eyebrow">The directory</p>
       <h1 style="font-size:clamp(40px,6vw,56px);">Members of the collective</h1>
-      <p class="lede">The cross-disciplinary team building psychedelic medicine and mental health care. Every person here was referred by a member and reviewed, and chose what shows on their card.</p>
+      <p class="lede">The cross-disciplinary team building psychedelic medicine and mental health care. Every member was referred by another member, reviewed by hand, and chose what appears on their card.</p>
       <div class="row" style="gap:12px 20px;">
         <a class="btn" href="/directory/submit/" data-umami-event="Directory add listing" data-umami-event-kind="person">Add your listing</a>
         <a class="btn ghost" href="/directory/submit/?type=company" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
@@ -68,13 +76,24 @@ const accentFor = (m) => {
           {roles.map((r) => <button type="button" class="filter-btn" data-value={r} aria-pressed="false">{r}</button>)}
         </div>
       </div>
-      <div class="stack" data-for="people" style="gap:8px;">
-        <span style="font-size:14px;font-weight:600;">Focus</span>
-        <div class="pills" data-group="focus">
-          <button type="button" class="filter-btn" data-value="All" aria-pressed="true">All</button>
-          {focus.map((f) => <button type="button" class="filter-btn" data-value={f} aria-pressed="false">{f}</button>)}
+      {modalityOpts.length > 0 && (
+        <div class="stack" data-for="people" style="gap:8px;">
+          <span style="font-size:14px;font-weight:600;">Modality</span>
+          <div class="pills" data-group="modality">
+            <button type="button" class="filter-btn" data-value="All" aria-pressed="true">All</button>
+            {modalityOpts.map((f) => <button type="button" class="filter-btn" data-value={f} aria-pressed="false">{f}</button>)}
+          </div>
         </div>
-      </div>
+      )}
+      {expertiseOpts.length > 0 && (
+        <div class="stack" data-for="people" style="gap:8px;">
+          <span style="font-size:14px;font-weight:600;">Expertise</span>
+          <div class="pills" data-group="expertise">
+            <button type="button" class="filter-btn" data-value="All" aria-pressed="true">All</button>
+            {expertiseOpts.map((f) => <button type="button" class="filter-btn" data-value={f} aria-pressed="false">{f}</button>)}
+          </div>
+        </div>
+      )}
       <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;">
         <span id="count" class="muted" aria-live="polite">{members.length} members</span>
         <button type="button" id="clear" class="filter-btn" style="border:0;background:none;text-decoration:underline;color:var(--forest);">Clear filters</button>
@@ -90,7 +109,8 @@ const accentFor = (m) => {
         {members.map((m, i) => (
           <article class="card mcard" style={`--acc:${accentFor(m)};--i:${i}`}
              data-roles={m.roles.join('|')}
-             data-focus={m.focus.join('|')}
+             data-modality={modsOf(m).join('|')}
+             data-expertise={expOf(m).join('|')}
              data-text={`${m.name} ${m.city} ${m.headline} ${m.focus.join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''}`.toLowerCase()}>
             <div class="row" style="gap:14px;flex-wrap:nowrap;">
               <div class="avatar" aria-hidden="true">{m.photo ? <img src={m.photo} alt="" loading="lazy" /> : m.initials}</div>
@@ -163,7 +183,7 @@ const accentFor = (m) => {
   <IntroRequestForm />
   <script is:inline defer src="/presenter-series/intro-form.js"></script>
   <script>
-    const state = { role: 'All', focus: 'All', q: '', view: 'people' };
+    const state = { role: 'All', modality: 'All', expertise: 'All', q: '', view: 'people' };
     const cards = [...document.querySelectorAll('#cards > article')];
     const coCards = [...document.querySelectorAll('#co-cards > article')];
     const count = document.getElementById('count');
@@ -186,9 +206,11 @@ const accentFor = (m) => {
       let n = 0;
       for (const c of cards) {
         const roles = c.dataset.roles.split('|');
-        const focus = c.dataset.focus.split('|');
+        const mods = (c.dataset.modality || '').split('|');
+        const exp = (c.dataset.expertise || '').split('|');
         const ok = (state.role === 'All' || roles.includes(state.role)) &&
-          (state.focus === 'All' || focus.includes(state.focus)) &&
+          (state.modality === 'All' || mods.includes(state.modality)) &&
+          (state.expertise === 'All' || exp.includes(state.expertise)) &&
           (!state.q || c.dataset.text.includes(state.q));
         c.classList.toggle('hidden', !ok);
         if (ok) n++;
@@ -236,7 +258,7 @@ const accentFor = (m) => {
     setView(startView, false);
     document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
     document.getElementById('clear').addEventListener('click', () => {
-      state.role = 'All'; state.focus = 'All'; state.q = '';
+      state.role = 'All'; state.modality = 'All'; state.expertise = 'All'; state.q = '';
       document.getElementById('q').value = '';
       for (const g of document.querySelectorAll('[data-group]')) for (const x of g.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.value === 'All'));
       apply();

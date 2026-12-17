@@ -73,7 +73,7 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
           <div class="sig-box" set:html={signaturePreview} />
           <button type="button" class="btn" data-copy-sig data-umami-event="Kit signature copied" data-umami-event-member={m.slug}>Copy signature</button>
           <template data-sig set:html={signature} />
-          <p class="muted how"><strong>Gmail:</strong> Settings, See all settings, Signature, then paste. <strong>Outlook:</strong> Settings, Mail, Signatures, then paste.</p>
+          <p class="muted how"><strong>Gmail:</strong> Settings, See all settings, General, scroll down to Signature, then paste. <strong>Outlook:</strong> Settings, Account, Signatures, then paste.</p>
         </article>
 
         <article class="card kit">
