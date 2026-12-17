@@ -16,13 +16,35 @@
  * form never breaks the backup. Rows are never deleted by the script.
  *
  * Netlify's Forms page and the hello@ email stay the working copy; this sheet is the backup.
- * It sends no email.
+ *
+ * Member introductions (double opt in). Each intro-request also gets one row on the "Intros"
+ * tab, which tracks it from Requested to Accepted, Declined or No reply. For a directory
+ * member or company, the script then:
+ *   1. emails the member (hello@ copied) with the requester's name and note and two links,
+ *      Yes and No. The links open /directory/intro/ on the site, which asks the member to
+ *      confirm, so an email scanner opening the link can't answer for them;
+ *   2. on Yes, emails the requester and the member together (hello@ copied), with the note;
+ *   3. on No, sends the requester a short, kind note with no reason given;
+ *   4. sends the member one reminder after 5 days, and closes the intro as No reply after 14,
+ *      with the same kind note to the requester (closeStaleIntros, run daily by a trigger).
+ * Member emails live only on the "Member contacts" tab (Key, Name, Email, Intros). Key is the
+ * member's slug (nick-nowak) or company:<slug>. They never go on the website or in the repo.
+ * Presenter Series intros are logged and left to hello@, as before.
+ *
+ * Emails are OFF until INTRO_EMAILS says otherwise:
+ *   off   log rows only, send nothing (the default)
+ *   test  send every email to TEST_EMAIL only, never to a member or requester
+ *   live  send to the real people. Anything from a Netlify deploy preview still runs as test.
  *
  * Script properties (Project Settings > Script properties). Keep these out of the repo:
  *   TOKEN             a long random string; the same value goes in the Netlify URL as ?token=
  *   UPLOADS_FOLDER_ID the ID of the "Directory uploads" folder
- * Run setup() once from the editor: it creates TOKEN, the three tabs and the uploads
- * folder (next to this sheet), so no one has to type any of them by hand.
+ *   INTRO_EMAILS      off, test or live (see above). Missing means off.
+ *   TEST_EMAIL        where test-mode emails go
+ * Run setup() once from the editor: it creates TOKEN, the tabs (including Intros and
+ * Member contacts), the uploads folder (next to this sheet) and the daily trigger for
+ * closeStaleIntros, so no one has to type any of them by hand. After pasting a new version
+ * of this file, run setup() again (it keeps what's there) and approve the email permission.
  *
  * Deploy: Deploy > New deployment > Web app, Execute as: Me (the MSC account),
  * Who has access: Anyone. Set Netlify env var DIRECTORY_WEBHOOK_URL to
@@ -53,7 +75,11 @@ function setup() {
     var folder = it.hasNext() ? it.next() : parent.createFolder(UPLOADS_FOLDER_NAME);
     props.setProperty('UPLOADS_FOLDER_ID', folder.getId());
   }
-  Logger.log('Setup done. Tabs ready, uploads folder set. Token is in Project Settings > Script properties.');
+  introTabs_(ss);
+  if (!props.getProperty('INTRO_EMAILS')) props.setProperty('INTRO_EMAILS', 'off');
+  var hasTrigger = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'closeStaleIntros'; });
+  if (!hasTrigger) ScriptApp.newTrigger('closeStaleIntros').timeBased().everyDays(1).atHour(9).create();
+  Logger.log('Setup done. Tabs ready, uploads folder set, daily intro check on. Intro emails: ' + props.getProperty('INTRO_EMAILS') + '. Token is in Project Settings > Script properties.');
 }
 
 function doPost(e) {
@@ -63,6 +89,7 @@ function doPost(e) {
   }
   var sub;
   try { sub = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad json' }); }
+  if (sub.action === 'intro-respond') return out_(introRespond_(sub));
   var tabName = TABS[sub.form_name];
   if (!tabName || !sub.data) return out_({ ok: false, error: 'wrong form' });
 
@@ -90,6 +117,7 @@ function doPost(e) {
 
     sheet.insertRowBefore(2);
     sheet.getRange(2, 1, 1, row.length).setValues([row]);
+    if (sub.form_name === 'intro-request' && !clean_(d['ir_website'])) introStart_(sub);
   } finally {
     lock.releaseLock();
   }
@@ -162,4 +190,227 @@ function clean_(v) {
 
 function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------------------------------------------------------------------------
+// Member introductions
+// ---------------------------------------------------------------------------
+
+var INTROS_TAB = 'Intros';
+var CONTACTS_TAB = 'Member contacts';
+var INTRO_COLS = ['Intro ID', 'Requested', 'Status', 'Answered', 'Requester', 'Requester email', 'Receiver', 'Receiver key', 'Receiver email', 'Note', 'Page', 'Emails', 'Reminded', 'Netlify ID', 'Key', 'Site'];
+var CONTACT_COLS = ['Key', 'Name', 'Email', 'Intros', 'Notes'];
+var HELLO = 'hello@mindshiftcollective.net';
+var SITE = 'https://www.mindshiftcollective.net';
+// Only these hosts may appear in Yes and No links (the live site and its Netlify previews).
+var SITE_OK = /^https:\/\/((www\.)?mindshiftcollective\.net|([a-z0-9-]+--)?mind-shift-collective\.netlify\.app)$/;
+var REMIND_DAYS = 5;
+var CLOSE_DAYS = 14;
+
+function introTabs_(ss) {
+  var t = ss.getSheetByName(INTROS_TAB) || ss.insertSheet(INTROS_TAB);
+  if (t.getLastRow() === 0) {
+    t.getRange(1, 1, 1, INTRO_COLS.length).setValues([INTRO_COLS]).setFontWeight('bold');
+    t.setFrozenRows(1);
+    t.hideColumns(INTRO_COLS.indexOf('Key') + 1);
+  }
+  var c = ss.getSheetByName(CONTACTS_TAB) || ss.insertSheet(CONTACTS_TAB);
+  if (c.getLastRow() === 0) {
+    c.getRange(1, 1, 1, CONTACT_COLS.length).setValues([CONTACT_COLS]).setFontWeight('bold');
+    c.setFrozenRows(1);
+    c.getRange(2, 1, 1, CONTACT_COLS.length).setValues([['nick-nowak', 'Example: replace with real rows', '', 'Yes', 'Key is the slug in the member page address, or company:<slug>. Intros: Yes or No.']]);
+  }
+  return { intros: t, contacts: c };
+}
+
+// off, test or live. A deploy preview never sends to real people.
+function introMode_(context) {
+  var props = PropertiesService.getScriptProperties();
+  var m = String(props.getProperty('INTRO_EMAILS') || 'off').toLowerCase();
+  if (m !== 'test' && m !== 'live') return 'off';
+  if (m === 'live' && context && context !== 'production') m = 'test';
+  if (m === 'test' && !props.getProperty('TEST_EMAIL')) return 'off';
+  return m;
+}
+
+// The stricter of the intro's own mode and today's setting, so turning emails down always wins.
+function modeFor_(rowMode) {
+  var cur = introMode_(), m = String(rowMode || 'off');
+  if (cur === 'off' || m === 'off') return 'off';
+  return cur === 'test' || m === 'test' ? 'test' : 'live';
+}
+
+function contactFor_(key) {
+  if (!key) return null;
+  var c = introTabs_(SpreadsheetApp.getActive()).contacts;
+  if (c.getLastRow() < 2) return null;
+  var rows = c.getRange(2, 1, c.getLastRow() - 1, CONTACT_COLS.length).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]).trim().toLowerCase() === String(key).trim().toLowerCase()) {
+      return { name: String(rows[i][1]).trim(), email: String(rows[i][2]).trim(), on: String(rows[i][3]).trim().toLowerCase() !== 'no' };
+    }
+  }
+  return null;
+}
+
+function first_(name) { return String(name || '').trim().split(/\s+/)[0] || 'there'; }
+
+// Every intro email goes from this account, as "Mind Shift Collective", with hello@ copied and as reply-to.
+// In test mode everything goes to TEST_EMAIL instead, with a line saying who it was meant for.
+function send_(mode, to, subject, body) {
+  if (mode === 'off') return false;
+  var opts = { name: 'Mind Shift Collective', replyTo: HELLO };
+  if (mode === 'test') {
+    var test = PropertiesService.getScriptProperties().getProperty('TEST_EMAIL');
+    MailApp.sendEmail(test, '[TEST] ' + subject, body + '\n\n(Test mode. Meant for: ' + to.join(', ') + ', copy to ' + HELLO + '.)', opts);
+    return true;
+  }
+  opts.cc = HELLO;
+  MailApp.sendEmail(to.join(','), subject, body, opts);
+  return true;
+}
+
+function introRow_(id) {
+  var t = introTabs_(SpreadsheetApp.getActive()).intros;
+  if (t.getLastRow() < 2) return null;
+  var ids = t.getRange(2, 1, t.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === id) {
+      var r = i + 2;
+      var v = t.getRange(r, 1, 1, INTRO_COLS.length).getValues()[0];
+      var o = {};
+      INTRO_COLS.forEach(function (k, j) { o[k] = v[j]; });
+      return { sheet: t, row: r, v: o };
+    }
+  }
+  return null;
+}
+
+function setCells_(x, obj) {
+  Object.keys(obj).forEach(function (k) { x.sheet.getRange(x.row, INTRO_COLS.indexOf(k) + 1).setValue(obj[k]); });
+}
+
+// Called from doPost for each new intro-request (inside the script lock).
+function introStart_(sub) {
+  var d = sub.data || {};
+  var t = introTabs_(SpreadsheetApp.getActive()).intros;
+  var nid = String(sub.id || '');
+  if (nid && t.getLastRow() > 1) {
+    var seen = t.getRange(2, INTRO_COLS.indexOf('Netlify ID') + 1, t.getLastRow() - 1, 1).getValues();
+    for (var i = 0; i < seen.length; i++) if (String(seen[i][0]) === nid) return;
+  }
+  var memberKey = clean_(d['member']);
+  var receiver = clean_(d['presenter']) || memberKey;
+  var mode = introMode_(sub.msc_context);
+  var site = SITE_OK.test(String(sub.msc_base_url || '')) ? String(sub.msc_base_url) : SITE;
+  var id = 'I' + Utilities.formatDate(new Date(), 'America/New_York', 'yyMMdd') + '-' + Utilities.getUuid().slice(0, 6);
+  var key = Utilities.getUuid().replace(/-/g, '');
+  var c = memberKey ? contactFor_(memberKey) : null;
+  var status;
+  if (!memberKey) status = 'Presenter Series (hello@ handles)';
+  else if (!c || !c.email) status = 'No email on file';
+  else if (!c.on) status = 'Member has intros off';
+  else status = mode === 'off' ? 'Logged (emails off)' : 'Requested';
+
+  var row = INTRO_COLS.map(function () { return ''; });
+  var put = function (k, v) { row[INTRO_COLS.indexOf(k)] = v; };
+  put('Intro ID', id); put('Requested', new Date(sub.created_at || Date.now())); put('Status', status);
+  put('Requester', clean_(d['name'])); put('Requester email', clean_(d['email']));
+  put('Receiver', (c && c.name) || receiver); put('Receiver key', memberKey); put('Receiver email', c ? c.email : '');
+  put('Note', clean_(d['note'])); put('Page', clean_(d['page'])); put('Emails', mode); put('Netlify ID', nid); put('Key', key); put('Site', site);
+  t.insertRowBefore(2);
+  t.getRange(2, 1, 1, row.length).setValues([row]);
+
+  if (status === 'Requested') askReceiver_(introRow_(id), false);
+  else if (memberKey && mode !== 'off' && status !== 'Logged (emails off)') {
+    send_(mode, [HELLO], 'Intro request needs you: ' + clean_(d['name']) + ' to ' + receiver,
+      'An introduction request came in for ' + receiver + ', but it could not go out automatically (' + status.toLowerCase() + ').\n\n' +
+      'Add or fix their row on the Member contacts tab, then run askAgain with the intro ID ' + id + ', or reply by hand.');
+  }
+}
+
+function askReceiver_(x, reminder) {
+  var v = x.v, link = function (a) { return v['Site'] + '/directory/intro/?id=' + encodeURIComponent(v['Intro ID']) + '&k=' + v['Key'] + '&a=' + a; };
+  var subject = (reminder ? 'Reminder: ' : '') + v['Requester'] + ' would like an introduction';
+  var body = 'Hi ' + first_(v['Receiver']) + ',\n\n' +
+    v['Requester'] + ' found you in the Mind Shift Collective directory and asked for an introduction. Here is their note:\n\n' +
+    '"' + v['Note'] + '"\n\n' +
+    'Would you like us to introduce you?\n\n' +
+    'Yes, introduce us: ' + link('yes') + '\n' +
+    'No, thanks: ' + link('no') + '\n\n' +
+    'If you say yes, we will send one email to you both. Your email address stays private until then. ' +
+    'If you say no, we will let ' + first_(v['Requester']) + ' know kindly, without giving a reason.\n\n' +
+    'Mind Shift Collective';
+  send_(modeFor_(v['Emails']), [v['Receiver email']], subject, body);
+}
+
+// Yes or No from /directory/intro/ (through the intro-respond Netlify function).
+function introRespond_(sub) {
+  var answer = String(sub.answer || '').toLowerCase();
+  if (answer !== 'yes' && answer !== 'no') return { ok: false, error: 'bad answer' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var x = introRow_(String(sub.id || ''));
+    if (!x || !sub.key || String(x.v['Key']) !== String(sub.key)) return { ok: false, error: 'not found' };
+    var v = x.v;
+    if (v['Status'] !== 'Requested') return { ok: true, status: String(v['Status']).toLowerCase(), already: true, requester: first_(v['Requester']) };
+    var mode = modeFor_(v['Emails']);
+    if (answer === 'yes') {
+      setCells_(x, { 'Status': 'Accepted', 'Answered': new Date() });
+      send_(mode, [v['Requester email'], v['Receiver email']], 'Introduction: ' + v['Requester'] + ' and ' + v['Receiver'],
+        'Hi ' + first_(v['Requester']) + ' and ' + first_(v['Receiver']) + ',\n\n' +
+        first_(v['Receiver']) + ' said yes, so here is the introduction.\n\n' +
+        first_(v['Requester']) + ', you wrote:\n"' + v['Note'] + '"\n\n' +
+        (v['Receiver key'] && String(v['Receiver key']).indexOf('company:') !== 0 ? first_(v['Receiver']) + "'s directory profile: " + v['Site'] + '/members/' + v['Receiver key'] + '/\n\n' : '') +
+        'We will leave it to you two from here. A short reply within a day or two keeps things moving. Reply all if you would like us in the loop.\n\n' +
+        'Mind Shift Collective');
+    } else {
+      setCells_(x, { 'Status': 'Declined', 'Answered': new Date() });
+      send_(mode, [v['Requester email']], 'About your introduction request', declineNote_(v));
+    }
+    return { ok: true, status: answer === 'yes' ? 'accepted' : 'declined', requester: first_(v['Requester']) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function declineNote_(v) {
+  return 'Hi ' + first_(v['Requester']) + ',\n\n' +
+    'Thank you for asking for an introduction to ' + v['Receiver'] + '. It will not go ahead this time. ' +
+    'That is usually about timing, and it is not a judgment of your request.\n\n' +
+    'You are welcome to look through the directory for other members: ' + v['Site'] + '/directory/\n\n' +
+    'Mind Shift Collective';
+}
+
+// Daily: one reminder after REMIND_DAYS, then No reply after CLOSE_DAYS.
+function closeStaleIntros() {
+  if (introMode_() === 'off') return;
+  var t = introTabs_(SpreadsheetApp.getActive()).intros;
+  if (t.getLastRow() < 2) return;
+  var vals = t.getRange(2, 1, t.getLastRow() - 1, INTRO_COLS.length).getValues();
+  var now = Date.now(), day = 86400000;
+  vals.forEach(function (r, i) {
+    if (r[INTRO_COLS.indexOf('Status')] !== 'Requested') return;
+    var x = introRow_(String(r[0]));
+    var age = (now - new Date(x.v['Requested']).getTime()) / day;
+    if (age >= CLOSE_DAYS) {
+      setCells_(x, { 'Status': 'No reply', 'Answered': new Date() });
+      send_(modeFor_(x.v['Emails']), [x.v['Requester email']], 'About your introduction request', declineNote_(x.v));
+    } else if (age >= REMIND_DAYS && !x.v['Reminded']) {
+      setCells_(x, { 'Reminded': new Date() });
+      askReceiver_(x, true);
+    }
+  });
+}
+
+// From the editor, after fixing a Member contacts row: askAgain('I261217-ab12cd').
+function askAgain(id) {
+  var x = introRow_(id);
+  if (!x) throw new Error('No intro with ID ' + id);
+  var c = contactFor_(x.v['Receiver key']);
+  if (!c || !c.email || !c.on) throw new Error('Member contacts has no usable row for ' + x.v['Receiver key']);
+  var mode = introMode_();
+  setCells_(x, { 'Status': mode === 'off' ? 'Logged (emails off)' : 'Requested', 'Receiver': c.name || x.v['Receiver'], 'Receiver email': c.email, 'Emails': mode, 'Requested': new Date() });
+  if (mode !== 'off') askReceiver_(introRow_(id), false);
 }

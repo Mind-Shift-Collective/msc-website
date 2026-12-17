@@ -190,7 +190,10 @@ status, government IDs or money.
 }
 ```
 
-- `focus` is what the directory filters on: the member's expertise, from the list in src/lib/directory-options.js, which the form uses too.
+- `regionGroup` comes from the form's `region_group` (people) or `company_region_group` (companies). The directory's Region filter uses it.
+- The directory filters on `roles`, `focus`, `openTo`, `regionGroup` and `lookingForTags` (people) and `lookingFor`, `type`, `regionGroup` and `stage` (companies). Selected filters show in the page address, so a filtered view can be shared, for example `/directory/?expertise=Payers&open=Advising`.
+- `matchOptIn` comes from `match_opt_in` (`members`, `anyone`, or `none` when the box is unticked). Matching and the monthly match email are in docs/matching.md.
+- `focus` is the member's expertise, from the list in src/lib/directory-options.js, which the form uses too.
 - No substance or modality preference is asked or stored anywhere (Nick, Dec 17). Older submissions may hold a `modalities[]` or `company_modalities[]` answer: leave it out of members.json and companies.json.
 - Leave a link out of the card when the member did not tick it in show_links.
 - Email never goes in members.json. Keep it with the submission (Netlify Forms or the sheet).
@@ -242,7 +245,7 @@ Matching (for members, or an outsider describing what they need) can compare:
 - organizations by `company_type`, `company_areas`, `company_offers` and `company_looking_for`, only when `consent_company_matching` is ticked.
 
 The tag fields come from fixed lists, so they compare cleanly. The free-text
-fields give a matcher the nuance. MSC still makes each introduction by email.
+fields give a matcher the nuance. Introductions are double opt in: see docs/matching.md.
 
 ## Member badge
 

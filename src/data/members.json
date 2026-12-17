@@ -7,6 +7,7 @@
     "initials": "NN",
     "photo": "/members/nick-nowak.jpg",
     "city": "Asheville, NC",
+    "regionGroup": "US and Canada",
     "headline": "A pharmacist who builds things, and helps others build theirs.",
     "roles": [
       "Founder",
@@ -74,6 +75,7 @@
     "initials": "DD",
     "photo": "/members/david-drapkin.jpg",
     "city": "Israel",
+    "regionGroup": "Middle East",
     "headline": "Founder, Therapist, Social Worker, Podcast Host, Clinical AI Architect",
     "roles": [
       "Founder",
@@ -131,6 +133,7 @@
     "initials": "KA",
     "photo": "/members/kimberly-adams.jpg",
     "city": "Puerto Vallarta and Los Angeles (remote)",
+    "regionGroup": "Latin America",
     "headline": "Former tech marketer turned alternative medicine marketing strategist and legislative advocate",
     "roles": [
       "Founder",

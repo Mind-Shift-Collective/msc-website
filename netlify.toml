@@ -186,6 +186,19 @@
   status = 200
   force = true
 
+# Where a member answers an introduction request (linked only from that email; noindex).
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/intro"
+  to = "/directory/intro"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/intro/*"
+  to = "/directory/intro/:splat"
+  status = 200
+  force = true
+
 # Company pages and their badge pages (/directory/companies/<slug>/ and .../badge/).
 [[redirects]]
   from = "https://www.mindshiftcollective.net/directory/companies/*"
@@ -456,6 +469,19 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/directory/submit/*"
   to = "/directory/submit/:splat"
+  status = 200
+  force = true
+
+# Where a member answers an introduction request (linked only from that email; noindex).
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/intro"
+  to = "/directory/intro"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/intro/*"
+  to = "/directory/intro/:splat"
   status = 200
   force = true
 

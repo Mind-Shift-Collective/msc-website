@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { roles, expertise } from '../../lib/directory-options.js';
+import { roles, expertise, regions, openTo, lookingForGroups } from '../../lib/directory-options.js';
 import Sunburst from '../../components/Sunburst.astro';
 import { companyTerms, companyTermsVersion, companyTypes, companyLookingFor } from '../../lib/companies.js';
 
@@ -15,16 +15,7 @@ import { companyTerms, companyTermsVersion, companyTypes, companyLookingFor } fr
 // States: full (person, full form), quick (person, link or CV), company (organization only),
 // remove (take something down), colist (a company listing is on). "quick+colist" means both.
 // Fixed lists (not free text) so listings can be filtered now and matched later.
-const regions = ['US and Canada', 'Latin America', 'UK and Ireland', 'Europe', 'Africa', 'Middle East', 'Asia', 'Australia and New Zealand'];
-// Looking for, grouped so each kind of member finds theirs fast: founders (customers, investors),
-// nonprofits (grants), clinics (training, approvals) and peer groups (learning together).
-const lookingForGroups = [
-  { label: 'People', items: ['Co-founder', 'Hiring', 'A new role', 'Advisors', 'Mentorship'] },
-  { label: 'Partners and customers', items: ['Clinical partner', 'Research partner', 'Referral partners', 'Customers or pilot sites', 'Policy allies'] },
-  { label: 'Funding', items: ['Grants', 'Investors (VC or angel)'] },
-  { label: 'Learning', items: ['Peer learning', 'Training and education', 'Regulatory guidance'] },
-];
-const openTo = ['Advising', 'Collaborating', 'Speaking', 'Mentoring', 'Peer learning', 'Teaching or training', 'Piloting new products', 'Investing', 'Grant making', 'Press and media', 'Other'];
+// regions, openTo and lookingForGroups come from src/lib/directory-options.js, so the directory filters match.
 const workTypes = ['Company or product', 'Publication or study', 'Talk or podcast', 'Program or clinic', 'Article or writing', 'Other'];
 const companyShow = ['Logo', 'Website', 'Description and what it offers', 'Links to the members who work there'];
 const SITE = 'https://www.mindshiftcollective.net';

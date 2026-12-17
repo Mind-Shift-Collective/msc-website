@@ -4,9 +4,11 @@
  * A link with data-member="<slug>" is a directory member (directory cards and member pages);
  * otherwise it is a Presenter Series talk.
  *
- * Any link with data-intro-form opens a short form right under it: name, email and an optional note.
+ * Any link with data-intro-form opens a short form right under it: name, email and a short note (required) on who they are and what they'd like to talk about.
  * It posts to the "intro-request" Netlify form (see IntroRequestForm.astro), which emails
  * hello@mindshiftcollective.net, so MSC makes the introduction and presenters' addresses stay private.
+ * For directory members, the "MSC Directory Submissions" Apps Script then asks the member Yes or No
+ * by email and introduces the two on Yes (docs/apps-script/directory-submissions.gs, docs/matching.md).
  * The link's own mailto: href stays as the fallback when scripts don't run.
  * The form sits in the page flow, so the embed widget's iframe grows to fit it.
  */
@@ -70,7 +72,7 @@
     var email = el('input', { name: 'email', type: 'email', required: '', autocomplete: 'email', placeholder: 'Your email', 'aria-label': 'Your email' });
     row.appendChild(name); row.appendChild(email);
     box.appendChild(row);
-    var note = el('textarea', { name: 'note', placeholder: 'Who you are and what you\'d like to talk about (optional)', 'aria-label': 'Note (optional)' });
+    var note = el('textarea', { name: 'note', required: '', maxlength: '1000', placeholder: 'Who you are and what you\'d like to talk about', 'aria-label': 'Who you are and what you\'d like to talk about' });
     box.appendChild(note);
     var hp = el('p', { class: 'ir-hp', 'aria-hidden': 'true' });
     hp.appendChild(el('input', { name: 'ir_website', tabindex: '-1', autocomplete: 'off' }));
@@ -89,6 +91,7 @@
       ev.preventDefault();
       if (!name.value.trim()) { msg.textContent = 'Add your name.'; name.focus(); return; }
       if (!email.value.trim() || !email.checkValidity()) { msg.textContent = 'Add an email we can reply to.'; email.focus(); return; }
+      if (note.value.trim().length < 10) { msg.textContent = 'Add a line on who you are and what you\'d like to talk about.'; note.focus(); return; }
       var site = window.__mscSite || '';
       var data = new URLSearchParams();
       data.set('form-name', 'intro-request');
@@ -110,7 +113,9 @@
           if (!r.ok) throw new Error(String(r.status));
           while (box.firstChild) box.removeChild(box.firstChild);
           box.appendChild(el('p', { class: 'ir-h' }, 'Thanks, your request is in.'));
-          box.appendChild(el('p', { class: 'ir-s', style: 'margin:0' }, 'We\'ll follow up at ' + email.value.trim() + ' once we\'ve reached out' + (t.who ? ' to ' + t.who : '') + '.'));
+          box.appendChild(el('p', { class: 'ir-s', style: 'margin:0' }, t.member
+            ? 'We\'ll ask ' + (t.who || 'them') + ' first. If they say yes, we\'ll introduce you both by email at ' + email.value.trim() + '.'
+            : 'We\'ll follow up at ' + email.value.trim() + ' once we\'ve reached out' + (t.who ? ' to ' + t.who : '') + '.'));
           try {
             if (window.umami) {
               if (t.member) window.umami.track('Member intro sent', { member: t.member, from: a.dataset.from || '' });
