@@ -22,6 +22,19 @@
   status = 200
   force = true
 
+# Removed sample company (Threshold Health): old links go to the companies view.
+[[redirects]]
+  from = "/directory/companies/threshold-health"
+  to = "/directory/?view=companies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/directory/companies/threshold-health/*"
+  to = "/directory/?view=companies"
+  status = 301
+  force = true
+
 # Removed member profile (Renuka Narain, earlier Renuka Surujnarain): old links go to the directory.
 [[redirects]]
   from = "/members/renuka-narain"

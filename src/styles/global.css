@@ -142,3 +142,8 @@ form .field, .stack > .field { flex: 0 0 auto; }
 @keyframes sun-spin { to { rotate: 360deg; } }
 @media (max-width: 600px) { .sunburst { top: 220px; width: 130vw; } .sunburst.right { right: -45vw; } .sunburst.left { left: -45vw; } }
 @media (prefers-reduced-motion: reduce) { .sunburst { animation: none; } }
+
+/* Footer signup and contribute rows: a size down from page forms. */
+.foot-cta .field label { font-size: 14px; }
+.foot-cta input[type=text], .foot-cta input[type=email] { padding: 9px 12px; border-radius: 8px; }
+.foot-cta .btn { min-height: 40px; padding: 8px 20px; font-size: 15px; }

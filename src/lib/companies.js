@@ -4,8 +4,8 @@
 // An organization is listed only when someone authorized to act for it has signed the Company Listing
 // Consent (consentDate set in companies.json), and never when it is internal (members only).
 // A member naming their workplace on their own card does not, by itself, list the company.
-// sample-companies.json holds one made-up company, marked Sample, that shows every option a listing can have.
-// Delete it, or empty it, once real companies are confirmed.
+// sample-companies.json can hold a made-up company, marked Sample, that shows every option a listing can have.
+// It is empty now (Threshold Health removed Dec 17).
 import allMembers from '../data/members.json';
 import companyData from '../data/companies.json';
 import sampleCompanyData from '../data/sample-companies.json';

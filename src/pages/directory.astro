@@ -20,7 +20,7 @@ const expOf = (m) => publicFocus(m.focus);
 const usedFocus = new Set(members.flatMap(expOf));
 const expertiseOpts = [...expertise.filter((f) => usedFocus.has(f)), ...[...usedFocus].filter((f) => !expertise.includes(f)).sort()];
 
-// Companies view: which organizations are listed, and the one sample, is decided in src/lib/companies.js.
+// Companies view: which organizations are listed (and any sample) is decided in src/lib/companies.js.
 // Each filter is one tick-box list. key is the name in the page address (?open=Advising&region=Europe),
 // so a filtered view can be shared as a link. Role lists every role; the others list only what someone
 // has picked, so no choice finds nobody.

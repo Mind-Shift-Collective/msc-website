@@ -56,7 +56,7 @@ To publish, add the organization to `src/data/companies.json` with `consentDate`
 items it ticked: `slug`, `name`, `type`, `structure`, `stage`, `city`, `founded`, `about`, `offers`,
 `expertise[]`, `lookingFor[]`, `url`, `logo`, `video`, `deck` (put the PDF in
 `public/directory/companies/<slug>/`), `intro` (false turns the introduction button off),
-`visibility`. Choices and the sample live in `src/lib/companies.js` and `src/data/sample-companies.json`.
+`visibility`. Choices live in `src/lib/companies.js`; `src/data/sample-companies.json` can hold a sample company (empty now).
 
 Each listed company gets `/directory/companies/<slug>/` (profile: website, video, deck download,
 introduction request) and `/directory/companies/<slug>/badge/` (copy-paste badge linked to the profile).
