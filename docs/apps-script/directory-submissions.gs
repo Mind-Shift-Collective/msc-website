@@ -31,6 +31,12 @@
  * member's slug (nick-nowak) or company:<slug>. They never go on the website or in the repo.
  * Presenter Series intros are logged and left to hello@, as before.
  *
+ * Listing confirmations. Each directory-listing and company-listing submission also gets a short
+ * email to the person who sent it: we got it, what happens next, and that they can reply to that
+ * email with any change (replies go to hello@). Off until LISTING_EMAILS says otherwise, with the
+ * same off, test and live values as INTRO_EMAILS below. previewListingEmails() sends samples to
+ * TEST_EMAIL.
+ *
  * Emails are OFF until INTRO_EMAILS says otherwise:
  *   off   log rows only, send nothing (the default)
  *   test  send every email to TEST_EMAIL only, never to a member or requester
@@ -40,6 +46,7 @@
  *   TOKEN             a long random string; the same value goes in the Netlify URL as ?token=
  *   UPLOADS_FOLDER_ID the ID of the "Directory uploads" folder
  *   INTRO_EMAILS      off, test or live (see above). Missing means off.
+ *   LISTING_EMAILS    off, test or live, for listing confirmations. Missing means off.
  *   TEST_EMAIL        where test-mode emails go
  * Run setup() once from the editor: it creates TOKEN, the tabs (including Intros and
  * Member contacts), the uploads folder (next to this sheet) and the daily trigger for
@@ -77,6 +84,7 @@ function setup() {
   }
   introTabs_(ss);
   if (!props.getProperty('INTRO_EMAILS')) props.setProperty('INTRO_EMAILS', 'off');
+  if (!props.getProperty('LISTING_EMAILS')) props.setProperty('LISTING_EMAILS', 'off');
   var hasTrigger = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'closeStaleIntros'; });
   if (!hasTrigger) ScriptApp.newTrigger('closeStaleIntros').timeBased().everyDays(1).atHour(9).create();
   Logger.log('Setup done. Tabs ready, uploads folder set, daily intro check on. Intro emails: ' + props.getProperty('INTRO_EMAILS') + '. Token is in Project Settings > Script properties.');
@@ -118,6 +126,7 @@ function doPost(e) {
     sheet.insertRowBefore(2);
     sheet.getRange(2, 1, 1, row.length).setValues([row]);
     if (sub.form_name === 'intro-request' && !clean_(d['ir_website'])) introStart_(sub);
+    if (sub.form_name !== 'intro-request' && !clean_(d['fax_number'])) confirmListing_(sub);
   } finally {
     lock.releaseLock();
   }
@@ -224,9 +233,9 @@ function introTabs_(ss) {
 }
 
 // off, test or live. A deploy preview never sends to real people.
-function introMode_(context) {
+function introMode_(context, prop) {
   var props = PropertiesService.getScriptProperties();
-  var m = String(props.getProperty('INTRO_EMAILS') || 'off').toLowerCase();
+  var m = String(props.getProperty(prop || 'INTRO_EMAILS') || 'off').toLowerCase();
   if (m !== 'test' && m !== 'live') return 'off';
   if (m === 'live' && context && context !== 'production') m = 'test';
   if (m === 'test' && !props.getProperty('TEST_EMAIL')) return 'off';
@@ -484,4 +493,78 @@ function previewIntroEmails() {
   send_('test', [v['Receiver email']], 'Preview 1 of 3: ' + v['Requester'] + ' would like an introduction', askNote_(v));
   send_('test', [v['Requester email'], v['Receiver email']], 'Preview 2 of 3: Introduction: ' + v['Requester'] + ' and ' + v['Receiver'], introNote_(v));
   send_('test', [v['Requester email']], 'Preview 3 of 3: About your introduction request', declineNote_(v));
+}
+
+// Listing confirmation: one short email to the person who sent a directory or company listing.
+// It goes from this account as "Mind Shift Collective", with hello@ as reply-to and no copy
+// (hello@ already gets Netlify's notice of the submission). A failure here never stops the backup row.
+function confirmListing_(sub) {
+  try {
+    var mode = introMode_(sub.msc_context, 'LISTING_EMAILS');
+    if (mode === 'off') return;
+    var d = sub.data || {};
+    var to = clean_(d['email']).toLowerCase();
+    if (!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/.test(to)) return;
+    var site = SITE_OK.test(String(sub.msc_base_url || '')) ? String(sub.msc_base_url) : SITE;
+    var c = listingNote_(sub.form_name, d, site);
+    sendConfirm_(mode, to, c.subject, c.body);
+  } catch (err) {
+    Logger.log('Listing confirmation not sent: ' + err);
+  }
+}
+
+function listingNote_(form, d, site) {
+  var name = form === 'company-listing' ? clean_(d['name']) : clean_(d['first_name']);
+  var org = clean_(d['organization']) || clean_(d['remove_company_name']);
+  var type = clean_(d['request_type']) || 'new';
+  var hi = 'Hi ' + first_(name) + ',';
+  var reply = 'Need to change something? Just reply to this email with the update. Replies come straight to us at ' + HELLO + '.';
+  var sign = 'Mind Shift Collective';
+  if (form === 'company-listing') {
+    return { subject: 'We got your listing for ' + (org || 'your organization'), body: msg_([hi,
+      'Thank you for listing ' + (org || 'your organization') + ' in the Mind Shift Collective directory. We got it.',
+      'What happens next: we review every listing by hand, usually within a week, and we will email you when it goes live.',
+      reply, sign]) };
+  }
+  if (type === 'remove') {
+    return { subject: 'We got your request to remove a listing', body: msg_([hi,
+      'We got your request. We will take it down within 10 business days and email you when it is done.',
+      'If you change your mind, or meant something else, just reply to this email.', sign]) };
+  }
+  if (type === 'update') {
+    return { subject: 'We got your directory update', body: msg_([hi,
+      'Thank you. We got your update and will make the change by hand, usually within a week. We will email you once it is live.',
+      'Anything else to change? Just reply to this email. Replies come straight to us at ' + HELLO + '.', sign]) };
+  }
+  var parts = [hi, 'Thank you for sending your listing to the Mind Shift Collective directory. We got it.',
+    'What happens next: we review every listing by hand, usually within a week, and we will email you when it goes live.'];
+  if (clean_(d['list_company']) === 'yes') {
+    parts.push('Your organization gets its own page from a short second form. If you have not sent it yet, it takes about two minutes.');
+    parts.push({ buttons: [{ label: 'List ' + (org || 'my organization'), plain: 'Company form', url: site + '/directory/submit/company/' }] });
+  }
+  parts.push(reply, sign);
+  return { subject: 'We got your directory listing', body: msg_(parts) };
+}
+
+function sendConfirm_(mode, to, subject, m) {
+  var opts = { name: 'Mind Shift Collective', replyTo: HELLO };
+  if (mode === 'test') {
+    var test = PropertiesService.getScriptProperties().getProperty('TEST_EMAIL');
+    var meant = '(Test mode. Meant for: ' + to + '.)';
+    opts.htmlBody = m.html.replace('<!--foot-->', '<p style="margin:16px 0 0;color:#6b6b6b;font-size:13px;">' + esc_(meant) + '</p>');
+    MailApp.sendEmail(test, '[TEST] ' + subject, m.text + '\n\n' + meant, opts);
+    return;
+  }
+  opts.htmlBody = m.html.replace('<!--foot-->', '');
+  MailApp.sendEmail(to, subject, m.text, opts);
+}
+
+// Run from the editor to see every listing confirmation in the TEST_EMAIL inbox.
+function previewListingEmails() {
+  var person = { email: 'member@example.com', first_name: 'Sam', organization: 'Sample Clinic', request_type: 'new', list_company: 'yes' };
+  var co = { email: 'member@example.com', name: 'Sam Sample', organization: 'Sample Clinic' };
+  var n = [listingNote_('directory-listing', person, SITE), listingNote_('company-listing', co, SITE),
+    listingNote_('directory-listing', { email: 'member@example.com', first_name: 'Sam', request_type: 'update' }, SITE),
+    listingNote_('directory-listing', { email: 'member@example.com', first_name: 'Sam', request_type: 'remove' }, SITE)];
+  n.forEach(function (c, i) { sendConfirm_('test', 'member@example.com', 'Preview ' + (i + 1) + ' of ' + n.length + ': ' + c.subject, c.body); });
 }
