@@ -7,6 +7,7 @@ import satori from 'satori';
 import sharp from 'sharp';
 import { STYLES, DEFAULT_STYLE, OG, BANNER, VIDEO, QRCARD, COMPANY_OG, DIRECTORY_OG } from './templates.js';
 import QRCode from 'qrcode';
+import { publicFocus } from '../directory-options.js';
 
 const root = process.cwd();
 const font = (pkg, file) => fs.readFileSync(path.join(root, 'node_modules', '@fontsource', pkg, 'files', file));
@@ -86,7 +87,7 @@ export async function renderMember(m, format, variant) {
   const { width, height } = SIZES[format];
   const roles = (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filter(Boolean);
   const data = {
-    m, roles, accent: accentFor(m),
+    m: { ...m, focus: publicFocus(m.focus) }, roles, accent: accentFor(m),
     photo: await dataUri(m.photo, format === 'card' ? 1000 : 600),
     ...(await brand()),
     url: `mindshiftcollective.net/members/${m.slug}`,

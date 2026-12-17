@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { roles, modalities, expertise } from '../../lib/directory-options.js';
+import { roles, expertise } from '../../lib/directory-options.js';
 import Sunburst from '../../components/Sunburst.astro';
 import { companyTerms, companyTermsVersion, companyTypes, companyLookingFor } from '../../lib/companies.js';
 
@@ -247,12 +247,6 @@ const guidelinesUrl = '/community-guidelines';
               {expertise.map((f) => <label><input type="checkbox" name="company_areas[]" value={f} /><span>{f}</span></label>)}
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Modalities <small>(any that apply)</small></legend>
-            <div class="pills">
-              {modalities.map((f) => <label><input type="checkbox" name="company_modalities[]" value={f} /><span>{f}</span></label>)}
-            </div>
-          </fieldset>
           <div class="field"><label for="c-about">About <small>(2 or 3 sentences)</small></label><textarea id="c-about" name="company_about" rows="3" maxlength="400" data-max="400" placeholder="Who you serve and how."></textarea></div>
           <div class="field"><label for="c-offers">What it offers</label><textarea id="c-offers" name="company_offers" rows="2" maxlength="300" data-max="300" placeholder="e.g. Clinic licensing support, provider training, research partnerships"></textarea></div>
           <fieldset>
@@ -299,12 +293,6 @@ const guidelinesUrl = '/community-guidelines';
         <div class="field hidden" id="d-otherrole-f"><label for="d-otherrole">Your role, in a few words</label><input id="d-otherrole" name="role_other" type="text" maxlength="40" placeholder="e.g. Integration coach" /><small class="ds-hint">Kept private, not shown on your card. We review these to add new roles.</small></div>
 
         <fieldset>
-          <legend>Modalities <small>(any that apply)</small></legend>
-          <div class="pills" id="d-mod">
-            {modalities.map((f) => <label><input type="checkbox" name="modalities[]" value={f} /><span>{f}</span></label>)}
-          </div>
-        </fieldset>
-        <fieldset>
           <legend>Expertise <b aria-hidden="true">*</b> <small>(up to 5)</small></legend>
           <div class="pills" data-limit="5" id="d-focus">
             {expertise.map((f) => <label><input type="checkbox" name="expertise[]" value={f} /><span>{f}</span></label>)}
@@ -348,7 +336,7 @@ const guidelinesUrl = '/community-guidelines';
         {[1, 2, 3].map((n) => (
           <div class={`ds-work${n > 1 ? ' hidden' : ''}`} data-work={n}>
             <div class="row">
-              <div class="field"><label for={`d-w${n}-title`}>Highlight {n}</label><input id={`d-w${n}-title`} name={`highlight_${n}_title`} type="text" maxlength="100" placeholder="e.g. Ketamine for veterans with TRD (2025)" /></div>
+              <div class="field"><label for={`d-w${n}-title`}>Highlight {n}</label><input id={`d-w${n}-title`} name={`highlight_${n}_title`} type="text" maxlength="100" placeholder="e.g. Veterans mental health study (2025)" /></div>
               <div class="field ds-type"><label for={`d-w${n}-type`}>Type</label>
                 <select id={`d-w${n}-type`} name={`highlight_${n}_type`}>{workTypes.map((t) => <option value={t}>{t}</option>)}</select>
               </div>
@@ -644,7 +632,7 @@ const guidelinesUrl = '/community-guidelines';
       const place = $('d-city').value.trim();
       const sub = [$('d-title').value.trim(), $('d-org').value.trim()].filter(Boolean).join(', ');
       const roleList = checked('roles[]').filter((r) => r !== 'Other');
-      const focusList = [...checked('modalities[]').filter((x) => x !== 'Not modality specific'), ...checked('expertise[]')];
+      const focusList = checked('expertise[]');
       const works = [1, 2, 3].map((n) => $(`d-w${n}-title`).value.trim()).filter(Boolean);
       const showPhoto = photoUrl && $('d-photo-ok').checked;
       const shot = document.getElementById('d-photo-av');

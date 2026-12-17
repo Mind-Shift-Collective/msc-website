@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Sunburst from '../components/Sunburst.astro';
 import IntroRequestForm from '../components/IntroRequestForm.astro';
 import allMembers from '../data/members.json';
-import { roles, modalities, expertise } from '../lib/directory-options.js';
+import { roles, expertise, publicFocus } from '../lib/directory-options.js';
 import { companies, companyLine, monogram } from '../lib/companies.js';
 import { flipCardHTML, weeklyPick } from '../scripts/flip-card.js';
 import cotwData from '../data/card-of-the-week.json';
@@ -12,21 +12,17 @@ import '../styles/flip-card.css';
 // Internal listings (members only) never appear on the public directory.
 const members = allMembers.filter((m) => m.visibility !== 'internal');
 
-// Role lists every role the form offers. Modality and Expertise list only what members have picked,
+// Role lists every role the form offers. Expertise lists only what members have picked,
 // in the form's order, so the filters never offer a choice that finds nobody.
-// A member's focus holds both their modalities and their expertise; split it here by the form's lists.
-const isModality = (f) => modalities.includes(f) && f !== 'Not modality specific';
-const modsOf = (m) => m.focus.filter(isModality);
-const expOf = (m) => m.focus.filter((f) => !modalities.includes(f));
-const usedFocus = new Set(members.flatMap((m) => m.focus));
-const modalityOpts = modalities.filter((f) => isModality(f) && usedFocus.has(f));
-const expertiseOpts = [...expertise.filter((f) => usedFocus.has(f)), ...[...usedFocus].filter((f) => !modalities.includes(f) && !expertise.includes(f)).sort()];
+// There is no Modality filter: the directory keeps no substance or modality tags (publicFocus guards it).
+const expOf = (m) => publicFocus(m.focus);
+const usedFocus = new Set(members.flatMap(expOf));
+const expertiseOpts = [...expertise.filter((f) => usedFocus.has(f)), ...[...usedFocus].filter((f) => !expertise.includes(f)).sort()];
 
 // Companies view: which organizations are listed, and the one sample, is decided in src/lib/companies.js.
 const countBy = (fn) => (o) => members.filter((m) => fn(m).includes(o)).length;
 const groups = [
   { key: 'role', label: 'Role', opts: roles, count: countBy((m) => m.roles || []) },
-  { key: 'modality', label: 'Modality', opts: modalityOpts, count: countBy(modsOf) },
   { key: 'expertise', label: 'Expertise', opts: expertiseOpts, count: countBy(expOf) },
 ].filter((g) => g.opts.length > 0);
 
@@ -80,7 +76,7 @@ const accentFor = (m) => {
       </div>
       <div class="field" style="max-width:520px;">
         <label for="q">Search by name, company or topic</label>
-        <input id="q" type="search" placeholder="Try ketamine, policy, Denver" />
+        <input id="q" type="search" placeholder="Try policy, research, Denver" />
       </div>
       <div class="dfilters" data-for="people" style={`--cols:${groups.length}`}>
         {groups.map((g) => (
@@ -128,9 +124,8 @@ const accentFor = (m) => {
         {members.map((m, i) => (
           <article class="card mcard" style={`--acc:${accentFor(m)};--i:${i}`}
              data-roles={m.roles.join('|')}
-             data-modality={modsOf(m).join('|')}
              data-expertise={expOf(m).join('|')}
-             data-text={`${m.name} ${m.city} ${m.headline} ${m.focus.join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''}`.toLowerCase()}>
+             data-text={`${m.name} ${m.city} ${m.headline} ${publicFocus(m.focus).join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''}`.toLowerCase()}>
             <div class="row" style="gap:14px;flex-wrap:nowrap;">
               <div class="avatar" aria-hidden="true">{m.photo ? <img src={m.photo} alt="" loading="lazy" /> : m.initials}</div>
               <div style="min-width:0;"><a class="mcard-name" href={`/members/${m.slug}`} data-umami-event="Directory member open" data-umami-event-member={m.slug}>{m.name}{m.credentials ? `, ${m.credentials}` : ''}</a><div class="muted">{m.city}</div></div>
@@ -138,7 +133,7 @@ const accentFor = (m) => {
             <p style="font-size:15px;color:var(--ink-2);">{m.headline}</p>
             <div class="row" style="gap:6px;">
               {m.roles.map((r) => <span class="chip solid">{r === 'Other' ? m.otherRole : r}</span>)}
-              {m.focus.map((f) => <span class="chip">{f}</span>)}
+              {publicFocus(m.focus).map((f) => <span class="chip">{f}</span>)}
             </div>
             <div style="border-top:1px solid #EDE8DD;padding-top:12px;font-size:14px;color:var(--ink-2);">
               <div><span class="muted">Company </span>{m.companies.map((c) => c.name).join(', ')}</div>
@@ -276,9 +271,9 @@ const accentFor = (m) => {
     sp?.querySelector('[data-sp-again]')?.addEventListener('click', draw);
     sp?.addEventListener('click', (e) => { if (e.target === sp) sp.close(); });
 
-    const state = { role: new Set(), modality: new Set(), expertise: new Set(), q: '', view: 'people' };
+    const state = { role: new Set(), expertise: new Set(), q: '', view: 'people' };
     const anyIn = (set, vals) => set.size === 0 || vals.some((v) => set.has(v));
-    const noFilters = () => !state.role.size && !state.modality.size && !state.expertise.size;
+    const noFilters = () => !state.role.size && !state.expertise.size;
     const cards = [...document.querySelectorAll('#cards > article')];
     const coCards = [...document.querySelectorAll('#co-cards > article')];
     const count = document.getElementById('count');
@@ -302,9 +297,8 @@ const accentFor = (m) => {
       let n = 0;
       for (const c of cards) {
         const roles = c.dataset.roles.split('|');
-        const mods = (c.dataset.modality || '').split('|');
         const exp = (c.dataset.expertise || '').split('|');
-        const ok = anyIn(state.role, roles) && anyIn(state.modality, mods) && anyIn(state.expertise, exp) &&
+        const ok = anyIn(state.role, roles) && anyIn(state.expertise, exp) &&
           (!state.q || c.dataset.text.includes(state.q));
         c.classList.toggle('hidden', !ok);
         if (ok) n++;
@@ -350,7 +344,7 @@ const accentFor = (m) => {
       document.getElementById('view-people').hidden = state.view !== 'people';
       document.getElementById('view-companies').hidden = state.view !== 'companies';
       for (const el of document.querySelectorAll('[data-for="people"]')) el.classList.toggle('hidden', state.view !== 'people');
-      document.getElementById('q').placeholder = state.view === 'companies' ? 'Try clinic, research, a member name' : 'Try ketamine, policy, Denver';
+      document.getElementById('q').placeholder = state.view === 'companies' ? 'Try clinic, research, a member name' : 'Try policy, research, Denver';
       if (push) {
         const u = new URL(location.href);
         if (state.view === 'companies') u.searchParams.set('view', 'companies'); else u.searchParams.delete('view');
@@ -371,7 +365,7 @@ const accentFor = (m) => {
     setView(startView, false);
     document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
     document.getElementById('clear').addEventListener('click', () => {
-      state.role.clear(); state.modality.clear(); state.expertise.clear(); state.q = '';
+      state.role.clear(); state.expertise.clear(); state.q = '';
       document.getElementById('q').value = '';
       for (const d of msels) { syncMsel(d); d.open = false; }
       apply();
