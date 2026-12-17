@@ -7,7 +7,12 @@ import Base from '../layouts/Base.astro';
       <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z" fill="#C9A227"></path></svg>
       <h1 id="ty-title" style="font-size:clamp(36px,5vw,48px);">Thank you.</h1>
       <p id="ty-body" class="lede">We've got it. Someone from the collective will be in touch.</p>
+      <div id="ty-next" class="ty-next" hidden>
+        <p class="ty-next-h">What happens next</p>
+        <ol id="ty-steps"></ol>
+      </div>
       <a class="btn" href="/" id="ty-btn">Back to the home page</a>
+      <a class="ty-alt" href="/directory/" id="ty-alt" hidden>See the directory</a>
     </div>
   </section>
   <script>
@@ -22,9 +27,9 @@ import Base from '../layouts/Base.astro';
       organizer: ['Thank you for the update.', 'We’ll review it and update your listing, usually within a week. If you sent an affiliate link or member discount, we’ll confirm the details by email before using it.'],
       going: ['You’re on the list.', 'Before the event, we’ll email you an intro to others going.'],
       suggest: ['Thank you for the suggestion.', 'We’ll take a look and add it to the calendar if it’s a fit.'],
-      directory: ['Thank you. Your listing is in for review.', 'We review every listing by hand, usually within a week, and will email you when it goes live in the directory.'],
-      'directory-company': ['Thank you. Your organization is in for review.', 'We review every listing by hand, usually within a week, and will email you when it goes live. You can change or remove it any time.'],
-      'directory-remove': ['Thank you. We have your request.', 'We will confirm by email and take it down within 10 business days.'],
+      directory: ['Thanks, we got it.', 'Your listing is in. Nothing more to do right now.'],
+      'directory-company': ['Thanks, we got it.', 'Your organization’s listing is in. Nothing more to do right now.'],
+      'directory-remove': ['Thanks, we got it.', 'Your request to take a listing down is in.'],
       contribution: ['Thank you for supporting the collective.', 'A receipt is on its way to your inbox.'],
       cards: ['You’re on the list for printed cards.', 'We’ll email you if we make them. Nothing to pay, and no commitment.'],
     };
@@ -33,15 +38,34 @@ import Base from '../layouts/Base.astro';
       document.getElementById('ty-title').textContent = msgs[f][0];
       document.getElementById('ty-body').textContent = msgs[f][1];
     }
+    // Directory forms: a clear "we got it" with what happens next, so no one has to wait for an email to know it worked.
+    const reply = 'Want to change something? Reply to that email with the update, or write to hello@mindshiftcollective.net.';
+    const nextSteps = {
+      directory: ['A confirmation email is on its way to you.', 'We review every listing by hand, usually within a week.', 'We email you when it goes live in the directory.', reply],
+      'directory-company': ['A confirmation email is on its way to you.', 'We review every listing by hand, usually within a week.', 'We email you when it goes live. You can change or remove it any time.', reply],
+      'directory-remove': ['A confirmation email is on its way to you.', 'We take it down within 10 business days and email you when it is done.', 'Changed your mind? Just reply to that email.'],
+    };
+    if (nextSteps[f]) {
+      const ol = document.getElementById('ty-steps');
+      nextSteps[f].forEach((t) => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+      document.getElementById('ty-next').hidden = false;
+      document.getElementById('ty-title').closest('section')!.classList.add('ty-dir');
+      const btn = document.getElementById('ty-btn') as HTMLAnchorElement;
+      btn.href = '/directory/';
+      btn.textContent = 'Back to the directory';
+    }
     // A person who chose "Yes, list it next" goes on to the short company form.
     if (f === 'directory' && new URLSearchParams(location.search).get('next') === 'company') {
       let org = '';
       try { org = JSON.parse(sessionStorage.getItem('msc-company-next') || '{}').organization || ''; } catch {}
-      document.getElementById('ty-title').textContent = 'Thank you. Your listing is in for review.';
-      document.getElementById('ty-body').textContent = `Next, list ${org || 'your organization'} on its own short form, so it gets a page of its own. It takes about two minutes${org ? ', and we have already filled in what you told us' : ''}.`;
+      document.getElementById('ty-title').textContent = 'Thanks, we got your listing.';
+      document.getElementById('ty-body').textContent = `One more step: list ${org || 'your organization'} on its own short form, so it gets a page of its own. It takes about two minutes${org ? ', and we have already filled in what you told us' : ''}.`;
       const btn = document.getElementById('ty-btn') as HTMLAnchorElement;
       btn.href = '/directory/submit/company/?from=listing';
       btn.textContent = 'List my company';
+      const alt = document.getElementById('ty-alt') as HTMLAnchorElement;
+      alt.hidden = false;
+      alt.textContent = 'Skip for now';
       btn.setAttribute('data-umami-event', 'Company form from listing');
     }
     // Umami: every form and contribution lands here, so one event counts them all by kind (docs/metrics.md).
@@ -53,4 +77,17 @@ import Base from '../layouts/Base.astro';
     };
     sendDone();
   </script>
+  <style is:global>
+    .ty-next { width: 100%; max-width: 520px; text-align: left; padding: 20px 22px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; }
+    .ty-next[hidden] { display: none; }
+    .ty-next-h { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--maroon, #752A32); }
+    .ty-next ol { margin: 0; padding: 0; list-style: none; counter-reset: ty; display: flex; flex-direction: column; gap: 10px; }
+    .ty-next li { counter-increment: ty; display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+    .ty-next li::before { content: counter(ty); flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
+    .ty-next li:first-child { color: var(--ink); font-weight: 500; }
+    .ty-alt { font-size: 15px; color: var(--ink-2); }
+    .ty-alt[hidden] { display: none; }
+    section.ty-dir { padding: 80px 0 !important; }
+    @media (max-width: 560px) { section.ty-dir { padding: 56px 0 !important; } .ty-next { padding: 16px; } }
+  </style>
 </Base>
