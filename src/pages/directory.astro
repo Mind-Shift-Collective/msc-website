@@ -85,24 +85,22 @@ const accentFor = (m) => {
       <p class="eyebrow">The directory</p>
       <h1 style="font-size:clamp(40px,6vw,56px);">Members of the collective</h1>
       <p class="lede">The cross-disciplinary team building psychedelic medicine and mental health care. Every member was referred by another member, reviewed by hand, and chose what appears on their card.</p>
-      <div class="row" style="gap:12px 20px;">
-        <div class="dir-ctas">
-          <a class="btn" href="/directory/submit/" data-umami-event="Directory add listing" data-umami-event-kind="person">Add your listing</a>
-          <a class="btn ghost" href="/directory/submit/company/" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
-        </div>
-        <a href="/directory/submit/?request=update" data-umami-event="Directory add listing" data-umami-event-kind="update" style="font-weight:500;font-size:15px;">Update or remove a listing</a>
-      </div>
     </div>
   </section>
 
   <section style="padding-top:8px;padding-bottom:32px;">
     <div class="wrap stack">
-      <div class="dview" role="tablist" aria-label="Show people or companies">
+      <div class="dview" role="tablist" aria-label="Show people or organizations">
         <button type="button" role="tab" id="tab-people" aria-selected="true" aria-controls="view-people" data-view="people" data-umami-event="Directory view" data-umami-event-view="people">People <span class="dview-n">{members.length}</span></button>
-        <button type="button" role="tab" id="tab-companies" aria-selected="false" aria-controls="view-companies" data-view="companies" tabindex="-1" data-umami-event="Directory view" data-umami-event-view="companies">Companies <span class="dview-n">{companies.length}</span></button>
+        <button type="button" role="tab" id="tab-companies" aria-selected="false" aria-controls="view-companies" data-view="companies" tabindex="-1" data-umami-event="Directory view" data-umami-event-view="companies">Organizations <span class="dview-n">{companies.length}</span></button>
+      </div>
+      <div class="dir-ctas">
+        <a class="dcta" href="/directory/submit/" data-umami-event="Directory add listing" data-umami-event-kind="person">Add your listing</a>
+        <a class="dcta" href="/directory/submit/company/" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
+        <a class="dcta" href="/directory/submit/?request=update" data-umami-event="Directory add listing" data-umami-event-kind="update">Update or remove a listing</a>
       </div>
       <div class="field" style="max-width:520px;">
-        <label for="q">Search by name, company or topic</label>
+        <label for="q">Search by name, organization or topic</label>
         <input id="q" type="search" placeholder="Try policy, research, Denver" />
       </div>
       {filterSets.filter((f) => f.groups.length).map((f) => (
@@ -177,12 +175,12 @@ const accentFor = (m) => {
       <div id="view-companies" role="tabpanel" aria-labelledby="tab-companies" hidden>
         {companies.length === 0 ? (
           <div class="panel" style="text-align:center;">
-            <p style="margin:0 0 16px;color:var(--ink-2);">No companies are listed yet. We list an organization once someone authorized to act for it confirms.</p>
+            <p style="margin:0 0 16px;color:var(--ink-2);">No organizations are listed yet. We list an organization once someone authorized to act for it confirms.</p>
             <a class="btn ghost" href="/directory/submit/company/" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
           </div>
         ) : (
           <>
-            <p id="co-empty" class="card hidden" style="text-align:center;">No companies match those filters yet.</p>
+            <p id="co-empty" class="card hidden" style="text-align:center;">No organizations match those filters yet.</p>
             <div class="grid" id="co-cards">
               {companies.map((c, i) => (
                 <article class="card ccard" style={`--i:${i}`}
@@ -217,7 +215,7 @@ const accentFor = (m) => {
                     {c.intro
                       ? <a class="mcard-intro" href={`mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + c.name)}`} data-intro-form data-member={`company:${c.slug}`} data-who={c.name} data-from="directory" aria-expanded="false" data-umami-event="Company intro request" data-umami-event-company={c.slug} data-umami-event-from="directory">Request an introduction</a>
                       : <span></span>}
-                    <span class="mcard-go" aria-hidden="true">View company <span>→</span></span>
+                    <span class="mcard-go" aria-hidden="true">View organization <span>→</span></span>
                   </div>
                 </article>
               ))}
@@ -338,7 +336,7 @@ const accentFor = (m) => {
       const busy = picked(v) || !!state.q;
       document.getElementById('clear').classList.toggle('hidden', !busy);
       if (v === 'companies') {
-        count.textContent = n === 1 ? '1 company' : `${n} companies`;
+        count.textContent = n === 1 ? '1 organization' : `${n} organizations`;
         empty.classList.add('hidden');
         if (coEmpty) coEmpty.classList.toggle('hidden', n !== 0 || coCards.length === 0);
       } else {
@@ -464,9 +462,10 @@ const accentFor = (m) => {
     .mcard:hover .mcard-go, .ccard:hover .mcard-go { opacity: 1; }
     .mcard:hover .mcard-go span, .ccard:hover .mcard-go span { transform: translateX(5px); }
     @keyframes mcard-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    .dview { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; border: 1px solid var(--line-2); align-self: flex-start; }
-    .dview button { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 8px 20px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background .2s ease, color .2s ease; }
-    .dview button[aria-selected="true"] { background: var(--ink); color: #fff; }
+    .dview { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: #fff; border: 2px solid #752A32; align-self: flex-start; }
+    .dview button { font: inherit; font-family: var(--serif); font-size: 19px; font-weight: 600; min-height: 52px; padding: 10px 26px; border: 0; border-radius: 999px; background: transparent; color: #752A32; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: background .2s ease, color .2s ease; }
+    .dview button:hover:not([aria-selected="true"]) { background: color-mix(in srgb, #752A32 10%, transparent); }
+    .dview button[aria-selected="true"] { background: #752A32; color: #fff; }
     .dview button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     .dview-n { font-size: 12px; font-weight: 600; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); }
     .dfilters { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; max-width: min(100%, calc(var(--cols, 3) * 240px)); }
@@ -540,10 +539,14 @@ const accentFor = (m) => {
     .surprise .btn.ghost { color: #E0E2D8; border-color: rgba(224,226,216,.6); background: transparent; }
     .sp-close { font: inherit; font-size: 14px; background: none; border: 0; color: #B9BAB3; text-decoration: underline; margin-top: 12px; cursor: pointer; }
     @media (prefers-reduced-motion: reduce) { .is-dealt .sp-card { animation: none; } }
-    .dir-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+    .dir-ctas { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dcta { display: inline-flex; align-items: center; min-height: 38px; padding: 7px 16px; border: 1.5px solid #231F20; border-radius: 999px; background: #fff; color: #231F20; font-size: 14px; font-weight: 600; text-decoration: none; transition: background .15s ease, color .15s ease; }
+    .dcta:hover { background: #231F20; color: #fff; }
+    .dcta:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     @media (max-width: 560px) {
-      .dir-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-      .dir-ctas .btn { padding: 12px 10px; font-size: 15px; white-space: nowrap; }
+      .dview { display: flex; align-self: stretch; }
+      .dview button { flex: 1; justify-content: center; font-size: 17px; padding: 10px 12px; }
+      .dcta { padding: 6px 13px; font-size: 13.5px; }
     }
     .ccard { --acc: #752A32; position: relative; overflow: hidden; border-color: #D6D7CF; background: linear-gradient(180deg, color-mix(in srgb, #752A32 7%, #F3F3EE) 0, #F3F3EE 96px); animation: mcard-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
     .ccard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: #752A32; }
