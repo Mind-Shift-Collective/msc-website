@@ -6,7 +6,7 @@
 // with consentDate set. Field keys are documented in docs/directory-data.md.
 import Base from '../../../layouts/Base.astro';
 import Sunburst from '../../../components/Sunburst.astro';
-import { companyTypes, companyStructures, fundingStages, companyLookingFor, companyTerms, companyTermsVersion } from '../../../lib/companies.js';
+import { companyTypes, companyStructures, fundingStages, companyLookingForGroups, companyTerms, companyTermsVersion } from '../../../lib/companies.js';
 
 const SITE = 'https://www.mindshiftcollective.net';
 const sample = '/directory/companies/threshold-health/';
@@ -109,7 +109,7 @@ const sample = '/directory/companies/threshold-health/';
 
           <div class="co-item">
             <label class="co-inc"><input type="checkbox" name="include[]" value="Looking for" /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>What you're looking for</b><small>Helps the right people reach out.</small></span><span class="co-tag">Include</span></label>
-            <div class="co-f"><div class="pills co-pills" role="group" aria-label="What you're looking for">{companyLookingFor.map((o) => <label><input type="checkbox" name="company_looking_for[]" value={o} /><span>{o}</span></label>)}</div></div>
+            <div class="co-f" role="group" aria-label="What you're looking for">{companyLookingForGroups.map((g) => <div class="co-lfg"><span class="co-lfg-l">{g.label}</span><div class="pills co-pills">{g.items.map((o) => <label><input type="checkbox" name="company_looking_for[]" value={o} /><span>{o}</span></label>)}</div></div>)}</div>
           </div>
 
           <div class="co-item">
@@ -252,7 +252,14 @@ const sample = '/directory/companies/threshold-health/';
     .co-vis small { font-weight: 400; font-size: 13px; color: var(--ink-2); }
     .co-stage { display: flex; flex-direction: column; gap: 6px; }
     .co-stage[hidden] { display: none; }
-    .co-pills span { min-height: 38px; padding: 8px 14px; }
+    .co-pills { gap: 6px; }
+    .co-pills span { min-height: 36px; padding: 6px 14px 6px 9px; gap: 6px; font-size: 14px; border: 1.5px solid #CFCFC6; }
+    .co-pills span::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 999px; background: #EDEEE8; color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1; }
+    .co-pills input:checked + span { background: #752A32; border-color: #752A32; color: #fff; }
+    .co-pills input:checked + span::before { content: "✓"; background: rgba(255, 255, 255, .22); color: #fff; font-size: 11px; }
+    .co-lfg { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+    .co-lfg:first-child { margin-top: 0; }
+    .co-lfg-l { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #6B6767; }
     .co-terms summary { cursor: pointer; font-weight: 600; font-size: 15px; }
     .co-terms ol { margin: 10px 0 0; padding-left: 20px; font-size: 14px; color: var(--ink-2); display: grid; gap: 6px; }
     .co-err { margin: 0; padding: 10px 14px; border-radius: 10px; background: #FBE9E6; color: #8A2A20; font-size: 14px; }

@@ -14,7 +14,14 @@ import sampleCompanyData from '../data/sample-companies.json';
 export const companyTypes = ['Clinic or practice', 'Startup or company', 'Pharma or biotech', 'Research group or university', 'Funder or investor', 'Nonprofit or advocacy', 'Training or education', 'Services or consulting', 'Media', 'Other'];
 export const companyStructures = ['For-profit', 'Nonprofit'];
 export const fundingStages = ['Pre-seed', 'Seed', 'Series A', 'Series B', 'Series C or later', 'Bootstrapped or revenue funded', 'Public company'];
-export const companyLookingFor = ['Clinical partners', 'Research partners', 'Funding', 'Customers or pilot sites', 'Referral partners', 'Hiring', 'Advisors', 'Distribution partners', 'Policy allies'];
+// Grouped so founders (customers, investors), nonprofits (grants) and clinics (training, approvals) find theirs fast.
+export const companyLookingForGroups = [
+  { label: 'Customers and partners', items: ['Customers or pilot sites', 'Clinical partners', 'Research partners', 'Referral partners', 'Distribution partners', 'Policy allies'] },
+  { label: 'Funding', items: ['Grants', 'Investors (VC or angel)'] },
+  { label: 'Team', items: ['Hiring', 'Advisors'] },
+  { label: 'Learning', items: ['Peer learning', 'Training and education', 'Regulatory guidance'] },
+];
+export const companyLookingFor = companyLookingForGroups.flatMap((g) => g.items);
 
 // Company Listing Consent terms, used by both forms. Same terms as the Company Listing Consent page
 // (/companies/consent). Change both together.

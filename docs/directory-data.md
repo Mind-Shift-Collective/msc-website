@@ -96,10 +96,10 @@ Visibility: **private** means MSC only, never shown on the site.
 | expertise[] | enum list, 1 to 5 | yes | Clinical care, Integration, Research, Clinical trials, Drug development, Clinic operations, Payers, Compounding, Regulatory, Policy, Training, Tech & AI, Investing, Fundraising, Marketing & growth, Veterans, Harm reduction, Indigenous & traditional practice | public |
 | headline | string (120) | yes | | public |
 | bio | string (450) | yes | | public |
-| looking_for_tags[] | enum list | no | Co-founder, Clinical partner, Research partner, Funding, Advisors, Pilot sites or customers, Hiring, A new role, Referral partners, Mentorship, Policy allies | public |
+| looking_for_tags[] | enum list | no | People: Co-founder, Hiring, A new role, Advisors, Mentorship. Partners and customers: Clinical partner, Research partner, Referral partners, Customers or pilot sites, Policy allies. Funding: Grants, Investors (VC or angel). Learning: Peer learning, Training and education, Regulatory guidance | public |
 | can_help_with | string (200) | yes | "I can help with" | public |
 | looking_for | string (200) | no | | public |
-| open_to[] | enum list | no | Advising, Collaborating, Speaking, Mentoring, Investing, Press and media, Other | public |
+| open_to[] | enum list | no | Advising, Collaborating, Speaking, Mentoring, Peer learning, Teaching or training, Piloting new products, Investing, Grant making, Press and media, Other | public |
 | open_to_other | string (20) | if Other is ticked | one word, shown on the card in place of "Other" | public |
 | highlight_N_title, highlight_N_type, highlight_N_url (N = 1 to 3) | string, enum, url | no (title and url together) | type: Company or product, Publication or study, Talk or podcast, Program or clinic, Article or writing, Other | public |
 | linkedin_url | url | yes | linkedin.com | public if in show_links |
@@ -131,7 +131,7 @@ information" panel right above them.
 | company_modalities[] | enum list | no | same list as modalities | public |
 | company_about | string (400) | no | | public if company_show has Description |
 | company_offers | string (300) | no | | public if company_show has Description |
-| company_looking_for[] | enum list | no | Clinical partners, Research partners, Funding, Customers or pilot sites, Referral partners, Hiring, Advisors, Distribution partners, Policy allies | public |
+| company_looking_for[] | enum list | no | Customers or pilot sites, Clinical partners, Research partners, Referral partners, Distribution partners, Grants, Investors (VC or angel), Hiring, Advisors, Peer learning, Training and education, Regulatory guidance, Policy allies | public |
 | company_members | string (200) | no | names to confirm | private until confirmed |
 | company_visibility | enum | yes | internal, external | private |
 | company_show[] | enum list | no, all unticked by default | Logo, Website, Description and what it offers, Links to the members who work there | private |

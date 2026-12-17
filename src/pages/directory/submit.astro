@@ -16,8 +16,15 @@ import { companyTerms, companyTermsVersion, companyTypes, companyLookingFor } fr
 // remove (take something down), colist (a company listing is on). "quick+colist" means both.
 // Fixed lists (not free text) so listings can be filtered now and matched later.
 const regions = ['US and Canada', 'Latin America', 'UK and Ireland', 'Europe', 'Africa', 'Middle East', 'Asia', 'Australia and New Zealand'];
-const lookingForTags = ['Co-founder', 'Clinical partner', 'Research partner', 'Funding', 'Advisors', 'Pilot sites or customers', 'Hiring', 'A new role', 'Referral partners', 'Mentorship', 'Policy allies'];
-const openTo = ['Advising', 'Collaborating', 'Speaking', 'Mentoring', 'Investing', 'Press and media', 'Other'];
+// Looking for, grouped so each kind of member finds theirs fast: founders (customers, investors),
+// nonprofits (grants), clinics (training, approvals) and peer groups (learning together).
+const lookingForGroups = [
+  { label: 'People', items: ['Co-founder', 'Hiring', 'A new role', 'Advisors', 'Mentorship'] },
+  { label: 'Partners and customers', items: ['Clinical partner', 'Research partner', 'Referral partners', 'Customers or pilot sites', 'Policy allies'] },
+  { label: 'Funding', items: ['Grants', 'Investors (VC or angel)'] },
+  { label: 'Learning', items: ['Peer learning', 'Training and education', 'Regulatory guidance'] },
+];
+const openTo = ['Advising', 'Collaborating', 'Speaking', 'Mentoring', 'Peer learning', 'Teaching or training', 'Piloting new products', 'Investing', 'Grant making', 'Press and media', 'Other'];
 const workTypes = ['Company or product', 'Publication or study', 'Talk or podcast', 'Program or clinic', 'Article or writing', 'Other'];
 const companyShow = ['Logo', 'Website', 'Description and what it offers', 'Links to the members who work there'];
 const SITE = 'https://www.mindshiftcollective.net';
@@ -318,9 +325,14 @@ const guidelinesUrl = '/community-guidelines';
         <div class="ds-pair">
           <fieldset>
             <legend>Looking for <small>(any)</small></legend>
-            <div class="pills">
-              {lookingForTags.map((o) => <label><input type="checkbox" name="looking_for_tags[]" value={o} /><span>{o}</span></label>)}
-            </div>
+            {lookingForGroups.map((g) => (
+              <div class="ds-lfg">
+                <span class="ds-lfg-l">{g.label}</span>
+                <div class="pills">
+                  {g.items.map((o) => <label><input type="checkbox" name="looking_for_tags[]" value={o} /><span>{o}</span></label>)}
+                </div>
+              </div>
+            ))}
           </fieldset>
           <div class="field"><label for="d-look">In a sentence <small>(optional)</small></label><textarea id="d-look" name="looking_for" rows="2" maxlength="200" data-max="200" placeholder="e.g. A research partner for a veterans study"></textarea></div>
         </div>
@@ -983,6 +995,8 @@ const guidelinesUrl = '/community-guidelines';
     .ds-form fieldset legend + .pills { margin-top: 2px; }
     @media (max-width: 640px) { .ds-form .pills span { font-size: 13.5px; min-height: 34px; padding: 5px 12px; } .ds-form .pills input[type="checkbox"] + span { padding-left: 8px; } }
     .ds-other { margin-top: 8px; max-width: 260px; }
+    .ds-lfg { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+    .ds-lfg-l { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted, #6B6767); }
     .ds-pubbox { display: flex; flex-direction: column; gap: 2px; }
     .ds-pubnote { margin: 0 0 4px 30px; }
     .ds-vis.is-bad .mode { border-color: #D74339; }
