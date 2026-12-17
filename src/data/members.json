@@ -123,5 +123,70 @@
     ],
     "memberSince": "2025",
     "credentials": "LCSW"
+  },
+  {
+    "slug": "kimberly-adams",
+    "sample": false,
+    "draft": false,
+    "name": "Kimberly Adams",
+    "initials": "KA",
+    "photo": "/members/kimberly-adams.jpg",
+    "city": "Puerto Vallarta and Los Angeles (remote)",
+    "headline": "Former tech marketer turned alternative medicine marketing strategist and legislative advocate",
+    "roles": [
+      "Founder",
+      "Consultant",
+      "Policy & legal",
+      "Media"
+    ],
+    "focus": [
+      "Ibogaine",
+      "Ketamine",
+      "Psilocybin",
+      "MDMA",
+      "5-MeO-DMT",
+      "LSD",
+      "Marketing & growth",
+      "Policy",
+      "Regulatory",
+      "Fundraising",
+      "Veterans"
+    ],
+    "bio": "Kimberly is a California native, now living internationally, who works with ibogaine practitioners across North, Central and South America. In 2017 she was part of the founding team of Decriminalize Nature in Oakland, then worked with other cities to place the legislation locally. A former tech marketer, she founded LYT Marketing Alchemy and has spent nine years marketing psychedelic medicine and two in longevity. She is passionate about elevating the voices of the people building the knowledge and expertise needed to expand access to alternative health practices and medicines.",
+    "helpWith": "Marketing strategy, advisory, consulting and infrastructure for the psychedelic, alternative mental health and longevity fields.",
+    "lookingFor": "Contributors, funders and partners for fundraising events that advance ibogaine access in the US and internationally.",
+    "lookingForTags": [
+      "Referral partners",
+      "Policy allies"
+    ],
+    "openTo": [
+      "Advising",
+      "Collaborating",
+      "Speaking",
+      "Press and media"
+    ],
+    "website": "https://www.kdadams.com/",
+    "linkedin": "https://www.linkedin.com/in/lytmedia/",
+    "youtube": "",
+    "otherProfile": "https://substack.com/@kdadams",
+    "companies": [
+      {
+        "name": "LYT Marketing Alchemy",
+        "line": "Founder and CEO. Marketing strategy for psychedelic, alternative and longevity medicine.",
+        "website": "https://lytmarketing.co/"
+      }
+    ],
+    "memberSince": "",
+    "credentials": "",
+    "highlights": [
+      {
+        "title": "Beyond the Medicine, a YouTube channel on ibogaine",
+        "type": "Talk or podcast",
+        "link": "",
+        "note": ""
+      }
+    ],
+    "slackOk": true,
+    "visibility": "external"
   }
 ]

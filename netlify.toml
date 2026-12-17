@@ -274,6 +274,24 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/kimberly-adams"
+  to = "/members/kimberly-adams"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/kimberly-adams/*"
+  to = "/members/kimberly-adams/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/kimberly-adams.jpg"
+  to = "/members/kimberly-adams.jpg"
+  status = 200
+  force = true
+
 # Builder Series is public so it can be found in search (Nick, Dec 15).
 [[redirects]]
   from = "https://www.mindshiftcollective.net/builder-series"
@@ -513,6 +531,24 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/members/nick-nowak.jpg"
   to = "/members/nick-nowak.jpg"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/kimberly-adams"
+  to = "/members/kimberly-adams"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/kimberly-adams/*"
+  to = "/members/kimberly-adams/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/kimberly-adams.jpg"
+  to = "/members/kimberly-adams.jpg"
   status = 200
   force = true
 
