@@ -974,13 +974,14 @@ const guidelinesUrl = '/community-guidelines';
     .pills .ds-off span { opacity: .45; cursor: not-allowed; }
     /* Tick groups: compact pills with a plus that turns into a check, so several picks read as normal. */
     .ds-form .pills { gap: 6px; }
-    .ds-form .pills span { min-height: 36px; padding: 6px 12px 6px 10px; gap: 6px; font-size: 14px; border: 1.5px solid #CFCFC6; transition: background .15s, border-color .15s; }
-    .ds-form .pills span::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 999px; background: #EDEEE8; color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1; }
+    .ds-form .pills span { min-height: 36px; padding: 6px 14px; gap: 6px; font-size: 14px; border: 1.5px solid #CFCFC6; transition: background .15s, border-color .15s; }
+    .ds-form .pills input[type="checkbox"] + span { padding-left: 9px; }
+    .ds-form .pills input[type="checkbox"] + span::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 999px; background: #EDEEE8; color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1; }
     .ds-form .pills label:hover span { border-color: var(--maroon, #752A32); }
     .ds-form .pills input:checked + span { background: var(--maroon, #752A32); border-color: var(--maroon, #752A32); color: #fff; }
-    .ds-form .pills input:checked + span::before { content: "✓"; background: rgba(255, 255, 255, .22); color: #fff; font-size: 11px; }
+    .ds-form .pills input[type="checkbox"]:checked + span::before { content: "✓"; background: rgba(255, 255, 255, .22); color: #fff; font-size: 11px; }
     .ds-form fieldset legend + .pills { margin-top: 2px; }
-    @media (max-width: 640px) { .ds-form .pills span { font-size: 13.5px; min-height: 34px; padding: 5px 11px 5px 8px; } }
+    @media (max-width: 640px) { .ds-form .pills span { font-size: 13.5px; min-height: 34px; padding: 5px 12px; } .ds-form .pills input[type="checkbox"] + span { padding-left: 8px; } }
     .ds-other { margin-top: 8px; max-width: 260px; }
     .ds-pubbox { display: flex; flex-direction: column; gap: 2px; }
     .ds-pubnote { margin: 0 0 4px 30px; }
