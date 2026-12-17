@@ -37,7 +37,7 @@ import Base from '../layouts/Base.astro';
       let org = '';
       try { org = JSON.parse(sessionStorage.getItem('msc-company-next') || '{}').organization || ''; } catch {}
       document.getElementById('ty-title').textContent = 'Thank you. Your listing is in for review.';
-      document.getElementById('ty-body').textContent = `Next, list ${org || 'your organization'} on its own short form, so it gets a page of its own. It takes about two minutes, and we have already filled in what you told us.`;
+      document.getElementById('ty-body').textContent = `Next, list ${org || 'your organization'} on its own short form, so it gets a page of its own. It takes about two minutes${org ? ', and we have already filled in what you told us' : ''}.`;
       const btn = document.getElementById('ty-btn') as HTMLAnchorElement;
       btn.href = '/directory/submit/company/?from=listing';
       btn.textContent = 'List my company';
