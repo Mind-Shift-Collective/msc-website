@@ -4,18 +4,29 @@ The "Members of Mind Shift" directory starts from one form, `/directory/submit/`
 (Netlify form `directory-listing`, page `src/pages/directory/submit.astro`).
 One form covers four paths:
 
-- a person, full form (`listing_type=person`, `submission_mode=full`), with an optional company listing;
-- a person, quick link or CV (`submission_mode=quick`), with an optional company listing;
+- a person, full form (`listing_type=person`, `submission_mode=full`);
+- a person, quick link or CV (`submission_mode=quick`);
+- a person's company: "List your organization too?" "Yes, list it next" (`list_company=yes`) no longer adds
+  company fields here. After the personal listing is sent, the thank-you page (`?f=directory&next=company`)
+  offers "List my company", which opens the short company form below, filled in with the organization name,
+  their name, title and email (kept in the tab's sessionStorage as `msc-company-next`, never in the address).
+  So a company gets its own About, links and Looking for, and a personal bio can't end up in a company's About;
 - a company only: new company listings now use the short company form below. `/directory/submit/?type=company`
   and picking "A company only" on a new listing both go there. Updating or removing a company stays on this form;
 - a removal (`request_type=remove`, link `/directory/submit/?request=remove`).
 
 Submissions land in Netlify Forms and the hello@ notification. The subject says
-which path it is, for example "[MSC Directory] New: Listing + company",
+which path it is, for example "[MSC Directory] New: Listing + company to follow",
 "[MSC Directory] New: Company listing", "[MSC Directory] New: Quick company listing (link or deck)", "[MSC Directory] Update: Listing" or
 "[MSC Directory] Removal request". Nothing is published until MSC reviews a
 submission and adds the card to `src/data/members.json` (people) or
 `src/data/companies.json` (organizations).
+
+Backup: every `directory-listing`, `company-listing` and `intro-request` submission is also
+sent by `netlify/functions/submission-created.js` (env var `DIRECTORY_WEBHOOK_URL`) to the
+Apps Script in `docs/apps-script/directory-submissions.gs`, which adds a row, newest on top,
+to the "MSC Directory Submissions" Google Sheet (one tab per form) and saves uploads to Drive.
+Netlify Forms and hello@ stay the working copy; the sheet is the backup.
 
 Shareable links (clean, no tracking): `/directory/submit/`,
 `/directory/submit/company/`, `/directory/submit/?mode=quick`,
@@ -85,9 +96,9 @@ Visibility: **private** means MSC only, never shown on the site.
 | remove_what | enum | remove path | profile, company, both, photo | private |
 | remove_company_name, remove_note, remove_confirm | string, string, "yes" | confirm required | | private |
 | list_company | enum | person paths | yes, no, already | private |
-| title | string (80) | full, company, or quick with a company | | public |
+| title | string (80) | full or company | | public |
 | organization | string (80) | same | or "Independent" | public |
-| organization_description | string (160) | yes if a company is listed | | public |
+| organization_description | string (160) | company only (update path) | | public |
 | company_website | url | yes if a company is listed | | public if in show_links / company_show |
 | company_logo | image file (5 MB) | no | JPG, PNG, WebP, SVG | public only if company_show has Logo |
 | roles[] | enum list, 1 to 3 | yes | Founder, Builder, Clinician, Therapist, Researcher, Funder, Consultant, Educator, Operator, Policy & legal, Pharma & drug development, Media, Other | public |
@@ -120,7 +131,7 @@ Visibility: **private** means MSC only, never shown on the site.
 Every consent box starts unticked. The form shows a plain "How we use your
 information" panel right above them.
 
-### Company listing fields (sent when list_company=yes or listing_type=company)
+### Company listing fields on this form (sent only for listing_type=company, the update path)
 
 | Key | Type | Required | Values | Visibility |
 | --- | --- | --- | --- | --- |

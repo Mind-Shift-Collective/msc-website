@@ -7,16 +7,24 @@
 //   which adds a row and saves any uploaded files to Google Drive.
 // - event-suggestion: the "drop a link" form on /events; same script and sheet.
 // - event-going: "I'm going" on /events; same script, Going tab.
+// - directory-listing, company-listing, intro-request: the script bound to the
+//   "MSC Directory Submissions" sheet, which keeps a backup row of each one
+//   (docs/apps-script/directory-submissions.gs). Netlify's Forms page and the
+//   hello@ email stay the working copy; the sheet is the backup.
 //
 // Environment variables in Netlify (kept out of this public repo):
 //   SHEET_WEBHOOK_URL          = join-request script URL, including ?token=...
 //   EVENT_UPDATES_WEBHOOK_URL  = event-update script URL, including ?token=...
+//   DIRECTORY_WEBHOOK_URL      = directory backup script URL, including ?token=...
 
 const TARGETS = {
   'join-request': 'SHEET_WEBHOOK_URL',
   'event-update': 'EVENT_UPDATES_WEBHOOK_URL',
   'event-suggestion': 'EVENT_UPDATES_WEBHOOK_URL',
   'event-going': 'EVENT_UPDATES_WEBHOOK_URL',
+  'directory-listing': 'DIRECTORY_WEBHOOK_URL',
+  'company-listing': 'DIRECTORY_WEBHOOK_URL',
+  'intro-request': 'DIRECTORY_WEBHOOK_URL',
 };
 
 export const handler = async (event) => {
