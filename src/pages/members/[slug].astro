@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import IntroRequestForm from '../../components/IntroRequestForm.astro';
 import YouTube from '../../components/YouTube.astro';
 import members from '../../data/members.json';
+import { companies as companyPages } from '../../lib/companies.js';
 
 export function getStaticPaths() {
   // Internal listings (members only) get no public profile page.
@@ -11,6 +12,9 @@ export function getStaticPaths() {
 const { m } = Astro.props;
 const roleLabels = m.roles.map((r) => (r === 'Other' ? m.otherRole : r));
 const company = m.companies[0];
+// The company's own page in the MSC directory, when it has one (matched by name).
+const normName = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+const companyPage = company ? companyPages.find((c) => !c.sample && normName(c.name) === normName(company.name)) : null;
 // Same accent as the member's directory card (from the first role).
 const r0 = (m.roles?.[0] || '').toLowerCase();
 const accent = r0.includes('founder') || r0 === 'builder' || r0 === 'educator' ? '#FF4930'
@@ -113,7 +117,12 @@ const schema = {
                 <h3 style="font-family:var(--sans);font-size:20px;font-weight:600;">{company.name}</h3>
                 <p style="font-size:15px;color:var(--ink-2);">{company.line}</p>
               </div>
-              {company.website && <a class="btn ghost" href={company.website} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="company" data-umami-event-member={m.slug}>Company website</a>}
+              {companyPage
+                ? <div class="stack" style="gap:8px;align-items:flex-start;">
+                    <a class="btn ghost" href={`/directory/companies/${companyPage.slug}/`} data-umami-event="Member link" data-umami-event-link="company-page" data-umami-event-member={m.slug}>Company page</a>
+                    {company.website && <a href={company.website} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="company" data-umami-event-member={m.slug} style="font-size:14px;font-weight:500;">Their website <span aria-hidden="true">↗</span></a>}
+                  </div>
+                : company.website && <a class="btn ghost" href={company.website} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="company" data-umami-event-member={m.slug}>Company website</a>}
             </div>
           </div>
         )}
@@ -153,9 +162,9 @@ const schema = {
           </div>
         </div>
         <p class="muted" style="margin:0;font-size:14px;">{first}? <a href={`/members/${m.slug}/kit/`} data-umami-event="Member kit open" data-umami-event-member={m.slug}>Get your member kit</a>: banner, email signature, video background and event QR code.</p>
-        <div class="card dark" style="padding:28px;border:0;">
+        <div class="card" style="padding:28px;border:0;">
           <span style="font-family:var(--serif);font-size:22px;">{m.memberSince ? `Member since ${m.memberSince}` : 'Member of the collective'}</span>
-          <p style="font-size:15px;">Referred by a member. Reviewed by the collective.</p>
+          <p style="font-size:15px;color:var(--ink-2);margin:0;">Referred by a member. Reviewed by the collective.</p>
         </div>
       </aside>
     </div>

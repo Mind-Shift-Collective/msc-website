@@ -203,6 +203,16 @@ const sample = '/directory/companies/threshold-health/';
       (document.getElementById('co-subject') as HTMLInputElement).value = `[MSC Directory] Company listing: ${name}`;
       try { (window as any).umami?.track('Company form sent', { items: [...form.querySelectorAll<HTMLInputElement>('.co-inc input:checked')].length }); } catch {}
     });
+    // Coming from the personal listing ("Yes, list it next"): start with what they already told us.
+    // Kept in this tab's sessionStorage only, never in the address bar.
+    try {
+      const prev = JSON.parse(sessionStorage.getItem('msc-company-next') || 'null');
+      if (prev) {
+        const fill = (id: string, v: string) => { const f = document.getElementById(id) as HTMLInputElement | null; if (f && !f.value && v && v !== 'Independent') f.value = v; };
+        fill('co-name', prev.organization); fill('co-you', prev.name); fill('co-title', prev.title); fill('co-email', prev.email);
+      }
+    } catch {}
+    form.addEventListener('submit', (e) => { if (!e.defaultPrevented) { try { sessionStorage.removeItem('msc-company-next'); } catch {} } });
     sync();
   </script>
 

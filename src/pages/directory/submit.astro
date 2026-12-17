@@ -193,13 +193,14 @@ const guidelinesUrl = '/community-guidelines';
         <fieldset data-show="full quick" class="ds-colq">
           <legend>List your organization too? <b aria-hidden="true">*</b></legend>
           <div class="pills">
-            <label><input type="radio" name="list_company" value="yes" required /><span>Yes, list it</span></label>
+            <label><input type="radio" name="list_company" value="yes" required /><span>Yes, list it next</span></label>
             <label><input type="radio" name="list_company" value="no" /><span>No, just me</span></label>
             <label><input type="radio" name="list_company" value="already" /><span>It's already listed</span></label>
           </div>
         </fieldset>
         <p class="ds-hint ds-justme" id="d-justme" hidden>Just your title and where you work. They show on your card.</p>
-        <div class="row" data-show="full company quick+colist">
+        <p class="ds-hint ds-justme" id="d-conext" hidden>After you send your listing, a short company form opens, so your organization gets its own page, with its own About, links and Looking for.</p>
+        <div class="row" data-show="full company">
           <div class="field"><label for="d-title"><span class="ds-t" data-person="Title" data-company="Your title there">Title</span> <b aria-hidden="true">*</b></label><input id="d-title" name="title" type="text" required autocomplete="organization-title" maxlength="80" placeholder="e.g. Co-founder, or Clinical lead" /></div>
           <div class="field"><label for="d-org"><span class="ds-t" data-person="Organization" data-company="Organization name">Organization</span> <b aria-hidden="true">*</b> <small class="ds-t" data-person='(or "Independent")' data-company="(as it should appear)">(or "Independent")</small></label><input id="d-org" name="organization" type="text" required autocomplete="organization" maxlength="80" /></div>
         </div>
@@ -491,7 +492,9 @@ const guidelinesUrl = '/community-guidelines';
       const req = radio('request_type');
       const mode = req === 'remove' ? 'remove' : radio('listing_type') === 'company' ? 'company' : radio('submission_mode') === 'quick' ? 'quick' : 'full';
       s.add(mode);
-      if (mode === 'company' || ((mode === 'full' || mode === 'quick') && radio('list_company') === 'yes')) s.add('colist');
+      // A person's company is listed on its own short form after this one (see the submit handler),
+      // so a personal bio never ends up in a company's About. colist is only for a company-only listing.
+      if (mode === 'company') s.add('colist');
       if (mode === 'company') s.add(radio('submission_mode') === 'quick' ? 'coquick' : 'cofull');
       return s;
     };
@@ -517,6 +520,8 @@ const guidelinesUrl = '/community-guidelines';
       // "No, just me" or "It's already listed": only the title and organization stay, with a short note.
       const lc = radio('list_company');
       $('d-justme').hidden = !((mode === 'full' || mode === 'quick') && (lc === 'no' || lc === 'already'));
+      const coNext = (mode === 'full' || mode === 'quick') && lc === 'yes';
+      $('d-conext').hidden = !coNext;
       // The live preview shows the person card (full form) and the company card (when a company is listed).
       const anyCard = mode === 'full' || s.has('colist');
       document.querySelector('.ds-side')?.classList.toggle('no-preview', !anyCard);
@@ -531,10 +536,10 @@ const guidelinesUrl = '/community-guidelines';
       // Email subject for hello@, the button and the thank-you page.
       const what = mode === 'remove' ? 'Removal request' : co ? (s.has('coquick') ? 'Quick company listing (link or deck)' : 'Company listing') : mode === 'quick' ? 'Quick submission (link or CV)' : 'Listing';
       const prefix = mode === 'remove' ? '' : req === 'update' ? 'Update: ' : 'New: ';
-      $('ds-subject').value = `[MSC Directory] ${prefix}${what}${s.has('colist') && !co ? ' + company' : ''}`;
+      $('ds-subject').value = `[MSC Directory] ${prefix}${what}${coNext ? ' + company to follow' : ''}`;
       ($('d-submit') as unknown as HTMLButtonElement).textContent = mode === 'remove' ? 'Send removal request' : mode === 'quick' || s.has('coquick') ? 'Send my details' : co ? 'Send for review' : 'Send for review';
       $('d-after').textContent = mode === 'remove' ? 'We confirm by email and take it down within 10 business days.' : 'Reviewed by hand, usually within a week. We email you when it goes live.';
-      form.action = `/thank-you?f=${mode === 'remove' ? 'directory-remove' : co ? 'directory-company' : 'directory'}`;
+      form.action = `/thank-you?f=${mode === 'remove' ? 'directory-remove' : co ? 'directory-company' : 'directory'}${coNext ? '&next=company' : ''}`;
       // Re-apply the pick limits and the matching choice.
       document.querySelectorAll<HTMLElement>('[data-limit]').forEach((g) => g.dispatchEvent(new Event('change')));
       syncMatch();
@@ -957,7 +962,19 @@ const guidelinesUrl = '/community-guidelines';
       // Enter in a field moves to the next stage, so nothing is sent early.
       if (form.classList.contains('js-steps') && curStep !== vis[vis.length - 1]) { ev.preventDefault(); nextStep(); return; }
       const bad = problems();
-      if (!bad.length) return;
+      if (!bad.length) {
+        // "Yes, list it next": keep the organization name, website, your name and title in this tab only
+        // (sessionStorage, never the address bar), so the company form can start filled in.
+        if (radio('list_company') === 'yes' && !$('d-conext').hidden) {
+          try {
+            const val = (id: string) => (($(id) as HTMLInputElement).value || '').trim();
+            sessionStorage.setItem('msc-company-next', JSON.stringify({
+              organization: val('d-org'), title: val('d-title'), name: `${val('d-first')} ${val('d-last')}`.trim(), email: val('d-email'),
+            }));
+          } catch {}
+        }
+        return;
+      }
       ev.preventDefault();
       const at = steps.find((st) => st.contains(bad[0].el));
       if (at && at !== curStep) go(at, false);
