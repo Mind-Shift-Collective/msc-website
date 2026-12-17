@@ -109,7 +109,7 @@ const accentFor = (m) => {
         <div class="dfset" data-for={f.view} hidden={f.view !== 'people'}>
           <DirFilterRow view={f.view} groups={f.groups.filter((g) => !g.more)} cls="main" />
           {f.groups.some((g) => g.more) && (
-            <button type="button" class="dmore" aria-expanded="false" aria-controls={`more-${f.view}`} data-umami-event="Directory more filters" data-umami-event-view={f.view}>More filters <span class="dmore-n" hidden></span></button>
+            <button type="button" class="dmore" aria-expanded="false" aria-controls={`more-${f.view}`} data-umami-event="Directory more filters" data-umami-event-view={f.view}><svg class="dmore-ic" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h9M16 5h1M3 10h3M10 10h7M3 15h7M14 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="14" cy="5" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="8" cy="10" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="15" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg><span class="dmore-t">More filters</span><span class="dmore-hint">{f.groups.filter((g) => g.more).map((g) => g.label).join(', ')}</span><span class="dmore-n" hidden></span></button>
           )}
           {f.groups.some((g) => g.more) && (
             <div id={`more-${f.view}`} class="dfmore" hidden><DirFilterRow view={f.view} groups={f.groups.filter((g) => g.more)} cls="extra" /></div>
@@ -472,11 +472,16 @@ const accentFor = (m) => {
     .dfilters { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; max-width: min(100%, calc(var(--cols, 3) * 240px)); }
     .dfset { display: flex; flex-direction: column; gap: 10px; }
     .dfset[hidden], .dfmore[hidden] { display: none; }
-    .dmore { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 2px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--forest); cursor: pointer; }
-    .dmore::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
+    .dmore { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--forest); border-radius: 999px; background: #EAEBE4; font: inherit; font-size: 15px; font-weight: 600; color: var(--forest); cursor: pointer; transition: background .15s ease, color .15s ease; }
+    .dmore:hover, .dmore[aria-expanded="true"] { background: var(--forest); color: #fff; }
+    .dmore-ic { flex: none; }
+    .dmore-hint { font-weight: 400; color: #6B6767; }
+    .dmore-hint::before { content: "\00B7"; margin-right: 8px; }
+    .dmore:hover .dmore-hint, .dmore[aria-expanded="true"] .dmore-hint { color: rgba(255,255,255,.8); }
+    .dmore::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
     .dmore[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
     .dmore:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
-    .dmore-n { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--forest); color: #fff; font-size: 12px; text-align: center; }
+    .dmore-n { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: #FF4930; color: #fff; font-size: 12px; text-align: center; }
     .dmore-n[hidden] { display: none; }
     .dfilter { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .dfilter-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
