@@ -257,17 +257,58 @@ function first_(name) { return String(name || '').trim().split(/\s+/)[0] || 'the
 
 // Every intro email goes from this account, as "Mind Shift Collective", with hello@ copied and as reply-to.
 // In test mode everything goes to TEST_EMAIL instead, with a line saying who it was meant for.
+// body is plain text, or a message from msg_() (plain text plus an HTML version with buttons).
 function send_(mode, to, subject, body) {
   if (mode === 'off') return false;
+  var m = typeof body === 'string' ? { text: body, html: '' } : body;
   var opts = { name: 'Mind Shift Collective', replyTo: HELLO };
   if (mode === 'test') {
     var test = PropertiesService.getScriptProperties().getProperty('TEST_EMAIL');
-    MailApp.sendEmail(test, '[TEST] ' + subject, body + '\n\n(Test mode. Meant for: ' + to.join(', ') + ', copy to ' + HELLO + '.)', opts);
+    var meant = '(Test mode. Meant for: ' + to.join(', ') + ', copy to ' + HELLO + '.)';
+    if (m.html) opts.htmlBody = m.html.replace('<!--foot-->', '<p style="margin:16px 0 0;color:#6b6b6b;font-size:13px;">' + esc_(meant) + '</p>');
+    MailApp.sendEmail(test, '[TEST] ' + subject, m.text + '\n\n' + meant, opts);
     return true;
   }
   opts.cc = HELLO;
-  MailApp.sendEmail(to.join(','), subject, body, opts);
+  if (m.html) opts.htmlBody = m.html.replace('<!--foot-->', '');
+  MailApp.sendEmail(to.join(','), subject, m.text, opts);
   return true;
+}
+
+// Email layout. Parts are plain strings (paragraphs), { quote: text } or { buttons: [{ label, url, plain }] }.
+// Builds the plain text (kept for email apps that show no formatting) and a simple HTML version
+// where every link is a button and the long address stays hidden.
+var MAROON = '#752A32', INK = '#231F20';
+
+function esc_(t) {
+  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function button_(b, i) {
+  var solid = i === 0;
+  return '<a href="' + esc_(b.url) + '" style="display:inline-block;margin:0 8px 8px 0;padding:12px 22px;border-radius:999px;' +
+    'font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;' +
+    (solid ? 'background:' + MAROON + ';color:#ffffff;border:2px solid ' + MAROON + ';' : 'background:#ffffff;color:' + MAROON + ';border:2px solid ' + MAROON + ';') +
+    '">' + esc_(b.label) + '</a>';
+}
+
+function msg_(parts) {
+  var text = [], html = [];
+  parts.forEach(function (p) {
+    if (typeof p === 'string') {
+      text.push(p);
+      html.push('<p style="margin:0 0 16px;">' + esc_(p).replace(/\n/g, '<br>') + '</p>');
+    } else if (p.quote != null) {
+      text.push('"' + p.quote + '"');
+      html.push('<p style="margin:0 0 16px;padding:12px 16px;border-left:3px solid ' + MAROON + ';background:#f4f4ef;">' + esc_(p.quote).replace(/\n/g, '<br>') + '</p>');
+    } else if (p.buttons) {
+      text.push(p.buttons.map(function (b) { return (b.plain || b.label) + ': ' + b.url; }).join('\n'));
+      html.push('<p style="margin:8px 0 16px;">' + p.buttons.map(button_).join('') + '</p>');
+    }
+  });
+  var htmlBody = '<div style="max-width:560px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:' + INK + ';">' +
+    html.join('') + '<!--foot--></div>';
+  return { text: text.join('\n\n'), html: htmlBody };
 }
 
 function introRow_(id) {
@@ -330,18 +371,23 @@ function introStart_(sub) {
 }
 
 function askReceiver_(x, reminder) {
-  var v = x.v, link = function (a) { return v['Site'] + '/directory/intro/?id=' + encodeURIComponent(v['Intro ID']) + '&k=' + v['Key'] + '&a=' + a; };
+  var v = x.v;
   var subject = (reminder ? 'Reminder: ' : '') + v['Requester'] + ' would like an introduction';
-  var body = 'Hi ' + first_(v['Receiver']) + ',\n\n' +
-    v['Requester'] + ' found you in the Mind Shift Collective directory and asked for an introduction. Here is their note:\n\n' +
-    '"' + v['Note'] + '"\n\n' +
-    'Would you like us to introduce you?\n\n' +
-    'Yes, introduce us: ' + link('yes') + '\n' +
-    'No, thanks: ' + link('no') + '\n\n' +
+  send_(modeFor_(v['Emails']), [v['Receiver email']], subject, askNote_(v));
+}
+
+function askNote_(v) {
+  var link = function (a) { return v['Site'] + '/directory/intro/?id=' + encodeURIComponent(v['Intro ID']) + '&k=' + v['Key'] + '&a=' + a; };
+  return msg_([
+    'Hi ' + first_(v['Receiver']) + ',',
+    v['Requester'] + ' found you in the Mind Shift Collective directory and asked for an introduction. Here is their note:',
+    { quote: v['Note'] },
+    'Would you like us to introduce you?',
+    { buttons: [{ label: 'Yes, introduce us', url: link('yes') }, { label: 'No, thanks', url: link('no') }] },
     'If you say yes, we will send one email to you both. Your email address stays private until then. ' +
-    'If you say no, we will let ' + first_(v['Requester']) + ' know kindly, without giving a reason.\n\n' +
-    'Mind Shift Collective';
-  send_(modeFor_(v['Emails']), [v['Receiver email']], subject, body);
+      'If you say no, we will let ' + first_(v['Requester']) + ' know kindly, without giving a reason.',
+    'Mind Shift Collective'
+  ]);
 }
 
 // Yes or No from /directory/intro/ (through the intro-respond Netlify function).
@@ -358,13 +404,7 @@ function introRespond_(sub) {
     var mode = modeFor_(v['Emails']);
     if (answer === 'yes') {
       setCells_(x, { 'Status': 'Accepted', 'Answered': new Date() });
-      send_(mode, [v['Requester email'], v['Receiver email']], 'Introduction: ' + v['Requester'] + ' and ' + v['Receiver'],
-        'Hi ' + first_(v['Requester']) + ' and ' + first_(v['Receiver']) + ',\n\n' +
-        first_(v['Receiver']) + ' said yes, so here is the introduction.\n\n' +
-        first_(v['Requester']) + ', you wrote:\n"' + v['Note'] + '"\n\n' +
-        (v['Receiver key'] && String(v['Receiver key']).indexOf('company:') !== 0 ? first_(v['Receiver']) + "'s directory profile: " + v['Site'] + '/members/' + v['Receiver key'] + '/\n\n' : '') +
-        'We will leave it to you two from here. A short reply within a day or two keeps things moving. Reply all if you would like us in the loop.\n\n' +
-        'Mind Shift Collective');
+      send_(mode, [v['Requester email'], v['Receiver email']], 'Introduction: ' + v['Requester'] + ' and ' + v['Receiver'], introNote_(v));
     } else {
       setCells_(x, { 'Status': 'Declined', 'Answered': new Date() });
       send_(mode, [v['Requester email']], 'About your introduction request', declineNote_(v));
@@ -375,12 +415,29 @@ function introRespond_(sub) {
   }
 }
 
+function introNote_(v) {
+  var person = v['Receiver key'] && String(v['Receiver key']).indexOf('company:') !== 0;
+  var parts = [
+    'Hi ' + first_(v['Requester']) + ' and ' + first_(v['Receiver']) + ',',
+    first_(v['Receiver']) + ' said yes, so here is the introduction.',
+    first_(v['Requester']) + ', you wrote:',
+    { quote: v['Note'] }
+  ];
+  if (person) parts.push({ buttons: [{ label: 'See ' + first_(v['Receiver']) + "'s profile", plain: first_(v['Receiver']) + "'s directory profile", url: v['Site'] + '/members/' + v['Receiver key'] + '/' }] });
+  parts.push('We will leave it to you two from here. A short reply within a day or two keeps things moving. Reply all if you would like us in the loop.');
+  parts.push('Mind Shift Collective');
+  return msg_(parts);
+}
+
 function declineNote_(v) {
-  return 'Hi ' + first_(v['Requester']) + ',\n\n' +
+  return msg_([
+    'Hi ' + first_(v['Requester']) + ',',
     'Thank you for asking for an introduction to ' + v['Receiver'] + '. It will not go ahead this time. ' +
-    'That is usually about timing, and it is not a judgment of your request.\n\n' +
-    'You are welcome to look through the directory for other members: ' + v['Site'] + '/directory/\n\n' +
-    'Mind Shift Collective';
+      'That is usually about timing, and it is not a judgment of your request.',
+    'You are welcome to look through the directory for other members.',
+    { buttons: [{ label: 'Browse the directory', plain: 'The directory', url: v['Site'] + '/directory/' }] },
+    'Mind Shift Collective'
+  ]);
 }
 
 // Daily: one reminder after REMIND_DAYS, then No reply after CLOSE_DAYS.
@@ -413,4 +470,18 @@ function askAgain(id) {
   var mode = introMode_();
   setCells_(x, { 'Status': mode === 'off' ? 'Logged (emails off)' : 'Requested', 'Receiver': c.name || x.v['Receiver'], 'Receiver email': c.email, 'Emails': mode, 'Requested': new Date() });
   if (mode !== 'off') askReceiver_(introRow_(id), false);
+}
+
+// From the editor: sends one sample of each intro email to TEST_EMAIL only, whatever INTRO_EMAILS says.
+// The sample buttons point to an intro that does not exist, so pressing them changes nothing.
+function previewIntroEmails() {
+  var v = {
+    'Intro ID': 'PREVIEW', 'Key': 'preview', 'Site': SITE, 'Emails': 'test',
+    'Requester': 'Sample Requester', 'Requester email': 'requester@example.com',
+    'Receiver': 'Nick Nowak', 'Receiver key': 'nick-nowak', 'Receiver email': 'member@example.com',
+    'Note': 'Sample note: I run a clinic in Denver and would love to compare notes on payer contracts.'
+  };
+  send_('test', [v['Receiver email']], 'Preview 1 of 3: ' + v['Requester'] + ' would like an introduction', askNote_(v));
+  send_('test', [v['Requester email'], v['Receiver email']], 'Preview 2 of 3: Introduction: ' + v['Requester'] + ' and ' + v['Receiver'], introNote_(v));
+  send_('test', [v['Requester email']], 'Preview 3 of 3: About your introduction request', declineNote_(v));
 }
