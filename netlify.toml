@@ -305,6 +305,24 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/l-goodbread"
+  to = "/members/l-goodbread"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/l-goodbread/*"
+  to = "/members/l-goodbread/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/l-goodbread.jpg"
+  to = "/members/l-goodbread.jpg"
+  status = 200
+  force = true
+
 # Builder Series is public so it can be found in search (Nick, Dec 15).
 [[redirects]]
   from = "https://www.mindshiftcollective.net/builder-series"
@@ -588,6 +606,24 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/members/kimberly-adams.jpg"
   to = "/members/kimberly-adams.jpg"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/l-goodbread"
+  to = "/members/l-goodbread"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/l-goodbread/*"
+  to = "/members/l-goodbread/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/l-goodbread.jpg"
+  to = "/members/l-goodbread.jpg"
   status = 200
   force = true
 
