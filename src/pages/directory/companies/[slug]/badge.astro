@@ -20,7 +20,7 @@ const params = new URLSearchParams({ utm_source: 'badge', utm_medium: 'referral'
 const LINK = `${SITE}/directory/companies/${c.slug}/?${params}`;
 const code = (s) => `<a href="${LINK}" title="${ALT}"><img src="${IMG[s]}" alt="${ALT}" width="240" height="80" style="border:0;"></a>`;
 ---
-<Base title={`Badge for ${c.name}`} current="/directory" description={`Add the Mind Shift Collective member badge to ${c.name}'s website. One line of code, linked to its directory page.`}>
+<Base slimFooter title={`Badge for ${c.name}`} current="/directory" description={`Add the Mind Shift Collective member badge to ${c.name}'s website. One line of code, linked to its directory page.`}>
   {c.sample && <div class="notice">Sample listing: this is the badge page every listed company gets.</div>}
   <section class="has-sun" style="padding-top:40px;padding-bottom:64px;">
     <Sunburst side="right" size="min(820px, 70vw)" top="320px" />
