@@ -52,7 +52,7 @@ const sample = '/directory/companies/threshold-health/';
         <div class="co-items">
           <div class="co-item">
             <label class="co-inc"><input type="checkbox" name="include[]" value="Website" checked /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Website</b><small>A button to your site.</small></span><span class="co-tag">Include</span></label>
-            <div class="co-f"><label class="sr" for="co-site">Website address</label><input id="co-site" name="company_website" type="url" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://yourcompany.com" data-req /></div>
+            <div class="co-f"><label class="sr" for="co-site">Website address</label><input id="co-site" name="company_website" type="text" inputmode="url" data-url autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourcompany.com" data-req /></div>
           </div>
 
           <div class="co-item">
@@ -96,14 +96,14 @@ const sample = '/directory/companies/threshold-health/';
 
           <div class="co-item">
             <label class="co-inc"><input type="checkbox" name="include[]" value="Video" /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Video</b><small>Plays on your page.</small></span><span class="co-tag">Include</span></label>
-            <div class="co-f"><label class="sr" for="co-video">Video link</label><input id="co-video" name="company_video" type="url" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="YouTube or Vimeo link" data-req /><small class="ds-hint">No video online yet? Leave this ticked with the box empty and we'll reply with a link to send us one. We can post it unlisted on the MSC YouTube channel.</small></div>
+            <div class="co-f"><label class="sr" for="co-video">Video link</label><input id="co-video" name="company_video" type="text" inputmode="url" data-url autocapitalize="off" spellcheck="false" maxlength="300" placeholder="YouTube or Vimeo link" data-req /><small class="ds-hint">No video online yet? Leave this ticked with the box empty and we'll reply with a link to send us one. We can post it unlisted on the MSC YouTube channel.</small></div>
           </div>
 
           <div class="co-item">
             <label class="co-inc"><input type="checkbox" name="include[]" value="Pitch deck" /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Pitch deck</b><small>A download button on your page.</small></span><span class="co-tag">Include</span></label>
             <div class="co-f">
               <label class="sr" for="co-deck">Pitch deck file</label><input id="co-deck" name="company_deck" type="file" accept=".pdf,application/pdf" data-maxmb="5" /><small class="ds-hint">PDF under 5 MB. Anyone who visits your page can download it.</small>
-              <label for="co-decklink">Or a link to it <small>(optional)</small></label><input id="co-decklink" name="company_deck_link" type="url" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="e.g. a DocSend or Google Drive link" />
+              <label for="co-decklink">Or a link to it <small>(optional)</small></label><input id="co-decklink" name="company_deck_link" type="text" inputmode="url" data-url autocapitalize="off" spellcheck="false" maxlength="300" placeholder="e.g. a DocSend or Google Drive link" />
             </div>
           </div>
 
@@ -196,6 +196,8 @@ const sample = '/directory/companies/threshold-health/';
         showErr("Pick at least one thing you're looking for, or untick that item.");
         return;
       }
+      // Links typed without https:// still work.
+      form.querySelectorAll<HTMLInputElement>('input[data-url]').forEach((f) => { const v = f.value.trim(); if (v && !/^https?:\/\//i.test(v)) f.value = `https://${v}`; });
       (document.getElementById('co-date') as HTMLInputElement).value = new Date().toISOString().slice(0, 10);
       const name = (document.getElementById('co-name') as HTMLInputElement).value.trim();
       (document.getElementById('co-subject') as HTMLInputElement).value = `[MSC Directory] Company listing: ${name}`;
