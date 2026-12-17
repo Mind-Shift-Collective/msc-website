@@ -5,6 +5,9 @@ import IntroRequestForm from '../components/IntroRequestForm.astro';
 import allMembers from '../data/members.json';
 import { roles, modalities, expertise } from '../lib/directory-options.js';
 import { companies, companyLine, monogram } from '../lib/companies.js';
+import { flipCardHTML, weeklyPick } from '../scripts/flip-card.js';
+import cotwData from '../data/card-of-the-week.json';
+import '../styles/flip-card.css';
 
 // Internal listings (members only) never appear on the public directory.
 const members = allMembers.filter((m) => m.visibility !== 'internal');
@@ -27,6 +30,14 @@ const groups = [
   { key: 'expertise', label: 'Expertise', opts: expertiseOpts, count: countBy(expOf) },
 ].filter((g) => g.opts.length > 0);
 
+// Card of the week and Surprise me draw only from approved, public cards (no drafts).
+const roleNames = (m) => (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filter(Boolean);
+const deckMembers = members.filter((m) => !m.draft).map((m) => ({ slug: m.slug, name: m.name, credentials: m.credentials || '', city: m.city || '', roles: roleNames(m), openTo: m.openTo || [], headline: m.headline || '' }));
+const STYLE_FILES = ['card.png', 'card-baseball.png', 'card-backstage.png', 'card-whimsy.png', 'card-rx.png'];
+const weekPicks = cotwData.picks || {};
+const weekly = weeklyPick(deckMembers, Date.now(), weekPicks);
+const weeklyCard = (d) => flipCardHTML({ ...d, img: `/members/${d.slug}/card.png`, from: 'card-of-the-week', eager: true });
+
 // One accent color per card, from the member's first role, so the grid reads at a glance.
 const accentFor = (m) => {
   const r = (m.roles?.[0] || '').toLowerCase();
@@ -37,6 +48,14 @@ const accentFor = (m) => {
 };
 ---
 <Base title="Member directory" current="/directory" description="Meet the members of Mind Shift Collective: founders, clinicians, researchers, funders and builders in mental health and psychedelic medicine.">
+  <Fragment slot="head">
+    <meta property="og:image" content="https://www.mindshiftcollective.net/directory/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Members of Mind Shift Collective" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://www.mindshiftcollective.net/directory/og.png" />
+  </Fragment>
   <section class="has-sun" style="padding-top:64px;padding-bottom:24px;">
     <Sunburst />
     <div class="wrap stack">
@@ -90,6 +109,21 @@ const accentFor = (m) => {
     <div class="wrap">
       <p id="empty" class="card hidden" style="text-align:center;">No members match those filters yet.</p>
       <div id="view-people" role="tabpanel" aria-labelledby="tab-people">
+      {weekly && (
+        <div class="cotw" data-cotw>
+          <div class="cotw-card" data-cotw-card set:html={weeklyCard(weekly)} />
+          <div class="cotw-text">
+            <p class="eyebrow" style="color:var(--orange, #FF4930);">Card of the week</p>
+            <h2 class="cotw-name" data-cotw-name>{weekly.name}</h2>
+            <p class="cotw-head" data-cotw-head>{weekly.headline}</p>
+            <div class="cotw-acts">
+              <a class="btn" data-cotw-link href={`/members/${weekly.slug}/`} data-umami-event="Card of the week open" data-umami-event-member={weekly.slug}>View profile</a>
+              <button type="button" class="btn ghost" data-surprise data-umami-event="Directory surprise">Surprise me</button>
+            </div>
+            <p class="muted" style="font-size:13px;margin:0;">A new member each Monday. Tap the card to flip it.</p>
+          </div>
+        </div>
+      )}
       <div class="grid" id="cards">
         {members.map((m, i) => (
           <article class="card mcard" style={`--acc:${accentFor(m)};--i:${i}`}
@@ -170,9 +204,78 @@ const accentFor = (m) => {
     </div>
   </section>
 
+  <dialog class="surprise" aria-labelledby="sp-title">
+    <p id="sp-title" class="eyebrow" style="text-align:center;margin:0;color:#E0E2D8;">Surprise me</p>
+    <div class="sp-stage" data-sp-stage>
+      <div class="sp-shuffle" data-sp-shuffle aria-hidden="true"><img alt="" /><img alt="" /><img alt="" /></div>
+      <div class="sp-card" data-sp-card></div>
+    </div>
+    <p class="sp-name" data-sp-name aria-live="polite"></p>
+    <div class="sp-acts">
+      <a class="btn" data-sp-link href="/directory/" data-umami-event="Directory surprise open">View profile</a>
+      <button type="button" class="btn ghost sp-again" data-sp-again data-umami-event="Directory surprise again">Draw again</button>
+    </div>
+    <form method="dialog" style="display:flex;justify-content:center;"><button class="sp-close">Close</button></form>
+  </dialog>
+  <script type="application/json" id="deck-data" set:html={JSON.stringify({ members: deckMembers, styles: STYLE_FILES, picks: weekPicks })} />
+
   <IntroRequestForm />
   <script is:inline defer src="/presenter-series/intro-form.js"></script>
   <script>
+    import { flipCardHTML, weeklyPick, initFlips } from '../scripts/flip-card.js';
+    initFlips();
+    const deckData = JSON.parse(document.getElementById('deck-data')?.textContent || '{"members":[],"styles":[]}');
+    const pool = deckData.members;
+    // Card of the week: the page is built ahead of time, so recheck the week in the browser and swap if it moved on.
+    const cotw = document.querySelector('[data-cotw]');
+    if (cotw) {
+      const pick = weeklyPick(pool, Date.now(), deckData.picks || {});
+      if (pick && pick.slug !== cotw.querySelector('[data-fc]')?.dataset.member) {
+        cotw.querySelector('[data-cotw-card]').innerHTML = flipCardHTML({ ...pick, img: `/members/${pick.slug}/card.png`, from: 'card-of-the-week', eager: true });
+        cotw.querySelector('[data-cotw-name]').textContent = pick.name;
+        cotw.querySelector('[data-cotw-head]').textContent = pick.headline;
+        const a = cotw.querySelector('[data-cotw-link]');
+        a.href = `/members/${pick.slug}/`;
+        a.dataset.umamiEventMember = pick.slug;
+      }
+    }
+    // Surprise me: shuffle through a few cards, then deal a random member (never the same one twice in a row).
+    const sp = document.querySelector('dialog.surprise');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rnd = (n) => Math.floor(Math.random() * n);
+    let last = null, timer;
+    function draw() {
+      if (!sp || !pool.length) return;
+      const choices = pool.length > 1 ? pool.filter((p) => p.slug !== last) : pool;
+      const pick = choices[rnd(choices.length)];
+      last = pick.slug;
+      const style = deckData.styles[rnd(deckData.styles.length)];
+      const stage = sp.querySelector('[data-sp-stage]');
+      const holder = sp.querySelector('[data-sp-card]');
+      const name = sp.querySelector('[data-sp-name]');
+      const link = sp.querySelector('[data-sp-link]');
+      holder.innerHTML = flipCardHTML({ ...pick, img: `/members/${pick.slug}/${style}`, from: 'surprise', eager: true });
+      name.textContent = '';
+      link.href = `/members/${pick.slug}/`;
+      link.dataset.umamiEventMember = pick.slug;
+      const shuffleImgs = [...sp.querySelectorAll('[data-sp-shuffle] img')];
+      const reveal = () => { stage.classList.remove('is-shuffling'); stage.classList.add('is-dealt'); name.textContent = pick.name; };
+      stage.classList.remove('is-dealt');
+      if (reduce) return reveal();
+      // Flash through other members' cards in other styles while the shuffle plays.
+      let k = 0;
+      clearInterval(timer);
+      stage.classList.add('is-shuffling');
+      timer = setInterval(() => {
+        shuffleImgs.forEach((im, i) => { const p = pool[(k + i) % pool.length]; im.src = `/members/${p.slug}/${deckData.styles[(k + i * 2) % deckData.styles.length]}`; });
+        k++;
+      }, 140);
+      setTimeout(() => { clearInterval(timer); reveal(); }, 1100);
+    }
+    document.querySelectorAll('[data-surprise]').forEach((b) => b.addEventListener('click', () => { sp?.showModal(); draw(); }));
+    sp?.querySelector('[data-sp-again]')?.addEventListener('click', draw);
+    sp?.addEventListener('click', (e) => { if (e.target === sp) sp.close(); });
+
     const state = { role: new Set(), modality: new Set(), expertise: new Set(), q: '', view: 'people' };
     const anyIn = (set, vals) => set.size === 0 || vals.some((v) => set.has(v));
     const noFilters = () => !state.role.size && !state.modality.size && !state.expertise.size;
@@ -207,6 +310,7 @@ const accentFor = (m) => {
         if (ok) n++;
       }
       count.textContent = n === 1 ? '1 member' : `${n} members`;
+      if (cotw) cotw.hidden = !(noFilters() && !state.q);
       document.getElementById('clear').classList.toggle('hidden', noFilters() && !state.q);
       empty.classList.toggle('hidden', n !== 0);
     }
@@ -322,6 +426,39 @@ const accentFor = (m) => {
     .msel-n { font-size: 12px; color: var(--muted, #6B6767); }
     .msel-clear { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; font-size: 14px; color: var(--forest); text-decoration: underline; cursor: pointer; text-align: left; }
     @media (max-width: 420px) { .dfilters { gap: 8px; } .msel summary { padding-left: 10px; padding-right: 26px; background-position: right 9px center; } }
+    .cotw { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center; margin: 0 0 28px; padding: 22px; border-radius: 20px; background: linear-gradient(135deg, #F3F3EE, #EAEBE4); border: 1px solid #D6D7CF; }
+    .cotw-card { width: 220px; }
+    .cotw-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .cotw-text .eyebrow { margin: 0; }
+    .cotw-name { margin: 0; font-size: clamp(28px, 4vw, 38px); }
+    .cotw-head { margin: 0; color: var(--ink-2); font-size: 16px; max-width: 52ch; }
+    .cotw-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+    @media (max-width: 600px) {
+      .cotw { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 20px 16px; }
+      .cotw-card { width: min(250px, 72vw); }
+      .cotw-text { align-items: center; }
+      .cotw-acts { justify-content: center; }
+    }
+    .surprise { overflow-x: hidden; border: 0; padding: 22px 16px 14px; background: #231F20; color: #E0E2D8; border-radius: 22px; width: min(92vw, 380px); }
+    .surprise::backdrop { background: rgba(35,31,32,.78); }
+    .sp-stage { position: relative; width: min(72vw, 270px); aspect-ratio: 4 / 5; margin: 16px auto 12px; }
+    .sp-shuffle { position: absolute; inset: 0; display: none; }
+    .sp-shuffle img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.4); }
+    .is-shuffling .sp-shuffle { display: block; }
+    .is-shuffling .sp-shuffle img:nth-child(1) { animation: sp-a .28s ease-in-out infinite alternate; }
+    .is-shuffling .sp-shuffle img:nth-child(2) { animation: sp-b .28s ease-in-out infinite alternate; }
+    .is-shuffling .sp-shuffle img:nth-child(3) { animation: sp-c .28s ease-in-out infinite alternate; }
+    @keyframes sp-a { from { transform: translateX(-34%) rotate(-12deg); } to { transform: translateX(-6%) rotate(-3deg); } }
+    @keyframes sp-b { from { transform: translateX(34%) rotate(12deg); } to { transform: translateX(6%) rotate(3deg); } }
+    @keyframes sp-c { from { transform: translateY(-4%) scale(.96); } to { transform: translateY(2%) scale(1); } }
+    .sp-card { position: absolute; inset: 0; opacity: 0; }
+    .is-dealt .sp-card { opacity: 1; animation: sp-deal .55s cubic-bezier(.2, .9, .25, 1.15) both; }
+    @keyframes sp-deal { from { transform: translateY(30px) rotate(-8deg) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sp-name { text-align: center; margin: 0 0 12px; min-height: 1.4em; font-family: 'Fira Sans', sans-serif; font-weight: 300; font-size: 24px; color: #fff; }
+    .sp-acts { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .surprise .btn.ghost { color: #E0E2D8; border-color: rgba(224,226,216,.6); background: transparent; }
+    .sp-close { font: inherit; font-size: 14px; background: none; border: 0; color: #B9BAB3; text-decoration: underline; margin-top: 12px; cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) { .is-dealt .sp-card { animation: none; } }
     .dir-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
     @media (max-width: 560px) {
       .dir-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }

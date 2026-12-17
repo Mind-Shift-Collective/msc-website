@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
-import { STYLES, DEFAULT_STYLE, OG, BANNER, VIDEO, QRCARD } from './templates.js';
+import { STYLES, DEFAULT_STYLE, OG, BANNER, VIDEO, QRCARD, COMPANY_OG, DIRECTORY_OG } from './templates.js';
 import QRCode from 'qrcode';
 
 const root = process.cwd();
@@ -94,5 +94,28 @@ export async function renderMember(m, format, variant) {
   if (format === 'qrcard') data.qr = await QRCode.toDataURL(memberLink(m, 'qr', 'print'), { errorCorrectionLevel: 'M', margin: 0, width: 768, color: { dark: '#231F20', light: '#FFFFFF' } });
   const tree = format === 'og' ? OG(data) : format === 'banner' ? BANNER(data, theme) : format === 'video' ? VIDEO(data, theme) : format === 'qrcard' ? QRCARD(data) : (STYLES[variant] || STYLES[DEFAULT_STYLE]).card(data);
   const svg = await satori(tree, { width, height, fonts: loadFonts() });
+  return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
+}
+
+// A company's link preview. The logo keeps its shape (fit inside a 300px box), on a white tile.
+export async function renderCompanyOg(c, line, mono) {
+  let logoSrc = null, logoW = 0, logoH = 0;
+  const file = c.logo && path.join(root, 'public', c.logo);
+  if (file && fs.existsSync(file)) {
+    const buf = await sharp(file).resize(300, 300, { fit: 'inside' }).png().toBuffer();
+    const meta = await sharp(buf).metadata();
+    logoSrc = `data:image/png;base64,${buf.toString('base64')}`; logoW = meta.width; logoH = meta.height;
+  }
+  const tree = COMPANY_OG({ c, line, mono, logoSrc, logoW, logoH, ...(await brand()) });
+  const svg = await satori(tree, { width: 1200, height: 630, fonts: loadFonts() });
+  return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
+}
+
+// The directory's link preview, with the faces of listed members.
+export async function renderDirectoryOg(list) {
+  const faces = [];
+  for (const m of list) faces.push({ initials: m.initials, photo: await dataUri(m.photo, 300) });
+  const tree = DIRECTORY_OG({ faces, ...(await brand()) });
+  const svg = await satori(tree, { width: 1200, height: 630, fonts: loadFonts() });
   return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
 }
