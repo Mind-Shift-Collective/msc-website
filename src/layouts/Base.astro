@@ -43,7 +43,7 @@ const JOIN_ONLY = true;
   </script>
   <style is:global>
     .slim-link { font: inherit; font-weight: 500; color: var(--forest); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-    #slim-signup:not([hidden]) { display: flex; }
+    #slim-signup[hidden] { display: none !important; }
     .soft-launch [data-site-only] { display: none !important; }
   </style>
     <!-- Umami Cloud (MSC account): cookieless page-view counts, real domain only. -->
