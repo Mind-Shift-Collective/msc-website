@@ -1,0 +1,37 @@
+/* Flip cards (src/scripts/flip-card.js). Sizes follow the card's own width, so one card works from 220px to 420px. */
+.fc { position: relative; container-type: inline-size; aspect-ratio: 4 / 5; perspective: 1400px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fc-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.fc.is-flipped .fc-in { transform: rotateY(180deg); }
+.fc-face { position: absolute; inset: 0; border-radius: 4.5cqw; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 12px 30px -10px rgba(35,31,32,.35); }
+.fc-front img { display: block; width: 100%; height: 100%; object-fit: cover; max-width: none; }
+.fc-back { transform: rotateY(180deg); background: #231F20; color: #E0E2D8; padding: 8cqw 8cqw 7cqw; display: flex; flex-direction: column; text-align: left; }
+.fc-back::before { content: ""; position: absolute; inset: 3cqw; border: 1px solid rgba(224,226,216,.28); border-radius: 2.5cqw; pointer-events: none; }
+.fc-back p { margin: 0; }
+.fc-eye { font-family: 'Fira Sans', sans-serif; font-size: 3.6cqw; letter-spacing: .18em; text-transform: uppercase; color: #FF4930; }
+.fc-name { font-family: 'Fira Sans', sans-serif; font-weight: 300; font-size: 9cqw; line-height: 1.05; margin-top: 3cqw !important; color: #fff; }
+.fc-name span { font-size: 5cqw; color: #B9BAB3; }
+.fc-meta { font-size: 3.9cqw; color: #B9BAB3; margin-top: 2.5cqw !important; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fc-open { display: flex; flex-wrap: wrap; gap: 1.6cqw; margin-top: 4cqw; align-items: center; }
+.fc-open span { font-size: 3.4cqw; letter-spacing: .12em; text-transform: uppercase; color: #B9BAB3; width: 100%; }
+.fc-open b { font-weight: 500; font-size: 3.6cqw; border: 1px solid rgba(224,226,216,.5); border-radius: 99px; padding: .8cqw 2.6cqw; }
+.fc-qr { margin-top: auto; display: flex; align-items: center; gap: 4cqw; }
+.fc-qr img { width: 30cqw; height: 30cqw; max-width: none; border-radius: 2.5cqw; background: #fff; padding: 1.5cqw; flex: none; }
+.fc-qr span { font-size: 3.8cqw; line-height: 1.35; color: #B9BAB3; }
+.fc-go { margin-top: 4cqw; align-self: flex-start; font-size: 4.2cqw; font-weight: 600; color: #fff; text-decoration: none; border-bottom: 1px solid #FF4930; padding-bottom: .5cqw; position: relative; z-index: 1; }
+.fc-go span { display: inline-block; transition: transform .25s ease; }
+.fc-go:hover span { transform: translateX(4px); }
+.fc-flip { position: absolute; right: 3.5cqw; bottom: 3.5cqw; z-index: 2; display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 99px; border: 0; background: rgba(255,255,255,.92); color: #231F20; box-shadow: 0 2px 8px rgba(35,31,32,.25); cursor: pointer; transition: opacity .2s ease; }
+.fc.is-flipped .fc-flip { background: #FF4930; color: #fff; }
+.fc-flip:focus-visible { outline: 3px solid #231F20; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .fc-in { transition: none; } }
+
+/* Swipe deck: cards side by side, one in the middle at a time, the next one peeking in. */
+.deck { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 9%; padding: 6px 9% 18px; margin: 0 -2px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.deck::-webkit-scrollbar { display: none; }
+.deck-slide { flex: 0 0 82%; scroll-snap-align: center; transition: transform .35s ease, opacity .35s ease; transform: scale(.93); opacity: .55; }
+.deck-slide.is-current { transform: none; opacity: 1; }
+.deck-slide:not(.is-current) .fc-flip { opacity: 0; pointer-events: none; }
+.deck-dots { display: flex; justify-content: center; gap: 7px; }
+.deck-dots button { width: 8px; height: 8px; padding: 0; border-radius: 99px; border: 0; background: #C9CAC2; cursor: pointer; transition: width .25s ease, background .25s ease; }
+.deck-dots button[aria-current="true"] { width: 22px; background: #231F20; }
+@media (prefers-reduced-motion: reduce) { .deck-slide { transition: none; } }

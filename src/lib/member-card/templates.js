@@ -285,6 +285,44 @@ export function QRCARD(d) {
       h('div', { fontSize: 13, letterSpacing: 1.2, color: MUTED }, 'Powered by Mind Shift Collective')));
 }
 
+/* Company link preview (1200x630): the company's logo in a white tile, name, line and a short about. */
+const clip = (s, n) => (s && s.length > n ? `${s.slice(0, s.lastIndexOf(' ', n)).replace(/[,;:.]$/, '')}…` : s || '');
+export function COMPANY_OG(d) {
+  const c = d.c;
+  const tile = d.logoSrc
+    ? h('div', { display: 'flex', width: 360, height: 360, background: '#FFFFFF', borderRadius: 28, alignItems: 'center', justifyContent: 'center', border: `1.5px solid ${INK}` }, img(d.logoSrc, { width: d.logoW, height: d.logoH }))
+    : h('div', { display: 'flex', width: 360, height: 360, background: MAROON, borderRadius: 28, alignItems: 'center', justifyContent: 'center', color: GROUND, fontFamily: 'Fira Sans', fontWeight: 300, fontSize: 140 }, d.mono);
+  const chips = [...(c.modalities || []), ...(c.expertise || [])].slice(0, 4);
+  return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: GROUND, fontFamily: 'DM Sans', color: INK, overflow: 'hidden' },
+    abs(-120, 820, 560, { height: 447, opacity: 0.08 }, img(d.markBig, { width: 560, height: 447 })),
+    abs(28, 28, 1144, { height: 574, border: `1.5px solid ${INK}` }),
+    abs(135, 90, 360, { height: 360 }, tile),
+    abs(96, 520, 600, { flexDirection: 'column' },
+      img(d.logo, { width: 210, height: 46 }),
+      h('div', { display: 'flex', marginTop: 26 }, eyebrow('Company in the directory', ORANGE, 16)),
+      display(c.name, c.name.length > 22 ? 50 : 62, INK, { marginTop: 14 }),
+      d.line ? h('div', { fontSize: 22, color: MUTED, marginTop: 12 }, d.line) : null,
+      c.about ? h('div', { display: 'flex', borderLeft: `3px solid ${ORANGE}`, paddingLeft: 16, marginTop: 24 }, h('div', { fontSize: 22, lineHeight: 1.4, color: INK2 }, clip(c.about, 150))) : null,
+      chips.length ? h('div', { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 24, height: 38, overflow: 'hidden' }, ...chips.map((f) => h('div', { display: 'flex', fontSize: 17, border: `1.5px solid ${INK}`, borderRadius: 40, padding: '5px 14px' }, f))) : null));
+}
+
+/* Directory link preview (1200x630): the faces of members who chose to be listed. */
+export function DIRECTORY_OG(d) {
+  const faces = d.faces.slice(0, 6);
+  const S = 150, gap = 18;
+  return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: GROUND, fontFamily: 'DM Sans', color: INK, overflow: 'hidden' },
+    abs(-200, 700, 760, { height: 606, opacity: 0.10 }, img(d.markBig, { width: 760, height: 606 })),
+    abs(28, 28, 1144, { height: 574, border: `1.5px solid ${INK}` }),
+    abs(90, 90, 1000, { flexDirection: 'column' },
+      img(d.logo, { width: 240, height: 53 }),
+      h('div', { display: 'flex', marginTop: 26 }, eyebrow('The directory', ORANGE, 18)),
+      display('Members of the collective', 72, INK, { marginTop: 14 }),
+      h('div', { fontSize: 26, color: INK2, marginTop: 18, lineHeight: 1.35, width: 900 }, 'The cross-disciplinary team building psychedelic medicine and mental health care.')),
+    abs(410, 90, 1000, { gap },
+      ...faces.map((f, i) => h('div', { display: 'flex', width: S, height: S, borderRadius: S, overflow: 'hidden', border: `4px solid ${[ORANGE, BLUE, MAROON][i % 3]}` },
+        f.photo ? img(f.photo, { width: S - 8, height: S - 8, objectFit: 'cover' }) : h('div', { display: 'flex', width: S - 8, height: S - 8, background: MAROON, color: GROUND, alignItems: 'center', justifyContent: 'center', fontFamily: 'Fira Sans', fontWeight: 300, fontSize: 52 }, f.initials)))));
+}
+
 export const STYLES = { fieldguide, baseball, backstage, whimsy, rx };
 // The default card (field guide): card.png and the directory use it.
 export const DEFAULT_STYLE = 'fieldguide';

@@ -5,6 +5,8 @@ import Base from '../../../layouts/Base.astro';
 import members from '../../../data/members.json';
 import YouTube from '../../../components/YouTube.astro';
 import { memberUrl, memberLink, STYLE_LIST, DEFAULT_STYLE } from '../../../lib/member-card/render.js';
+import { flipCardHTML } from '../../../scripts/flip-card.js';
+import '../../../styles/flip-card.css';
 
 export function getStaticPaths() {
   return members.filter((m) => m.visibility !== 'internal').map((m) => ({ params: { slug: m.slug }, props: { m } }));
@@ -26,6 +28,8 @@ const img = (p) => `/members/${m.slug}/${p}`;
 // Video intro: hosted unlisted on the Mind Shift Collective YouTube channel once MSC posts it.
 const introId = ((m.videoIntro || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1] || '';
 const introUrl = introId ? `https://www.youtube.com/watch?v=${introId}` : '';
+// The social card deck: one flip card per style, swiped side to side.
+const cardFile = (id) => (id === DEFAULT_STYLE ? 'card.png' : `card-${id}.png`);
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Email signature: a plain table with inline styles, which Gmail, Outlook and Apple Mail all keep.
@@ -147,9 +151,15 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
         <article class="card kit kit-wide">
           <p class="eyebrow">Social card</p>
           <div class="social">
-            <button type="button" class="share-art" data-open-card aria-label="View the card larger">
-              <img data-card-img src={img('card.png')} alt={`${m.name}'s member card`} width="1080" height="1350" />
-            </button>
+            <div class="deck-wrap">
+              <div class="deck" data-deck aria-label="Card styles, swipe to see each one" data-umami-member={m.slug}>
+                {STYLE_LIST.map((s, i) => (
+                  <div class={`deck-slide${s.id === DEFAULT_STYLE ? ' is-current' : ''}`} data-slide={s.id} set:html={flipCardHTML({ slug: m.slug, name: m.name, credentials: m.credentials, city: m.city, roles, openTo: m.openTo, img: img(cardFile(s.id)), from: 'kit', eager: i === 0 })} />
+                ))}
+              </div>
+              <div class="deck-dots" aria-hidden="true">{STYLE_LIST.map((s) => <button type="button" tabindex="-1" data-dot={s.id} aria-current={s.id === DEFAULT_STYLE ? 'true' : 'false'} />)}</div>
+              <p class="muted how" style="text-align:center;margin-top:8px;">Swipe for styles. Tap a card to flip it. <button type="button" class="linkish" data-open-card>View larger</button></p>
+            </div>
             <div class="stack" style="gap:14px;">
               <div class="style-pick" role="radiogroup" aria-label="Card style" data-slug={m.slug} data-default={DEFAULT_STYLE}>
                 {STYLE_LIST.map((s) => (
@@ -208,11 +218,10 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
     /* Keep the photo a 72px circle in the preview; the site's img max-width rule squeezed it on phones. */
     .sig-box :global(img) { max-width: none; width: 72px; height: 72px; flex-shrink: 0; }
     .sig-box :global(td:first-child) { width: 72px; min-width: 72px; }
-    .social { display: grid; grid-template-columns: minmax(0, 280px) 1fr; gap: 24px; align-items: start; }
+    .deck-wrap { min-width: 0; }
+    .linkish { font: inherit; background: none; border: 0; padding: 0; color: var(--forest); text-decoration: underline; cursor: pointer; }
+    .social { display: grid; grid-template-columns: minmax(0, 320px) 1fr; gap: 24px; align-items: start; }
     @media (max-width: 640px) { .social { grid-template-columns: 1fr; } }
-    .share-art { all: unset; display: block; cursor: zoom-in; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(35,31,32,.18); }
-    .share-art img { display: block; width: 100%; height: auto; }
-    .share-art:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     .style-pick { display: flex; flex-wrap: wrap; gap: 6px; }
     .style-pick button { font: inherit; font-size: 13px; font-weight: 500; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; }
     .style-pick button[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
@@ -226,6 +235,7 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
   </style>
   <script>
     import { initBannerCustomizer } from '../../../scripts/banner-customizer.js';
+    import { initFlips, unflip } from '../../../scripts/flip-card.js';
     initBannerCustomizer(document.querySelector('[data-banner-custom]'));
     // Card style picker: swaps the preview and the download. The field guide stays card.png.
     const pick = document.querySelector('.style-pick');
@@ -244,14 +254,47 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
         a.dataset.umamiEventAsset = id === def ? 'social-card' : `social-card-${id}`;
       }
     };
+    // Swipe deck: the card in the middle is the chosen style; a chip or dot scrolls its card into the middle.
+    const deck = document.querySelector('[data-deck]');
+    const slides = [...document.querySelectorAll('[data-slide]')];
+    const dots = [...document.querySelectorAll('[data-dot]')];
+    let current = def;
+    const center = (id, smooth = true) => {
+      const sl = slides.find((x) => x.dataset.slide === id);
+      if (deck && sl) deck.scrollTo({ left: sl.offsetLeft - (deck.clientWidth - sl.clientWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    const mark = (id, swiped) => {
+      if (id === current) return;
+      current = id;
+      slides.forEach((x) => { const on = x.dataset.slide === id; x.classList.toggle('is-current', on); if (!on) unflip(x.querySelector('[data-fc]')); });
+      dots.forEach((d) => d.setAttribute('aria-current', String(d.dataset.dot === id)));
+      const b = styleBtns.find((x) => x.dataset.style === id);
+      if (b) choose(b);
+      if (swiped && window.umami) window.umami.track('Kit card swipe', { style: id, member: slug });
+    };
+    if (deck) {
+      let t;
+      deck.addEventListener('scroll', () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          const mid = deck.scrollLeft + deck.clientWidth / 2;
+          let best = slides[0], dist = Infinity;
+          for (const x of slides) { const d = Math.abs(x.offsetLeft + x.clientWidth / 2 - mid); if (d < dist) { dist = d; best = x; } }
+          mark(best.dataset.slide, true);
+        }, 90);
+      }, { passive: true });
+      slides.forEach((x) => x.addEventListener('click', () => { if (x.dataset.slide !== current) center(x.dataset.slide); }));
+      dots.forEach((d) => d.addEventListener('click', () => center(d.dataset.dot)));
+    }
+    initFlips();
     styleBtns.forEach((b, i) => {
-      b.addEventListener('click', () => choose(b));
+      b.addEventListener('click', () => { mark(b.dataset.style); center(b.dataset.style); });
       b.addEventListener('keydown', (e) => {
         const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
         if (!step) return;
         e.preventDefault();
         const next = styleBtns[(i + step + styleBtns.length) % styleBtns.length];
-        next.focus(); choose(next);
+        next.focus(); mark(next.dataset.style); center(next.dataset.style);
       });
     });
     const box = document.querySelector('.card-lightbox');
