@@ -466,6 +466,7 @@ const guidelinesUrl = '/community-guidelines';
   <script>
     const form = document.querySelector('form[name="directory-listing"]') as HTMLFormElement;
     const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    let lastVis: HTMLElement[] = [];
     const radio = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value || '';
     const checked = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((b) => b.value);
 
@@ -576,12 +577,15 @@ const guidelinesUrl = '/community-guidelines';
     const otherOpen = document.querySelector<HTMLInputElement>('#d-opento input[value="Other"]')!;
     otherOpen.addEventListener('change', () => { $('d-opento-other-f').classList.toggle('hidden', !otherOpen.checked); $('d-opento-other').required = otherOpen.checked; if (otherOpen.checked) $('d-opento-other').focus(); });
     // The public directory box follows the Internal or External choice, and changes it.
-    document.getElementById('d-public')?.addEventListener('change', (e) => {
-      const want = (e.target as HTMLInputElement).checked ? 'external' : 'internal';
-      const r = document.querySelector<HTMLInputElement>(`input[name="visibility"][value="${want}"]`);
-      if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+    const pubBox = document.getElementById('d-public') as HTMLInputElement | null;
+    pubBox?.addEventListener('change', () => {
+      const r = document.querySelector<HTMLInputElement>(`input[name="visibility"][value="${pubBox.checked ? 'external' : 'internal'}"]`);
+      if (r) r.checked = true;
       render();
+      if (curStep?.dataset.step === 'review') buildReview(lastVis);
     });
+    document.querySelectorAll<HTMLInputElement>('input[name="visibility"]').forEach((r) => r.addEventListener('change', () => { if (pubBox) pubBox.checked = radio('visibility') === 'external'; }));
+    if (pubBox) pubBox.checked = radio('visibility') === 'external';
     // Work highlights: one at first, up to three.
     const addWork = $('d-addwork') as unknown as HTMLButtonElement;
     addWork.addEventListener('click', () => {
@@ -642,8 +646,6 @@ const guidelinesUrl = '/community-guidelines';
       if (shot) { if (photoUrl) { const img = document.createElement('img'); img.src = photoUrl; img.alt = ''; shot.replaceChildren(img); } else shot.textContent = ((first[0] || '') + (last[0] || '')).toUpperCase() || 'MS'; }
       document.querySelector('.ds-shot-ok')?.classList.toggle('is-shut', !photoUrl);
       const vis = radio('visibility');
-      const pub = document.getElementById('d-public') as HTMLInputElement | null;
-      if (pub) pub.checked = vis === 'external';
       const visLine = document.getElementById('d-consent-vis');
       if (visLine) visLine.textContent = vis === 'external' ? 'You chose External above, so your listing goes on the public site. Untick to keep it for members only.' : 'Left unticked, your listing is for members only. We save it now and list it once members can sign in.';
       const s = state();
@@ -794,6 +796,7 @@ const guidelinesUrl = '/community-guidelines';
       ($('d-back') as unknown as HTMLElement).classList.toggle('is-gone', i === 0);
       ($('d-next') as unknown as HTMLElement).hidden = i === vis.length - 1;
       nextLabel();
+      lastVis = vis;
       if (curStep.dataset.step === 'review') buildReview(vis);
     }
     function go(st: HTMLElement, focus = true) {
