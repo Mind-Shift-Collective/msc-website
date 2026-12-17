@@ -2,9 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Sunburst from '../components/Sunburst.astro';
 import IntroRequestForm from '../components/IntroRequestForm.astro';
+import DirFilterRow from '../components/DirFilterRow.astro';
 import allMembers from '../data/members.json';
-import { roles, modalities, expertise } from '../lib/directory-options.js';
-import { companies, companyLine, monogram } from '../lib/companies.js';
+import { roles, expertise, publicFocus, regions, companyRegions, openTo, lookingFor } from '../lib/directory-options.js';
+import { companies, companyLine, monogram, companyLookingFor, companyTypes, fundingStages } from '../lib/companies.js';
 import { flipCardHTML, weeklyPick } from '../scripts/flip-card.js';
 import cotwData from '../data/card-of-the-week.json';
 import '../styles/flip-card.css';
@@ -12,23 +13,45 @@ import '../styles/flip-card.css';
 // Internal listings (members only) never appear on the public directory.
 const members = allMembers.filter((m) => m.visibility !== 'internal');
 
-// Role lists every role the form offers. Modality and Expertise list only what members have picked,
+// Role lists every role the form offers. Expertise lists only what members have picked,
 // in the form's order, so the filters never offer a choice that finds nobody.
-// A member's focus holds both their modalities and their expertise; split it here by the form's lists.
-const isModality = (f) => modalities.includes(f) && f !== 'Not modality specific';
-const modsOf = (m) => m.focus.filter(isModality);
-const expOf = (m) => m.focus.filter((f) => !modalities.includes(f));
-const usedFocus = new Set(members.flatMap((m) => m.focus));
-const modalityOpts = modalities.filter((f) => isModality(f) && usedFocus.has(f));
-const expertiseOpts = [...expertise.filter((f) => usedFocus.has(f)), ...[...usedFocus].filter((f) => !modalities.includes(f) && !expertise.includes(f)).sort()];
+// There is no Modality filter: the directory keeps no substance or modality tags (publicFocus guards it).
+const expOf = (m) => publicFocus(m.focus);
+const usedFocus = new Set(members.flatMap(expOf));
+const expertiseOpts = [...expertise.filter((f) => usedFocus.has(f)), ...[...usedFocus].filter((f) => !expertise.includes(f)).sort()];
 
-// Companies view: which organizations are listed, and the one sample, is decided in src/lib/companies.js.
-const countBy = (fn) => (o) => members.filter((m) => fn(m).includes(o)).length;
+// Companies view: which organizations are listed (and any sample) is decided in src/lib/companies.js.
+// Each filter is one tick-box list. key is the name in the page address (?open=Advising&region=Europe),
+// so a filtered view can be shared as a link. Role lists every role; the others list only what someone
+// has picked, so no choice finds nobody.
+const countIn = (list) => (fn) => (o) => list.filter((x) => fn(x).includes(o)).length;
+const usedIn = (list, fn, order) => { const used = new Set(list.flatMap(fn)); return [...order.filter((o) => used.has(o)), ...[...used].filter((o) => !order.includes(o)).sort()]; };
+const regionOf = (x) => (x.regionGroup ? [x.regionGroup] : []);
+const openOf = (m) => m.openTo || [];
+const countBy = countIn(members);
+// Three main filters show; the rest sit behind "More filters" so the page stays calm.
+const mLookOf = (m) => m.lookingForTags || [];
 const groups = [
   { key: 'role', label: 'Role', opts: roles, count: countBy((m) => m.roles || []) },
-  { key: 'modality', label: 'Modality', opts: modalityOpts, count: countBy(modsOf) },
   { key: 'expertise', label: 'Expertise', opts: expertiseOpts, count: countBy(expOf) },
+  { key: 'open', label: 'Open to', opts: usedIn(members, openOf, openTo), count: countBy(openOf) },
+  { key: 'region', label: 'Region', more: true, opts: usedIn(members, regionOf, regions), count: countBy(regionOf) },
+  { key: 'looking', label: 'Looking for', more: true, opts: usedIn(members, mLookOf, lookingFor), count: countBy(mLookOf) },
 ].filter((g) => g.opts.length > 0);
+const lookOf = (c) => c.lookingFor || [];
+const typeOf = (c) => (c.type ? [c.type] : []);
+const stageOf = (c) => (c.stage ? [c.stage] : []);
+const countCo = countIn(companies);
+const coGroups = [
+  { key: 'looking', label: 'Looking for', opts: usedIn(companies, lookOf, companyLookingFor), count: countCo(lookOf) },
+  { key: 'type', label: 'Type', opts: usedIn(companies, typeOf, companyTypes), count: countCo(typeOf) },
+  { key: 'region', label: 'Region', more: true, opts: usedIn(companies, regionOf, companyRegions), count: countCo(regionOf) },
+  { key: 'stage', label: 'Funding stage', more: true, opts: usedIn(companies, stageOf, fundingStages), count: countCo(stageOf) },
+].filter((g) => g.opts.length > 0);
+const filterSets = [
+  { view: 'people', groups },
+  { view: 'companies', groups: companies.length ? coGroups : [] },
+];
 
 // Card of the week and Surprise me draw only from approved, public cards (no drafts).
 const roleNames = (m) => (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filter(Boolean);
@@ -62,42 +85,35 @@ const accentFor = (m) => {
       <p class="eyebrow">The directory</p>
       <h1 style="font-size:clamp(40px,6vw,56px);">Members of the collective</h1>
       <p class="lede">The cross-disciplinary team building psychedelic medicine and mental health care. Every member was referred by another member, reviewed by hand, and chose what appears on their card.</p>
-      <div class="row" style="gap:12px 20px;">
-        <div class="dir-ctas">
-          <a class="btn" href="/directory/submit/" data-umami-event="Directory add listing" data-umami-event-kind="person">Add your listing</a>
-          <a class="btn ghost" href="/directory/submit/company/" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
-        </div>
-        <a href="/directory/submit/?request=update" data-umami-event="Directory add listing" data-umami-event-kind="update" style="font-weight:500;font-size:15px;">Update or remove a listing</a>
-      </div>
     </div>
   </section>
 
   <section style="padding-top:8px;padding-bottom:32px;">
     <div class="wrap stack">
-      <div class="dview" role="tablist" aria-label="Show people or companies">
+      <div class="dview" role="tablist" aria-label="Show people or organizations">
         <button type="button" role="tab" id="tab-people" aria-selected="true" aria-controls="view-people" data-view="people" data-umami-event="Directory view" data-umami-event-view="people">People <span class="dview-n">{members.length}</span></button>
-        <button type="button" role="tab" id="tab-companies" aria-selected="false" aria-controls="view-companies" data-view="companies" tabindex="-1" data-umami-event="Directory view" data-umami-event-view="companies">Companies <span class="dview-n">{companies.length}</span></button>
+        <button type="button" role="tab" id="tab-companies" aria-selected="false" aria-controls="view-companies" data-view="companies" tabindex="-1" data-umami-event="Directory view" data-umami-event-view="companies">Organizations <span class="dview-n">{companies.length}</span></button>
+      </div>
+      <div class="dir-ctas">
+        <a class="dcta" href="/directory/submit/" data-umami-event="Directory add listing" data-umami-event-kind="person">Add your listing</a>
+        <a class="dcta" href="/directory/submit/company/" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
+        <a class="dcta" href="/directory/submit/?request=update" data-umami-event="Directory add listing" data-umami-event-kind="update">Update or remove a listing</a>
       </div>
       <div class="field" style="max-width:520px;">
-        <label for="q">Search by name, company or topic</label>
-        <input id="q" type="search" placeholder="Try ketamine, policy, Denver" />
+        <label for="q">Search by name, organization or topic</label>
+        <input id="q" type="search" placeholder="Try policy, research, Denver" />
       </div>
-      <div class="dfilters" data-for="people" style={`--cols:${groups.length}`}>
-        {groups.map((g) => (
-          <div class="dfilter">
-            <span class="dfilter-label" id={`fl-${g.key}`}>{g.label}</span>
-            <details class="msel" data-group={g.key}>
-              <summary aria-labelledby={`fl-${g.key} fs-${g.key}`}><span id={`fs-${g.key}`} class="msel-sum">All</span></summary>
-              <div class="msel-panel" role="group" aria-labelledby={`fl-${g.key}`}>
-                {g.opts.map((o) => (
-                  <label class="msel-opt"><input type="checkbox" value={o} /><span>{o}</span>{g.count(o) > 0 && <span class="msel-n">{g.count(o)}</span>}</label>
-                ))}
-                <button type="button" class="msel-clear">Clear</button>
-              </div>
-            </details>
-          </div>
-        ))}
-      </div>
+      {filterSets.filter((f) => f.groups.length).map((f) => (
+        <div class="dfset" data-for={f.view} hidden={f.view !== 'people'}>
+          <DirFilterRow view={f.view} groups={f.groups.filter((g) => !g.more)} cls="main" />
+          {f.groups.some((g) => g.more) && (
+            <button type="button" class="dmore" aria-expanded="false" aria-controls={`more-${f.view}`} data-umami-event="Directory more filters" data-umami-event-view={f.view}><svg class="dmore-ic" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h9M16 5h1M3 10h3M10 10h7M3 15h7M14 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="14" cy="5" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="8" cy="10" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="15" r="2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg><span class="dmore-t">More filters</span><span class="dmore-hint">{f.groups.filter((g) => g.more).map((g) => g.label).join(', ')}</span><span class="dmore-n" hidden></span></button>
+          )}
+          {f.groups.some((g) => g.more) && (
+            <div id={`more-${f.view}`} class="dfmore" hidden><DirFilterRow view={f.view} groups={f.groups.filter((g) => g.more)} cls="extra" /></div>
+          )}
+        </div>
+      ))}
       <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;">
         <span id="count" class="muted" aria-live="polite">{members.length} members</span>
         <button type="button" id="clear" class="filter-btn hidden" style="border:0;background:none;text-decoration:underline;color:var(--forest);">Clear filters</button>
@@ -127,10 +143,12 @@ const accentFor = (m) => {
       <div class="grid" id="cards">
         {members.map((m, i) => (
           <article class="card mcard" style={`--acc:${accentFor(m)};--i:${i}`}
-             data-roles={m.roles.join('|')}
-             data-modality={modsOf(m).join('|')}
+             data-role={(m.roles || []).join('|')}
              data-expertise={expOf(m).join('|')}
-             data-text={`${m.name} ${m.city} ${m.headline} ${m.focus.join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''}`.toLowerCase()}>
+             data-open={openOf(m).join('|')}
+             data-region={regionOf(m).join('|')}
+             data-looking={mLookOf(m).join('|')}
+             data-text={`${m.name} ${m.city} ${m.regionGroup || ''} ${m.headline} ${publicFocus(m.focus).join(' ')} ${m.companies.map((c) => c.name).join(' ')} ${m.otherRole || ''} ${openOf(m).join(' ')} ${m.helpWith || ''}`.toLowerCase()}>
             <div class="row" style="gap:14px;flex-wrap:nowrap;">
               <div class="avatar" aria-hidden="true">{m.photo ? <img src={m.photo} alt="" loading="lazy" /> : m.initials}</div>
               <div style="min-width:0;"><a class="mcard-name" href={`/members/${m.slug}`} data-umami-event="Directory member open" data-umami-event-member={m.slug}>{m.name}{m.credentials ? `, ${m.credentials}` : ''}</a><div class="muted">{m.city}</div></div>
@@ -138,7 +156,7 @@ const accentFor = (m) => {
             <p style="font-size:15px;color:var(--ink-2);">{m.headline}</p>
             <div class="row" style="gap:6px;">
               {m.roles.map((r) => <span class="chip solid">{r === 'Other' ? m.otherRole : r}</span>)}
-              {m.focus.map((f) => <span class="chip">{f}</span>)}
+              {publicFocus(m.focus).map((f) => <span class="chip">{f}</span>)}
             </div>
             <div style="border-top:1px solid #EDE8DD;padding-top:12px;font-size:14px;color:var(--ink-2);">
               <div><span class="muted">Company </span>{m.companies.map((c) => c.name).join(', ')}</div>
@@ -157,16 +175,20 @@ const accentFor = (m) => {
       <div id="view-companies" role="tabpanel" aria-labelledby="tab-companies" hidden>
         {companies.length === 0 ? (
           <div class="panel" style="text-align:center;">
-            <p style="margin:0 0 16px;color:var(--ink-2);">No companies are listed yet. We list an organization once someone authorized to act for it confirms.</p>
+            <p style="margin:0 0 16px;color:var(--ink-2);">No organizations are listed yet. We list an organization once someone authorized to act for it confirms.</p>
             <a class="btn ghost" href="/directory/submit/company/" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
           </div>
         ) : (
           <>
-            <p id="co-empty" class="card hidden" style="text-align:center;">No companies match that search yet.</p>
+            <p id="co-empty" class="card hidden" style="text-align:center;">No organizations match those filters yet.</p>
             <div class="grid" id="co-cards">
               {companies.map((c, i) => (
                 <article class="card ccard" style={`--i:${i}`}
-                  data-text={`${c.name} ${c.type || ''} ${c.structure || ''} ${c.stage || ''} ${c.city || ''} ${c.about || ''} ${(c.lookingFor || []).join(' ')} ${c.people.map((m) => m.name).join(' ')}`.toLowerCase()}>
+                  data-looking={lookOf(c).join('|')}
+                  data-region={regionOf(c).join('|')}
+                  data-type={typeOf(c).join('|')}
+                  data-stage={stageOf(c).join('|')}
+                  data-text={`${c.name} ${c.type || ''} ${c.structure || ''} ${c.stage || ''} ${c.city || ''} ${c.regionGroup || ''} ${c.about || ''} ${(c.lookingFor || []).join(' ')} ${c.people.map((m) => m.name).join(' ')}`.toLowerCase()}>
                   <div class="row" style="gap:14px;flex-wrap:nowrap;">
                     <div class="avatar co" aria-hidden="true">{c.logo ? <img src={c.logo} alt="" loading="lazy" /> : monogram(c.name)}</div>
                     <div style="min-width:0;">
@@ -193,7 +215,7 @@ const accentFor = (m) => {
                     {c.intro
                       ? <a class="mcard-intro" href={`mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + c.name)}`} data-intro-form data-member={`company:${c.slug}`} data-who={c.name} data-from="directory" aria-expanded="false" data-umami-event="Company intro request" data-umami-event-company={c.slug} data-umami-event-from="directory">Request an introduction</a>
                       : <span></span>}
-                    <span class="mcard-go" aria-hidden="true">View company <span>→</span></span>
+                    <span class="mcard-go" aria-hidden="true">View organization <span>→</span></span>
                   </div>
                 </article>
               ))}
@@ -276,47 +298,72 @@ const accentFor = (m) => {
     sp?.querySelector('[data-sp-again]')?.addEventListener('click', draw);
     sp?.addEventListener('click', (e) => { if (e.target === sp) sp.close(); });
 
-    const state = { role: new Set(), modality: new Set(), expertise: new Set(), q: '', view: 'people' };
+    // Filters, per view. Each tick-box list keeps its picks in a Set; the page address mirrors them
+    // (?expertise=Payers&open=Advising, or ?view=companies&looking=Grants) so a filtered view can be shared.
+    const state = { view: 'people', q: '', people: {}, companies: {} };
+    const msels = [...document.querySelectorAll('details.msel')];
+    for (const d of msels) state[d.dataset.view][d.dataset.group] = new Set();
+    const setsOf = (v) => Object.values(state[v]);
     const anyIn = (set, vals) => set.size === 0 || vals.some((v) => set.has(v));
-    const noFilters = () => !state.role.size && !state.modality.size && !state.expertise.size;
+    const picked = (v) => setsOf(v).some((s) => s.size > 0);
     const cards = [...document.querySelectorAll('#cards > article')];
     const coCards = [...document.querySelectorAll('#co-cards > article')];
     const count = document.getElementById('count');
     const empty = document.getElementById('empty');
     const coEmpty = document.getElementById('co-empty');
+    const qInput = document.getElementById('q');
     const tabs = [...document.querySelectorAll('.dview [role="tab"]')];
+    const matches = (card, v) => Object.entries(state[v]).every(([k, set]) => anyIn(set, (card.dataset[k] || '').split('|'))) &&
+      (!state.q || card.dataset.text.includes(state.q));
+    function writeURL() {
+      const u = new URL(location.href);
+      for (const k of [...u.searchParams.keys()]) if (k === 'view' || k === 'q' || msels.some((d) => d.dataset.group === k)) u.searchParams.delete(k);
+      if (state.view === 'companies') u.searchParams.set('view', 'companies');
+      for (const [k, set] of Object.entries(state[state.view])) for (const val of set) u.searchParams.append(k, val);
+      if (state.q) u.searchParams.set('q', qInput.value.trim());
+      if (u.href !== location.href) history.replaceState(null, '', u);
+    }
     function apply() {
-      if (state.view === 'companies') {
-        let k = 0;
-        for (const c of coCards) {
-          const ok = !state.q || c.dataset.text.includes(state.q);
-          c.classList.toggle('hidden', !ok);
-          if (ok) k++;
-        }
-        count.textContent = k === 1 ? '1 company' : `${k} companies`;
-        document.getElementById('clear').classList.toggle('hidden', !state.q);
-        empty.classList.add('hidden');
-        if (coEmpty) coEmpty.classList.toggle('hidden', k !== 0 || coCards.length === 0);
-        return;
-      }
+      const v = state.view;
+      const list = v === 'companies' ? coCards : cards;
       let n = 0;
-      for (const c of cards) {
-        const roles = c.dataset.roles.split('|');
-        const mods = (c.dataset.modality || '').split('|');
-        const exp = (c.dataset.expertise || '').split('|');
-        const ok = anyIn(state.role, roles) && anyIn(state.modality, mods) && anyIn(state.expertise, exp) &&
-          (!state.q || c.dataset.text.includes(state.q));
+      for (const c of list) {
+        const ok = matches(c, v);
         c.classList.toggle('hidden', !ok);
         if (ok) n++;
       }
-      count.textContent = n === 1 ? '1 member' : `${n} members`;
-      if (cotw) cotw.hidden = !(noFilters() && !state.q);
-      document.getElementById('clear').classList.toggle('hidden', noFilters() && !state.q);
-      empty.classList.toggle('hidden', n !== 0);
+      syncMore();
+      const busy = picked(v) || !!state.q;
+      document.getElementById('clear').classList.toggle('hidden', !busy);
+      if (v === 'companies') {
+        count.textContent = n === 1 ? '1 organization' : `${n} organizations`;
+        empty.classList.add('hidden');
+        if (coEmpty) coEmpty.classList.toggle('hidden', n !== 0 || coCards.length === 0);
+      } else {
+        count.textContent = n === 1 ? '1 member' : `${n} members`;
+        if (cotw) cotw.hidden = busy;
+        empty.classList.toggle('hidden', n !== 0);
+      }
+      writeURL();
     }
-    const msels = [...document.querySelectorAll('details.msel')];
+    // "More filters": a count shows on the button when a tucked-away filter is on.
+    const moreBtns = [...document.querySelectorAll('.dmore')];
+    function syncMore() {
+      for (const b of moreBtns) {
+        const v = b.closest('.dfset').dataset.for;
+        const n = msels.filter((d) => d.dataset.view === v && d.dataset.more).reduce((k, d) => k + state[v][d.dataset.group].size, 0);
+        const badge = b.querySelector('.dmore-n');
+        badge.hidden = n === 0;
+        badge.textContent = String(n);
+      }
+    }
+    function openMore(b, open) {
+      b.setAttribute('aria-expanded', String(open));
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+    }
+    for (const b of moreBtns) b.addEventListener('click', () => openMore(b, b.getAttribute('aria-expanded') !== 'true'));
     function syncMsel(d) {
-      const set = state[d.dataset.group];
+      const set = state[d.dataset.view][d.dataset.group];
       const sum = d.querySelector('.msel-sum');
       sum.textContent = set.size === 0 ? 'All' : set.size === 1 ? [...set][0] : `${set.size} picked`;
       d.classList.toggle('on', set.size > 0);
@@ -327,20 +374,20 @@ const accentFor = (m) => {
       d.addEventListener('change', (e) => {
         const cb = e.target;
         if (!(cb instanceof HTMLInputElement)) return;
-        const set = state[d.dataset.group];
+        const set = state[d.dataset.view][d.dataset.group];
         if (cb.checked) set.add(cb.value); else set.delete(cb.value);
-        if (window.umami && cb.checked) window.umami.track('Directory filter', { group: d.dataset.group, value: cb.value });
+        if (window.umami && cb.checked) window.umami.track('Directory filter', { view: d.dataset.view, group: d.dataset.group, value: cb.value });
         syncMsel(d);
         apply();
       });
-      d.querySelector('.msel-clear').addEventListener('click', () => { state[d.dataset.group].clear(); syncMsel(d); d.open = false; apply(); });
+      d.querySelector('.msel-clear').addEventListener('click', () => { state[d.dataset.view][d.dataset.group].clear(); syncMsel(d); d.open = false; apply(); });
     }
     document.addEventListener('click', (e) => { for (const d of msels) if (d.open && !d.contains(e.target)) d.open = false; });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       for (const d of msels) if (d.open) { d.open = false; d.querySelector('summary').focus(); }
     });
-    function setView(v, push) {
+    function setView(v) {
       state.view = v === 'companies' ? 'companies' : 'people';
       for (const t of tabs) {
         const on = t.dataset.view === state.view;
@@ -349,30 +396,43 @@ const accentFor = (m) => {
       }
       document.getElementById('view-people').hidden = state.view !== 'people';
       document.getElementById('view-companies').hidden = state.view !== 'companies';
-      for (const el of document.querySelectorAll('[data-for="people"]')) el.classList.toggle('hidden', state.view !== 'people');
-      document.getElementById('q').placeholder = state.view === 'companies' ? 'Try clinic, research, a member name' : 'Try ketamine, policy, Denver';
-      if (push) {
-        const u = new URL(location.href);
-        if (state.view === 'companies') u.searchParams.set('view', 'companies'); else u.searchParams.delete('view');
-        history.replaceState(null, '', u);
-      }
+      for (const el of document.querySelectorAll('.dfset[data-for]')) el.hidden = el.dataset.for !== state.view;
+      for (const d of msels) d.open = false;
+      qInput.placeholder = state.view === 'companies' ? 'Try clinic, research, a member name' : 'Try policy, research, Denver';
       apply();
     }
     for (const t of tabs) {
-      t.addEventListener('click', () => setView(t.dataset.view, true));
+      t.addEventListener('click', () => setView(t.dataset.view));
       t.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
         const next = tabs[(tabs.indexOf(t) + 1) % tabs.length];
         next.focus();
-        setView(next.dataset.view, true);
+        setView(next.dataset.view);
       });
     }
-    const startView = new URLSearchParams(location.search).get('view') || (location.hash === '#companies' ? 'companies' : 'people');
-    setView(startView, false);
-    document.getElementById('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
+    // Open with whatever a shared link asks for. Values match the tick-box labels, ignoring case;
+    // anything that isn't a choice on this page is dropped.
+    const params = new URLSearchParams(location.search);
+    const startView = params.get('view') || (location.hash === '#companies' ? 'companies' : 'people');
+    const sv = startView === 'companies' ? 'companies' : 'people';
+    for (const d of msels) {
+      if (d.dataset.view !== sv) continue;
+      const wanted = params.getAll(d.dataset.group).flatMap((x) => x.split(',')).map((x) => x.trim().toLowerCase()).filter(Boolean);
+      for (const cb of d.querySelectorAll('input[type=checkbox]')) if (wanted.includes(cb.value.toLowerCase())) state[sv][d.dataset.group].add(cb.value);
+      syncMsel(d);
+    }
+    // A shared link that sets a tucked-away filter opens "More filters" so the pick is visible.
+    for (const b of moreBtns) {
+      const v = b.closest('.dfset').dataset.for;
+      if (msels.some((d) => d.dataset.view === v && d.dataset.more && state[v][d.dataset.group].size)) openMore(b, true);
+    }
+    if (params.get('q')) { qInput.value = params.get('q'); state.q = qInput.value.trim().toLowerCase(); }
+    setView(sv);
+    qInput.addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
     document.getElementById('clear').addEventListener('click', () => {
-      state.role.clear(); state.modality.clear(); state.expertise.clear(); state.q = '';
-      document.getElementById('q').value = '';
+      for (const set of setsOf(state.view)) set.clear();
+      state.q = '';
+      qInput.value = '';
       for (const d of msels) { syncMsel(d); d.open = false; }
       apply();
     });
@@ -402,12 +462,26 @@ const accentFor = (m) => {
     .mcard:hover .mcard-go, .ccard:hover .mcard-go { opacity: 1; }
     .mcard:hover .mcard-go span, .ccard:hover .mcard-go span { transform: translateX(5px); }
     @keyframes mcard-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    .dview { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; border: 1px solid var(--line-2); align-self: flex-start; }
-    .dview button { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 8px 20px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background .2s ease, color .2s ease; }
-    .dview button[aria-selected="true"] { background: var(--ink); color: #fff; }
+    .dview { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: #fff; border: 2px solid #752A32; align-self: flex-start; }
+    .dview button { font: inherit; font-family: var(--serif); font-size: 19px; font-weight: 600; min-height: 52px; padding: 10px 26px; border: 0; border-radius: 999px; background: transparent; color: #752A32; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: background .2s ease, color .2s ease; }
+    .dview button:hover:not([aria-selected="true"]) { background: color-mix(in srgb, #752A32 10%, transparent); }
+    .dview button[aria-selected="true"] { background: #752A32; color: #fff; }
     .dview button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     .dview-n { font-size: 12px; font-weight: 600; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); }
-    .dfilters { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; max-width: 720px; }
+    .dfilters { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; max-width: min(100%, calc(var(--cols, 3) * 240px)); }
+    .dfset { display: flex; flex-direction: column; gap: 10px; }
+    .dfset[hidden], .dfmore[hidden] { display: none; }
+    .dmore { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--forest); border-radius: 999px; background: #EAEBE4; font: inherit; font-size: 15px; font-weight: 600; color: var(--forest); cursor: pointer; transition: background .15s ease, color .15s ease; }
+    .dmore:hover, .dmore[aria-expanded="true"] { background: var(--forest); color: #fff; }
+    .dmore-ic { flex: none; }
+    .dmore-hint { font-weight: 400; color: #6B6767; }
+    .dmore-hint::before { content: "\00B7"; margin-right: 8px; }
+    .dmore:hover .dmore-hint, .dmore[aria-expanded="true"] .dmore-hint { color: rgba(255,255,255,.8); }
+    .dmore::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; }
+    .dmore[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
+    .dmore:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+    .dmore-n { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: #FF4930; color: #fff; font-size: 12px; text-align: center; }
+    .dmore-n[hidden] { display: none; }
     .dfilter { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .dfilter-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
     .msel { position: relative; }
@@ -425,8 +499,14 @@ const accentFor = (m) => {
     .msel-opt span:first-of-type { flex: 1; }
     .msel-n { font-size: 12px; color: var(--muted, #6B6767); }
     .msel-clear { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; font-size: 14px; color: var(--forest); text-decoration: underline; cursor: pointer; text-align: left; }
+    @media (max-width: 760px) {
+      .dfilters { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%; }
+      .dfilter .msel-panel { left: 0; right: auto; }
+      .dfilter:nth-child(even) .msel-panel { left: auto; right: 0; }
+    }
     @media (max-width: 420px) { .dfilters { gap: 8px; } .msel summary { padding-left: 10px; padding-right: 26px; background-position: right 9px center; } }
     .cotw { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center; margin: 0 0 28px; padding: 22px; border-radius: 20px; background: linear-gradient(135deg, #F3F3EE, #EAEBE4); border: 1px solid #D6D7CF; }
+    .cotw[hidden] { display: none; }
     .cotw-card { width: 220px; }
     .cotw-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .cotw-text .eyebrow { margin: 0; }
@@ -459,10 +539,14 @@ const accentFor = (m) => {
     .surprise .btn.ghost { color: #E0E2D8; border-color: rgba(224,226,216,.6); background: transparent; }
     .sp-close { font: inherit; font-size: 14px; background: none; border: 0; color: #B9BAB3; text-decoration: underline; margin-top: 12px; cursor: pointer; }
     @media (prefers-reduced-motion: reduce) { .is-dealt .sp-card { animation: none; } }
-    .dir-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+    .dir-ctas { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dcta { display: inline-flex; align-items: center; min-height: 38px; padding: 7px 16px; border: 1.5px solid #231F20; border-radius: 999px; background: #fff; color: #231F20; font-size: 14px; font-weight: 600; text-decoration: none; transition: background .15s ease, color .15s ease; }
+    .dcta:hover { background: #231F20; color: #fff; }
+    .dcta:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     @media (max-width: 560px) {
-      .dir-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-      .dir-ctas .btn { padding: 12px 10px; font-size: 15px; white-space: nowrap; }
+      .dview { display: flex; align-self: stretch; }
+      .dview button { flex: 1; justify-content: center; font-size: 17px; padding: 10px 12px; }
+      .dcta { padding: 6px 13px; font-size: 13.5px; }
     }
     .ccard { --acc: #752A32; position: relative; overflow: hidden; border-color: #D6D7CF; background: linear-gradient(180deg, color-mix(in srgb, #752A32 7%, #F3F3EE) 0, #F3F3EE 96px); animation: mcard-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
     .ccard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: #752A32; }

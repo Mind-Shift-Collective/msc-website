@@ -9,7 +9,6 @@ import Sunburst from '../../../components/Sunburst.astro';
 import { companyTypes, companyStructures, fundingStages, companyLookingForGroups, companyTerms, companyTermsVersion } from '../../../lib/companies.js';
 
 const SITE = 'https://www.mindshiftcollective.net';
-const sample = '/directory/companies/threshold-health/';
 ---
 <Base title="List your company" current="/directory" index canonical={`${SITE}/directory/submit/company/`} description="List your organization in the Mind Shift Collective directory. One short form: tick what you want shown, and people can ask MSC for an introduction.">
   <section class="has-sun" style="padding-top:40px;padding-bottom:64px;overflow:clip;">
@@ -24,11 +23,6 @@ const sample = '/directory/companies/threshold-health/';
           <div><strong>Reviewed by hand</strong><span>We email you when it goes live, usually within a week.</span></div>
           <div><strong>Your own page and badge</strong><span>Every listing gets a profile page and a "Member of Mind Shift Collective" badge for your site.</span></div>
         </div>
-        <a class="co-sample" href={sample} data-umami-event="Company form sample open">
-          <span class="co-sample-mark" aria-hidden="true">TH</span>
-          <span><b>See a sample listing</b><small>Threshold Health, with every option on</small></span>
-          <span aria-hidden="true">→</span>
-        </a>
         <p class="muted" style="margin:0;font-size:14px;">Listing yourself too? <a href="/directory/submit/">Add your own listing</a>. Changing or removing a company? <a href="/directory/submit/?request=update">Use the main form</a>.</p>
       </aside>
 
@@ -222,11 +216,6 @@ const sample = '/directory/companies/threshold-health/';
     .howlist { display: grid; gap: 12px; margin-top: 4px; }
     .howlist > div { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; }
     .howlist span { color: var(--ink-2); font-size: 15px; }
-    .co-sample { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid #F1D3CC; background: linear-gradient(135deg, #FFF6F3, #F4ECEC); color: var(--ink); text-decoration: none; }
-    .co-sample:hover { border-color: #E3AFA4; }
-    .co-sample > span:nth-child(2) { display: grid; flex: 1; }
-    .co-sample small { color: var(--ink-2); font-size: 13px; }
-    .co-sample-mark { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: #752A32; color: #fff; font-weight: 700; font-size: 14px; }
     .co-form { gap: 16px; }
     .co-h { display: flex; align-items: center; gap: 10px; font-family: var(--sans, inherit); font-size: 19px; font-weight: 600; margin: 10px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
     .co-h:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }

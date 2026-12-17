@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+// Where a member answers an introduction request. The email we send them links here with
+// ?id=<intro>&k=<secret>&a=yes|no. Nothing is recorded until they press the button, so an
+// email scanner that opens the link can't answer for them. The button posts to the
+// intro-respond function, which passes the answer to the directory Apps Script
+// (docs/apps-script/directory-submissions.gs). Never indexed, never linked from the site.
+---
+<Base title="Introduction request" description="Answer an introduction request from a Mind Shift Collective member.">
+  <Fragment slot="head"><meta name="robots" content="noindex, nofollow" /><meta name="referrer" content="no-referrer" /></Fragment>
+  <section style="padding-top:64px;padding-bottom:64px;">
+    <div class="wrap stack" style="max-width:560px;">
+      <p class="eyebrow">Introductions</p>
+      <div id="ir-ask" class="stack" hidden>
+        <h1 style="font-size:clamp(32px,5vw,44px);" id="ir-title">Introduction request</h1>
+        <p class="lede" id="ir-lede"></p>
+        <div class="row" style="gap:12px;">
+          <button type="button" class="btn" id="ir-go"></button>
+          <button type="button" class="btn ghost" id="ir-switch"></button>
+        </div>
+        <p class="muted" id="ir-msg" aria-live="polite" style="min-height:1.4em;margin:0;"></p>
+      </div>
+      <div id="ir-done" class="stack" hidden tabindex="-1">
+        <h1 style="font-size:clamp(32px,5vw,44px);" id="ir-done-title"></h1>
+        <p class="lede" id="ir-done-text"></p>
+        <a class="btn ghost" href="/directory/" style="align-self:flex-start;">Go to the directory</a>
+      </div>
+      <div id="ir-bad" class="stack" hidden>
+        <h1 style="font-size:clamp(32px,5vw,44px);">This link doesn't work</h1>
+        <p class="lede">It may be incomplete. Open it again from the email, or reply to that email and we'll sort it out.</p>
+      </div>
+    </div>
+  </section>
+  <script>
+    const p = new URLSearchParams(location.search);
+    const id = p.get('id') || '';
+    const key = p.get('k') || '';
+    let answer = (p.get('a') || '').toLowerCase();
+    // Keep the secret out of the address bar and history once read.
+    history.replaceState(null, '', location.pathname);
+    const $ = (s) => document.getElementById(s);
+    const show = (name) => { for (const n of ['ir-ask', 'ir-done', 'ir-bad']) $(n).hidden = n !== name; };
+    function paint() {
+      const yes = answer === 'yes';
+      $('ir-title').textContent = yes ? 'Say yes to this introduction?' : 'Say no to this introduction?';
+      $('ir-lede').textContent = yes
+        ? 'We will send one email to you both, with the note they wrote. Your email address is shared only in that email.'
+        : 'We will let them know kindly that it will not go ahead this time. We will not give a reason.';
+      $('ir-go').textContent = yes ? 'Yes, introduce us' : 'No, thanks';
+      $('ir-switch').textContent = yes ? 'I meant no' : 'I meant yes';
+      $('ir-msg').textContent = '';
+    }
+    function done(title, text) {
+      $('ir-done-title').textContent = title;
+      $('ir-done-text').textContent = text;
+      show('ir-done');
+      $('ir-done').focus();
+    }
+    if (!/^I\d{6}-[0-9a-f]{6}$/i.test(id) || !/^[0-9a-f]{32}$/i.test(key) || !['yes', 'no'].includes(answer)) {
+      show('ir-bad');
+    } else {
+      paint();
+      show('ir-ask');
+      $('ir-switch').addEventListener('click', () => { answer = answer === 'yes' ? 'no' : 'yes'; paint(); });
+      $('ir-go').addEventListener('click', async () => {
+        const btns = [$('ir-go'), $('ir-switch')];
+        btns.forEach((b) => (b.disabled = true));
+        $('ir-msg').textContent = 'Sending…';
+        try {
+          const r = await fetch('/.netlify/functions/intro-respond', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, key, answer }) });
+          const d = await r.json();
+          if (d.ok && d.already) return done('Already answered', `This request was already ${d.status}. Nothing more to do.`);
+          if (d.ok && d.status === 'accepted') {
+            try { window.umami?.track('Member intro answer', { answer: 'yes' }); } catch {}
+            return done('Thank you', `We've sent the introduction to you and ${d.requester || 'them'}. Look for it in your inbox.`);
+          }
+          if (d.ok && d.status === 'declined') {
+            try { window.umami?.track('Member intro answer', { answer: 'no' }); } catch {}
+            return done('Thanks for letting us know', 'We will let them know kindly. Nothing else is needed from you.');
+          }
+          if (d.error === 'not found') return show('ir-bad');
+          throw new Error(d.error || 'failed');
+        } catch {
+          btns.forEach((b) => (b.disabled = false));
+          $('ir-msg').textContent = 'That did not go through. Please try again, or reply to the email.';
+        }
+      });
+    }
+  </script>
+</Base>
+
+<style>
+  .stack[hidden] { display: none; }
+</style>

@@ -49,7 +49,11 @@ export const handler = async (event) => {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      // The directory script uses these two for member intros: a deploy preview never emails real
+      // people, and the Yes and No links point back at the site the request came from.
+      body: JSON.stringify(envName === 'DIRECTORY_WEBHOOK_URL'
+        ? { ...payload, msc_context: process.env.CONTEXT || '', msc_base_url: (process.env.CONTEXT === 'production' ? process.env.URL : process.env.DEPLOY_PRIME_URL) || '' }
+        : payload),
       redirect: 'follow',
     });
     const text = await res.text();

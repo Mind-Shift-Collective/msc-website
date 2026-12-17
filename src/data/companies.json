@@ -6,6 +6,7 @@
     "structure": "",
     "stage": "",
     "city": "",
+    "regionGroup": "US and Canada",
     "founded": "",
     "about": "LYT Marketing Alchemy is a marketing strategy firm for alternative, innovative and psychedelic medicine, with nine years in psychedelics and two in longevity. It works with ibogaine practitioners across North, Central and South America and brings hands-on policy experience to the field.",
     "offers": "Full marketing strategy for alternative, innovative and psychedelic medicines. LYT is a partner of Longevity Global (LA chapter) and has legislative and educational projects under way to support access to iboga and ibogaine.",
@@ -15,14 +16,6 @@
       "Training",
       "Tech & AI",
       "Harm reduction"
-    ],
-    "modalities": [
-      "Ibogaine",
-      "Ketamine",
-      "Psilocybin",
-      "MDMA",
-      "5-MeO-DMT",
-      "LSD"
     ],
     "lookingFor": [
       "Research partners",
@@ -42,5 +35,33 @@
         "slug": "kimberly-adams"
       }
     ]
+  },
+  {
+    "slug": "psych-med-school",
+    "name": "Psych Med School",
+    "type": "Training or education",
+    "structure": "For-profit",
+    "stage": "Bootstrapped or revenue funded",
+    "city": "Appalachia",
+    "regionGroup": "US and Canada",
+    "founded": "",
+    "about": "Psych Med School serves healthcare professionals and students exploring their place in the psychedelic medicine field. It helps them navigate educational pathways and make informed decisions about training that fits their professional goals.",
+    "offers": "Psychedelic medicine education through podcast interviews with training program directors and innovators, professional lectures, a guided self-assessment (the SCOUTT), and personalized career and training coaching.",
+    "expertise": [
+      "Training"
+    ],
+    "lookingFor": [
+      "Customers or pilot sites",
+      "Referral partners",
+      "Grants",
+      "Advisors"
+    ],
+    "url": "https://www.psychmedschool.com/",
+    "logo": "/directory/companies/psych-med-school/logo.png",
+    "video": "",
+    "deck": "",
+    "intro": true,
+    "visibility": "external",
+    "consentDate": "2026-12-17"
   }
 ]

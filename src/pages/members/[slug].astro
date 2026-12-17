@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import IntroRequestForm from '../../components/IntroRequestForm.astro';
 import YouTube from '../../components/YouTube.astro';
 import members from '../../data/members.json';
+import { publicFocus } from '../../lib/directory-options.js';
 import { companies as companyPages } from '../../lib/companies.js';
 
 export function getStaticPaths() {
@@ -69,10 +70,10 @@ const schema = {
           <div class="stack" style="gap:10px;min-width:0;">
             <h1 style="font-size:clamp(38px,5vw,52px);">{m.name}{m.credentials && <span style="font-size:.5em;color:var(--ink-2);">, {m.credentials}</span>}</h1>
             {m.headline && <p class="mtag">{m.headline}</p>}
-            <p style="font-size:19px;color:var(--ink-2);">{roleLabels[0]}{company ? `, ${company.name}` : ''} · {m.city}</p>
+            <p style="font-size:19px;color:var(--ink-2);">{roleLabels[0]}{company ? `, ${company.name}` : ''}{m.city ? ` · ${m.city}` : ''}</p>
             <div class="row" style="gap:6px;">
               {roleLabels.map((r) => <span class="chip solid">{r}</span>)}
-              {m.focus.map((f) => <span class="chip">{f}</span>)}
+              {publicFocus(m.focus).map((f) => <span class="chip">{f}</span>)}
             </div>
           </div>
         </div>

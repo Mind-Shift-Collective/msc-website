@@ -1,0 +1,21 @@
+---
+// One row of directory filters: a tick-box list per group. Used by src/pages/directory.astro.
+interface Props { view: string; groups: { key: string; label: string; more?: boolean; opts: string[]; count: (o: string) => number }[]; cls?: string }
+const { view, groups, cls = '' } = Astro.props;
+---
+<div class={`dfilters ${cls}`} style={`--cols:${groups.length}`}>
+  {groups.map((g) => (
+    <div class="dfilter">
+      <span class="dfilter-label" id={`fl-${view}-${g.key}`}>{g.label}</span>
+      <details class="msel" data-view={view} data-group={g.key} data-more={g.more ? '1' : undefined}>
+        <summary aria-labelledby={`fl-${view}-${g.key} fs-${view}-${g.key}`}><span id={`fs-${view}-${g.key}`} class="msel-sum">All</span></summary>
+        <div class="msel-panel" role="group" aria-labelledby={`fl-${view}-${g.key}`}>
+          {g.opts.map((o) => (
+            <label class="msel-opt"><input type="checkbox" value={o} /><span>{o}</span>{g.count(o) > 0 && <span class="msel-n">{g.count(o)}</span>}</label>
+          ))}
+          <button type="button" class="msel-clear">Clear</button>
+        </div>
+      </details>
+    </div>
+  ))}
+</div>

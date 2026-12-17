@@ -54,9 +54,9 @@ form in Netlify (Forms, company-listing, notifications) so it reaches hello@.
 
 To publish, add the organization to `src/data/companies.json` with `consentDate`, and only the
 items it ticked: `slug`, `name`, `type`, `structure`, `stage`, `city`, `founded`, `about`, `offers`,
-`expertise[]`, `modalities[]`, `lookingFor[]`, `url`, `logo`, `video`, `deck` (put the PDF in
+`expertise[]`, `lookingFor[]`, `url`, `logo`, `video`, `deck` (put the PDF in
 `public/directory/companies/<slug>/`), `intro` (false turns the introduction button off),
-`visibility`. Choices and the sample live in `src/lib/companies.js` and `src/data/sample-companies.json`.
+`visibility`. Choices live in `src/lib/companies.js`; `src/data/sample-companies.json` can hold a sample company (empty now).
 
 Each listed company gets `/directory/companies/<slug>/` (profile: website, video, deck download,
 introduction request) and `/directory/companies/<slug>/badge/` (copy-paste badge linked to the profile).
@@ -103,7 +103,6 @@ Visibility: **private** means MSC only, never shown on the site.
 | company_logo | image file (5 MB) | no | JPG, PNG, WebP, SVG | public only if company_show has Logo |
 | roles[] | enum list, 1 to 3 | yes | Founder, Builder, Clinician, Therapist, Researcher, Funder, Consultant, Educator, Operator, Policy & legal, Pharma & drug development, Media, Other | public |
 | role_other | string (40) | if Other | free text; never shown on the card. Reviewed to decide which roles to add to the list | private |
-| modalities[] | enum list | no | Ketamine, Esketamine (Spravato), Psilocybin, MDMA, Ibogaine, 5-MeO-DMT, LSD, Non-drug and breathwork, Not modality specific | public |
 | expertise[] | enum list, 1 to 5 | yes | Clinical care, Integration, Research, Clinical trials, Drug development, Clinic operations, Payers, Compounding, Regulatory, Policy, Training, Tech & AI, Investing, Fundraising, Marketing & growth, Veterans, Harm reduction, Indigenous & traditional practice | public |
 | headline | string (120) | yes | | public |
 | bio | string (450) | yes | | public |
@@ -139,7 +138,6 @@ information" panel right above them.
 | company_location | string (80) | yes | city and region, or Remote | public |
 | company_region_group | enum | no | the region list plus Global | public |
 | company_areas[] | enum list, up to 5 (labeled Expertise on the form) | no | same list as expertise | public |
-| company_modalities[] | enum list | no | same list as modalities | public |
 | company_about | string (400) | no | | public if company_show has Description |
 | company_offers | string (300) | no | | public if company_show has Description |
 | company_looking_for[] | enum list | no | Customers or pilot sites, Clinical partners, Research partners, Referral partners, Distribution partners, Grants, Investors (VC or angel), Hiring, Advisors, Peer learning, Training and education, Regulatory guidance, Policy allies | public |
@@ -173,7 +171,6 @@ status, government IDs or money.
   "headline": "...",
   "roles": ["Founder"],
   "otherRole": "",
-  "modalities": ["Ketamine"],
   "focus": ["Payers", "Policy"],
   "bio": "...",
   "helpWith": "...",
@@ -193,7 +190,11 @@ status, government IDs or money.
 }
 ```
 
-- `focus` is what the directory filters on: expertise plus modalities (leave out "Not modality specific"). The directory splits it back into a Modality filter and an Expertise filter using the lists in src/lib/directory-options.js, which the form uses too.
+- `regionGroup` comes from the form's `region_group` (people) or `company_region_group` (companies). The directory's Region filter uses it.
+- The directory filters on `roles`, `focus`, `openTo`, `regionGroup` and `lookingForTags` (people) and `lookingFor`, `type`, `regionGroup` and `stage` (companies). Selected filters show in the page address, so a filtered view can be shared, for example `/directory/?expertise=Payers&open=Advising`.
+- `matchOptIn` comes from `match_opt_in` (`members`, `anyone`, or `none` when the box is unticked). Matching and the monthly match email are in docs/matching.md.
+- `focus` is the member's expertise, from the list in src/lib/directory-options.js, which the form uses too.
+- No substance or modality preference is asked or stored anywhere (Nick, Dec 17). Older submissions may hold a `modalities[]` or `company_modalities[]` answer: leave it out of members.json and companies.json.
 - Leave a link out of the card when the member did not tick it in show_links.
 - Email never goes in members.json. Keep it with the submission (Netlify Forms or the sheet).
 - `memberSince` is not asked on the form. At review, match the submitter's email to the "Accepted" tab of the "MSC Member Applications" sheet and use the year in its "Submitted" column. Members who joined before that sheet (the March 2026 Slack export has no join dates) have no year there: leave it empty or ask Nick.
@@ -212,7 +213,6 @@ status, government IDs or money.
   "location": "Austin, TX",
   "regionGroup": "US and Canada",
   "areas": ["Clinical care"],
-  "modalities": ["Ketamine"],
   "about": "...",
   "offers": "...",
   "lookingFor": ["Research partners"],
@@ -239,13 +239,13 @@ Then delete the old submissions in Netlify Forms, as the Privacy Policy says.
 ## Ready for matching later
 
 Matching (for members, or an outsider describing what they need) can compare:
-- what someone needs (`looking_for_tags`, `looking_for`) against what others offer (`expertise`, `modalities`, `roles`, `open_to`, `can_help_with`);
+- what someone needs (`looking_for_tags`, `looking_for`) against what others offer (`expertise`, `roles`, `open_to`, `can_help_with`);
 - `region_group` and `work_mode` for location fit;
 - only people whose `match_opt_in` allows it (`anyone` for outsiders, `anyone` or `members` for members);
 - organizations by `company_type`, `company_areas`, `company_offers` and `company_looking_for`, only when `consent_company_matching` is ticked.
 
 The tag fields come from fixed lists, so they compare cleanly. The free-text
-fields give a matcher the nuance. MSC still makes each introduction by email.
+fields give a matcher the nuance. Introductions are double opt in: see docs/matching.md.
 
 ## Member badge
 

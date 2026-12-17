@@ -22,6 +22,19 @@
   status = 200
   force = true
 
+# Removed sample company (Threshold Health): old links go to the companies view.
+[[redirects]]
+  from = "/directory/companies/threshold-health"
+  to = "/directory/?view=companies"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/directory/companies/threshold-health/*"
+  to = "/directory/?view=companies"
+  status = 301
+  force = true
+
 # Removed member profile (Renuka Narain, earlier Renuka Surujnarain): old links go to the directory.
 [[redirects]]
   from = "/members/renuka-narain"
@@ -186,6 +199,19 @@
   status = 200
   force = true
 
+# Where a member answers an introduction request (linked only from that email; noindex).
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/intro"
+  to = "/directory/intro"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/intro/*"
+  to = "/directory/intro/:splat"
+  status = 200
+  force = true
+
 # Company pages and their badge pages (/directory/companies/<slug>/ and .../badge/).
 [[redirects]]
   from = "https://www.mindshiftcollective.net/directory/companies/*"
@@ -289,6 +315,24 @@
 [[redirects]]
   from = "https://www.mindshiftcollective.net/members/kimberly-adams.jpg"
   to = "/members/kimberly-adams.jpg"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/l-goodbread"
+  to = "/members/l-goodbread"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/l-goodbread/*"
+  to = "/members/l-goodbread/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/members/l-goodbread.jpg"
+  to = "/members/l-goodbread.jpg"
   status = 200
   force = true
 
@@ -459,6 +503,19 @@
   status = 200
   force = true
 
+# Where a member answers an introduction request (linked only from that email; noindex).
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/intro"
+  to = "/directory/intro"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/intro/*"
+  to = "/directory/intro/:splat"
+  status = 200
+  force = true
+
 # Company pages and their badge pages (/directory/companies/<slug>/ and .../badge/).
 [[redirects]]
   from = "https://mindshiftcollective.net/directory/companies/*"
@@ -562,6 +619,24 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/members/kimberly-adams.jpg"
   to = "/members/kimberly-adams.jpg"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/l-goodbread"
+  to = "/members/l-goodbread"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/l-goodbread/*"
+  to = "/members/l-goodbread/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/members/l-goodbread.jpg"
+  to = "/members/l-goodbread.jpg"
   status = 200
   force = true
 

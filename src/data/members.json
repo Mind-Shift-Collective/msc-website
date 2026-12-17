@@ -7,13 +7,13 @@
     "initials": "NN",
     "photo": "/members/nick-nowak.jpg",
     "city": "Asheville, NC",
+    "regionGroup": "US and Canada",
     "headline": "A pharmacist who builds things, and helps others build theirs.",
     "roles": [
       "Founder",
       "Consultant"
     ],
     "focus": [
-      "Ketamine",
       "Compounding",
       "Payers",
       "Regulatory",
@@ -75,6 +75,7 @@
     "initials": "DD",
     "photo": "/members/david-drapkin.jpg",
     "city": "Israel",
+    "regionGroup": "Middle East",
     "headline": "Founder, Therapist, Social Worker, Podcast Host, Clinical AI Architect",
     "roles": [
       "Founder",
@@ -132,6 +133,7 @@
     "initials": "KA",
     "photo": "/members/kimberly-adams.jpg",
     "city": "Puerto Vallarta and Los Angeles (remote)",
+    "regionGroup": "Latin America",
     "headline": "Former tech marketer turned alternative medicine marketing strategist and legislative advocate",
     "roles": [
       "Founder",
@@ -140,12 +142,6 @@
       "Media"
     ],
     "focus": [
-      "Ibogaine",
-      "Ketamine",
-      "Psilocybin",
-      "MDMA",
-      "5-MeO-DMT",
-      "LSD",
       "Marketing & growth",
       "Policy",
       "Regulatory",
@@ -182,6 +178,73 @@
       {
         "title": "Beyond the Medicine, a YouTube channel on ibogaine",
         "type": "Talk or podcast",
+        "link": "",
+        "note": ""
+      }
+    ],
+    "slackOk": true,
+    "visibility": "external"
+  },
+  {
+    "slug": "l-goodbread",
+    "sample": false,
+    "draft": false,
+    "name": "L Goodbread",
+    "initials": "LG",
+    "photo": "/members/l-goodbread.jpg",
+    "city": "",
+    "headline": "Reimagining medicine. Educating clinicians. Challenging paradigms.",
+    "roles": [
+      "Clinician",
+      "Educator",
+      "Media"
+    ],
+    "focus": [
+      "Training"
+    ],
+    "bio": "L is a physician associate, psychedelic medicine educator and founder of Psych Med School, a podcast that showcases psychedelic medicine training programs, their curricula and their educational philosophies. Through education, conversations with program directors and personalized coaching, L helps healthcare professionals find their place in psychedelic medicine and choose training that fits their purpose.",
+    "helpWith": "Psychedelic training navigation, career coaching, clinician education, networking, podcast features for training programs, psychiatry, addiction medicine, and deprescribing for psychedelic readiness.",
+    "lookingFor": "Educational partnerships, podcast guests, speaking opportunities, and meaningful connections with others advancing psychedelic medicine education for healthcare professionals.",
+    "lookingForTags": [
+      "Advisors",
+      "Mentorship",
+      "Referral partners",
+      "Customers or pilot sites",
+      "Policy allies",
+      "Grants",
+      "Peer learning",
+      "Regulatory guidance"
+    ],
+    "openTo": [
+      "Advising",
+      "Collaborating",
+      "Speaking",
+      "Teaching or training",
+      "Press and media"
+    ],
+    "website": "https://www.psychmedschool.com/",
+    "linkedin": "https://www.linkedin.com/in/michele-goodbread-pa-c-dmsc-caq-psychiatry-dr-l-cooper-2aa00514",
+    "youtube": "",
+    "otherProfile": "",
+    "companies": [
+      {
+        "name": "Psych Med School",
+        "line": "Founder and podcast host. Psychedelic medicine education for healthcare professionals.",
+        "website": "https://www.psychmedschool.com/"
+      }
+    ],
+    "memberSince": "",
+    "credentials": "PA-C, DMSc, CAQ-Psychiatry",
+    "highlights": [
+      {
+        "title": "Real conversations with psychedelic medicine training program directors and innovators",
+        "type": "Talk or podcast",
+        "link": "",
+        "note": ""
+      },
+      {
+        "title": "A free, 12-question self-assessment to identify training pathways worth exploring",
+        "type": "Other",
         "link": "",
         "note": ""
       }

@@ -3,6 +3,7 @@
 // Each style draws a portrait card (1080x1350, for LinkedIn and Instagram posts); OG is the 1200x630 link preview.
 // Layouts use Satori's subset of CSS: flexbox only, every element with more than one child needs display:flex.
 // Absolute positioning works with top/left and a width; bottom/right are not reliable.
+import { publicFocus } from '../directory-options.js';
 // Only real card data goes on a card: no invented numbers or claims.
 
 const h = (type, style, ...children) => ({ type, props: { style, children: children.flat().filter((c) => c !== null && c !== undefined && c !== false && c !== '') } });
@@ -292,7 +293,7 @@ export function COMPANY_OG(d) {
   const tile = d.logoSrc
     ? h('div', { display: 'flex', width: 360, height: 360, background: '#FFFFFF', borderRadius: 28, alignItems: 'center', justifyContent: 'center', border: `1.5px solid ${INK}` }, img(d.logoSrc, { width: d.logoW, height: d.logoH }))
     : h('div', { display: 'flex', width: 360, height: 360, background: MAROON, borderRadius: 28, alignItems: 'center', justifyContent: 'center', color: GROUND, fontFamily: 'Fira Sans', fontWeight: 300, fontSize: 140 }, d.mono);
-  const chips = [...(c.modalities || []), ...(c.expertise || [])].slice(0, 4);
+  const chips = publicFocus(c.expertise).slice(0, 4);
   return h('div', { width: '100%', height: '100%', display: 'flex', position: 'relative', background: GROUND, fontFamily: 'DM Sans', color: INK, overflow: 'hidden' },
     abs(-120, 820, 560, { height: 447, opacity: 0.08 }, img(d.markBig, { width: 560, height: 447 })),
     abs(28, 28, 1144, { height: 574, border: `1.5px solid ${INK}` }),
