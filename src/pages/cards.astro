@@ -1,0 +1,137 @@
+---
+// Teaser for printed member cards (Nick, Dec 17): shows the two ideas and asks who would want them.
+// Nothing is for sale yet. The "card-interest" Netlify form counts interest; see docs/metrics.md.
+// Prices are what our print partner charged on Dec 17, 2026 (50 cards $23, 100 cards $45, plus shipping).
+import Base from '../layouts/Base.astro';
+import members from '../data/members.json';
+// Only members with a live page appear in the pictures (they have agreed to be shown).
+const live = members.filter((m) => !m.draft && !m.sample && m.visibility !== 'internal');
+const pick = (slug, style) => ({ slug, src: `/members/${slug}/card-${style}.png` });
+const own = [pick('nick-nowak', 'baseball'), pick('nick-nowak', 'fieldguide'), pick('nick-nowak', 'rx')];
+const deckStyles = ['fieldguide', 'whimsy', 'backstage', 'baseball', 'rx'];
+const deck = live.flatMap((m, i) => [pick(m.slug, deckStyles[(i * 2) % deckStyles.length]), pick(m.slug, deckStyles[(i * 2 + 1) % deckStyles.length])]).slice(0, 5);
+const nameOf = (slug) => live.find((m) => m.slug === slug)?.name || '';
+---
+<Base title="Printed member cards" current="/cards" description="Printed Mind Shift Collective member cards for big events: your own cards to hand out and trade, or a deck with everyone in the collective. Tell us if you would want them.">
+  <section style="padding-top:104px;padding-bottom:48px;">
+    <div class="wrap stack-lg">
+      <p class="eyebrow">Coming soon, if you want it</p>
+      <h1 style="max-width:900px;font-size:clamp(40px,5.5vw,68px);">Your member card, in print.</h1>
+      <p class="lede" style="max-width:760px;">For the big conferences, a real card beats a fumbled phone. The front is your Mind Shift Collective card. The back has a QR code that opens your member page, where people can save your contact or ask for an introduction.</p>
+      <div class="row" style="gap:12px;flex-wrap:wrap;">
+        <span class="chip">Pick your card style</span>
+        <span class="chip">Change a line or two of text</span>
+        <span class="chip">A QR code in collective colors</span>
+      </div>
+      <p><a class="btn" href="#interest" data-umami-event="Cards teaser jump">I'd want these</a></p>
+    </div>
+  </section>
+
+  <section class="band" style="padding:72px 0;">
+    <div class="wrap">
+      <div class="options">
+        <article class="card opt">
+          <div class="fan" aria-hidden="true">
+            {own.map((c, i) => <img src={c.src} alt="" width="1080" height="1350" loading={i ? 'lazy' : 'eager'} style={`--i:${i - 1}`} />)}
+          </div>
+          <p class="eyebrow">Option 1</p>
+          <h2>Your own cards</h2>
+          <p>A pack of your card to hand out at events, and to trade with other members. Every card in your pack is yours.</p>
+          <ul class="facts">
+            <li><strong>50 cards:</strong> about $23</li>
+            <li><strong>100 cards:</strong> about $45</li>
+            <li><strong>Smallest order:</strong> 50 cards</li>
+          </ul>
+        </article>
+        <article class="card opt">
+          <div class="fan" aria-hidden="true">
+            {deck.map((c, i) => <img src={c.src} alt="" width="1080" height="1350" loading="lazy" style={`--i:${i - (deck.length - 1) / 2}`} />)}
+          </div>
+          <p class="eyebrow">Option 2</p>
+          <h2>The collective deck</h2>
+          <p>One pack with a different member on every card, up to 50 of us. Collect the set, find people at the event, or leave a deck on the booth table.</p>
+          <ul class="facts">
+            <li><strong>Deck of 50:</strong> about $23</li>
+            <li><strong>Who's in it:</strong> members with a live directory page</li>
+            <li><strong>Smallest order:</strong> one deck</li>
+          </ul>
+        </article>
+      </div>
+      <p class="muted small" style="margin-top:20px;">Prices are our print partner's today, plus shipping. Nothing is for sale yet: we'll only print if enough people want it. {live.length > 0 && `Cards shown: ${[...new Set([...own, ...deck].map((c) => nameOf(c.slug)))].filter(Boolean).join(' and ')}.`}</p>
+    </div>
+  </section>
+
+  <section id="interest" style="padding:72px 0 96px;">
+    <div class="wrap narrow stack-lg">
+      <h2 style="font-size:clamp(28px,3.5vw,38px);">Would you want them?</h2>
+      <p>Tell us which one, and we'll email you if we make them. No payment and no commitment.</p>
+      <form class="panel stack" name="card-interest" method="POST" action="/thank-you?f=cards" data-netlify="true" netlify-honeypot="ci_website" id="card-interest">
+        <input type="hidden" name="form-name" value="card-interest" />
+        <input type="hidden" name="subject" value="[MSC Cards] Interest in printed cards" />
+        <p class="hidden"><label>Leave this empty <input name="ci_website" /></label></p>
+        <fieldset>
+          <legend>I'd want</legend>
+          <label class="check"><input type="radio" name="option" value="My own cards" required /> My own cards</label>
+          <label class="check"><input type="radio" name="option" value="The collective deck" /> The collective deck</label>
+          <label class="check"><input type="radio" name="option" value="Both" /> Both</label>
+        </fieldset>
+        <div class="field">
+          <label for="ci-qty">How many of my own cards <small class="muted">(optional)</small></label>
+          <select id="ci-qty" name="quantity">
+            <option value="">Choose one</option>
+            <option>50 (about $23)</option>
+            <option>100 (about $45)</option>
+            <option>200 or more</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ci-event">For which event <small class="muted">(optional)</small></label>
+          <input id="ci-event" name="event" type="text" placeholder="For example, Psychedelic Science 2027" />
+        </div>
+        <label class="check"><input type="checkbox" name="nfc" value="Yes" /> I'd pay more for a tap card (NFC) that opens my page when it touches a phone</label>
+        <div class="row" style="gap:12px;align-items:flex-start;">
+          <div class="field" style="flex:1 1 180px;"><label for="ci-name">Name</label><input id="ci-name" name="name" type="text" required autocomplete="name" /></div>
+          <div class="field" style="flex:2 1 220px;"><label for="ci-email">Email</label><input id="ci-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" /></div>
+        </div>
+        <div class="field">
+          <label for="ci-member">Are you a member?</label>
+          <select id="ci-member" name="member">
+            <option>Yes</option>
+            <option>Not yet</option>
+          </select>
+        </div>
+        <button class="btn" type="submit">Count me in</button>
+        <p class="muted" style="font-size:13px;">We only use your email to tell you about printed cards. See our <a href="/privacy">privacy policy</a>.</p>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    // Umami: which option people pick (the Thank you page also counts every send as from: cards).
+    const form = document.getElementById('card-interest') as HTMLFormElement | null;
+    form?.addEventListener('submit', () => {
+      const fd = new FormData(form);
+      const u = (window as any).umami;
+      try { u?.track('Cards interest sent', { option: String(fd.get('option') || ''), quantity: String(fd.get('quantity') || ''), nfc: fd.get('nfc') ? 'yes' : 'no' }); } catch {}
+    });
+  </script>
+
+  <style>
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+    .opt { display: flex; flex-direction: column; gap: 10px; padding: 28px; }
+    .opt h2 { font-size: clamp(26px, 3vw, 34px); }
+    .opt p { margin: 0; }
+    .fan { position: relative; height: 230px; margin: 4px 0 18px; }
+    .fan img { position: absolute; left: 50%; top: 8px; width: 150px; height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(35, 31, 32, 0.22); transform: translateX(-50%) translateX(calc(var(--i) * 58px)) rotate(calc(var(--i) * 7deg)); transform-origin: 50% 120%; transition: transform 0.25s ease; }
+    .fan:hover img { transform: translateX(-50%) translateX(calc(var(--i) * 70px)) rotate(calc(var(--i) * 9deg)); }
+    .facts { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+    .facts li { border-top: 1px solid var(--line); padding-top: 6px; }
+    @media (max-width: 520px) {
+      .fan { height: 190px; }
+      .fan img { width: 120px; transform: translateX(-50%) translateX(calc(var(--i) * 40px)) rotate(calc(var(--i) * 6deg)); }
+      .fan:hover img { transform: translateX(-50%) translateX(calc(var(--i) * 40px)) rotate(calc(var(--i) * 6deg)); }
+      .opt { padding: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .fan img { transition: none; } }
+  </style>
+</Base>

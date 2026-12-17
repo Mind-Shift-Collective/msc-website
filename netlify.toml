@@ -305,6 +305,19 @@
   status = 200
   force = true
 
+# Printed member cards teaser is public, to count interest (Nick, Dec 17).
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/cards"
+  to = "/cards"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/cards/*"
+  to = "/cards/:splat"
+  status = 200
+  force = true
+
 # IndexNow key file, so Bing and other IndexNow engines accept URL submissions (scripts/indexnow.mjs).
 [[redirects]]
   from = "https://www.mindshiftcollective.net/23d79c6d53c87b4eec05672a16ed36b6.txt"
@@ -562,6 +575,19 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/builder-series/*"
   to = "/builder-series/:splat"
+  status = 200
+  force = true
+
+# Printed member cards teaser is public, to count interest (Nick, Dec 17).
+[[redirects]]
+  from = "https://mindshiftcollective.net/cards"
+  to = "/cards"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://mindshiftcollective.net/cards/*"
+  to = "/cards/:splat"
   status = 200
   force = true
 

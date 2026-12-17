@@ -6,7 +6,7 @@ Read this before any change. It is the standing brief for every session and agen
 - Astro static site, deployed on Netlify (site: mind-shift-collective). Live domain: www.mindshiftcollective.net. Preview: mind-shift-collective.netlify.app.
 - Repo: Mind-Shift-Collective/msc-website (GitHub). Main branch is `main`.
 - Commands: `npm install`, `npm run dev` (local preview), `npm run build` (must pass before any push).
-- Netlify forms: join-request, newsletter, deadline-reminder, presenter-pitch, company-consent, advisory-brief, directory-listing (member directory submissions; fields in docs/directory-data.md). Join-request goes through the `sheet-relay` function to the Applications sheet. Newsletter syncs to MSC Kit.
+- Netlify forms: join-request, newsletter, deadline-reminder, presenter-pitch, company-consent, advisory-brief, directory-listing (member directory submissions; fields in docs/directory-data.md), card-interest (printed cards teaser on /cards/). Join-request goes through the `sheet-relay` function to the Applications sheet. Newsletter syncs to MSC Kit.
 - JOIN_ONLY in src/layouts/Base.astro hides the site menu and links outside /join. Full launch means setting it to false, removing the soft-launch redirects in netlify.toml, and setting PUBLIC_SITE_LIVE.
 
 ## Platforms
