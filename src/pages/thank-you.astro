@@ -26,6 +26,7 @@ import Base from '../layouts/Base.astro';
       'directory-company': ['Thank you. Your organization is in for review.', 'We review every listing by hand, usually within a week, and will email you when it goes live. You can change or remove it any time.'],
       'directory-remove': ['Thank you. We have your request.', 'We will confirm by email and take it down within 10 business days.'],
       contribution: ['Thank you for supporting the collective.', 'A receipt is on its way to your inbox.'],
+      cards: ['You’re on the list for printed cards.', 'We’ll email you if we make them. Nothing to pay, and no commitment.'],
     };
     const f = new URLSearchParams(location.search).get('f');
     if (msgs[f]) {
