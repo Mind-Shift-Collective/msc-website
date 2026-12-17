@@ -6,7 +6,8 @@ One form covers four paths:
 
 - a person, full form (`listing_type=person`, `submission_mode=full`), with an optional company listing;
 - a person, quick link or CV (`submission_mode=quick`), with an optional company listing;
-- a company only (`listing_type=company`, link `/directory/submit/?type=company`);
+- a company only: new company listings now use the short company form below. `/directory/submit/?type=company`
+  and picking "A company only" on a new listing both go there. Updating or removing a company stays on this form;
 - a removal (`request_type=remove`, link `/directory/submit/?request=remove`).
 
 Submissions land in Netlify Forms and the hello@ notification. The subject says
@@ -17,9 +18,38 @@ submission and adds the card to `src/data/members.json` (people) or
 `src/data/companies.json` (organizations).
 
 Shareable links (clean, no tracking): `/directory/submit/`,
-`/directory/submit/?type=company`, `/directory/submit/?mode=quick`,
-`/directory/submit/?request=update`. The form page has Copy link, Copy company
-link, Share and Email it buttons.
+`/directory/submit/company/`, `/directory/submit/?mode=quick`,
+`/directory/submit/?request=update`. The form page has one row of share icons
+(Copy link, Share, Text, Gmail, LinkedIn), plus the company form link and
+"Other email app" underneath. Each sends the Umami event "Directory form shared" with `via`.
+
+## Company form (`/directory/submit/company/`)
+
+Netlify form `company-listing`, page `src/pages/directory/submit/company.astro`, thank-you `?f=directory-company`.
+One page. The organization ticks Include for each item; unticked items send nothing.
+Subject: "[MSC Directory] Company listing: <name>". Add an email notification for this
+form in Netlify (Forms, company-listing, notifications) so it reaches hello@.
+
+- Always: `organization`, `name`, `title`, `email` (private), `consent_company_represent`,
+  `company_visibility` (external or internal), `company_terms_version`, `company_signed_date`,
+  `consent_company_authorized`, `company_signature`.
+- `include[]`: the items ticked: Website, Description, For-profit or nonprofit, Type and location,
+  Logo, Video, Pitch deck, Looking for, Members who work there, Introduction requests.
+- Per item: `company_website`; `company_about`, `company_offers`; `company_structure`
+  (For-profit or Nonprofit) and `company_stage` (for-profits: Pre-seed, Seed, Series A, Series B,
+  Series C or later, Bootstrapped or revenue funded, Public company); `company_type`,
+  `company_location`; `company_logo` (file); `company_video` (YouTube or Vimeo link, may be empty);
+  `company_deck` (PDF) or `company_deck_link`; `company_looking_for[]`; `company_members`.
+
+To publish, add the organization to `src/data/companies.json` with `consentDate`, and only the
+items it ticked: `slug`, `name`, `type`, `structure`, `stage`, `city`, `founded`, `about`, `offers`,
+`expertise[]`, `modalities[]`, `lookingFor[]`, `url`, `logo`, `video`, `deck` (put the PDF in
+`public/directory/companies/<slug>/`), `intro` (false turns the introduction button off),
+`visibility`. Choices and the sample live in `src/lib/companies.js` and `src/data/sample-companies.json`.
+
+Each listed company gets `/directory/companies/<slug>/` (profile: website, video, deck download,
+introduction request) and `/directory/companies/<slug>/badge/` (copy-paste badge linked to the profile).
+Introduction requests post to the `intro-request` form with `member=company:<slug>`.
 
 The field keys below are stable. A later member portal, a sheet import or a
 matching tool can read submissions by these keys. If a field changes meaning,

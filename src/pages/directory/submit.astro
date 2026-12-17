@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { roles, modalities, expertise } from '../../lib/directory-options.js';
 import Sunburst from '../../components/Sunburst.astro';
+import { companyTerms, companyTermsVersion, companyTypes, companyLookingFor } from '../../lib/companies.js';
 
 // "Members of Mind Shift" directory form: people, their companies, updates and removals.
 // Submissions go to Netlify Forms (form name: directory-listing) and the hello@
@@ -16,29 +17,18 @@ import Sunburst from '../../components/Sunburst.astro';
 // Fixed lists (not free text) so listings can be filtered now and matched later.
 const regions = ['US and Canada', 'Latin America', 'UK and Ireland', 'Europe', 'Africa', 'Middle East', 'Asia', 'Australia and New Zealand'];
 const lookingForTags = ['Co-founder', 'Clinical partner', 'Research partner', 'Funding', 'Advisors', 'Pilot sites or customers', 'Hiring', 'A new role', 'Referral partners', 'Mentorship', 'Policy allies'];
-const companyLookingFor = ['Clinical partners', 'Research partners', 'Funding', 'Customers or pilot sites', 'Referral partners', 'Hiring', 'Advisors', 'Distribution partners', 'Policy allies'];
 const openTo = ['Advising', 'Collaborating', 'Speaking', 'Mentoring', 'Investing', 'Press and media'];
 const workTypes = ['Company or product', 'Publication or study', 'Talk or podcast', 'Program or clinic', 'Article or writing', 'Other'];
-const companyTypes = ['Clinic or practice', 'Startup or company', 'Pharma or biotech', 'Research group or university', 'Funder or investor', 'Nonprofit or advocacy', 'Training or education', 'Services or consulting', 'Media', 'Other'];
 const companyShow = ['Logo', 'Website', 'Description and what it offers', 'Links to the members who work there'];
-// Same terms as the Company Listing Consent page (/companies/consent). Change both together.
-const companyTermsVersion = '2026-11-15';
-const companyTerms = [
-  ['Permission.', 'You allow Mind Shift Health, Inc., which operates Mind Shift Collective ("MSC"), to show the items you select on mindshiftcollective.net, including the directory, the Companies Represented page and member cards, to the audience you choose.'],
-  ['Authority.', 'You confirm you are authorized to grant this permission for the organization named.'],
-  ['No endorsement.', 'A listing means a member works with or at the organization. It is not an endorsement by MSC or by the organization, and it does not make the organization a partner or sponsor.'],
-  ['Marks.', "You grant MSC a non-exclusive, royalty-free, revocable license to display the organization's name and logo for this listing only. The organization keeps all rights to its marks. MSC will not alter the logo except to resize it."],
-  ['Accuracy.', 'You will tell us if anything changes. We may edit descriptions for length and clarity and will check major changes with you.'],
-  ['Withdrawal.', 'You can withdraw consent at any time with "Remove" on this form or by emailing hello@mindshiftcollective.net. We will remove the listing within 10 business days.'],
-  ['Privacy.', 'Your information is handled under our Privacy Policy. We keep a record of this consent while the listing is live and for two years after it is removed.'],
-];
 const SITE = 'https://www.mindshiftcollective.net';
 const shareUrl = `${SITE}/directory/submit/`;
-const shareCompanyUrl = `${SITE}/directory/submit/?type=company`;
+const shareCompanyUrl = `${SITE}/directory/submit/company/`;
 const shareMail = `mailto:?subject=${encodeURIComponent('Get listed in the Mind Shift Collective directory')}&body=${encodeURIComponent(`The Mind Shift Collective directory is where people new to psychedelic medicine and mental health find who to work with. You can add yourself, your company, or both, and choose what shows:\n\n${shareUrl}\n\nTo list a company only:\n${shareCompanyUrl}\n`)}`;
 const shareSubject = 'Get listed in the Mind Shift Collective directory';
 const shareBody = `The Mind Shift Collective directory is where people new to psychedelic medicine and mental health find who to work with. You can add yourself, your company, or both, and choose what shows:\n\n${shareUrl}\n\nTo list a company only:\n${shareCompanyUrl}\n`;
 const shareGmail = `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(shareSubject)}&body=${encodeURIComponent(shareBody)}`;
+const shareSms = `sms:?&body=${encodeURIComponent(`Thought of you for the Mind Shift Collective directory. You can add yourself here: ${shareUrl}`)}`;
+const shareLinkedIn = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
 const termsUrl = '/terms';
 const privacyUrl = '/privacy';
 const guidelinesUrl = '/community-guidelines';
@@ -60,15 +50,18 @@ const guidelinesUrl = '/community-guidelines';
         </div>
 
         <div class="ds-share">
-          <strong>Share this form</strong>
-          <span>Know someone who belongs here?</span>
-          <div class="ds-share-row">
-            <button type="button" class="ds-chipbtn" data-copy={shareUrl}>Copy link</button>
-            <button type="button" class="ds-chipbtn" data-copy={shareCompanyUrl}>Copy company link</button>
-            <button type="button" class="ds-chipbtn" id="ds-share-native" hidden>Share</button>
-            <a class="ds-chipbtn" href={shareGmail} target="_blank" rel="noopener" data-umami-event="Directory form shared" data-umami-event-via="gmail">Email with Gmail</a>
-            <a class="ds-chipbtn" href={shareMail} data-umami-event="Directory form shared" data-umami-event-via="email-app">Other email app</a>
+          <div class="ds-share-top">
+            <span class="ds-share-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.9-3.2 3-4.8 5.5-4.8s4.6 1.6 5.5 4.8"/><path d="M17 7v6M14 10h6"/></svg></span>
+            <div><strong>Know someone who belongs here?</strong><span>Send them the form. It takes a few minutes.</span></div>
           </div>
+          <div class="ds-share-row" role="group" aria-label="Share this form">
+            <button type="button" class="ds-sh" data-copy={shareUrl} data-via="copy"><span class="ds-sh-ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="ds-sh-t">Copy link</span></button>
+            <button type="button" class="ds-sh" id="ds-share-native" hidden><span class="ds-sh-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span><span class="ds-sh-t">Share</span></button>
+            <a class="ds-sh" href={shareSms} data-umami-event="Directory form shared" data-umami-event-via="text"><span class="ds-sh-ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span class="ds-sh-t">Text</span></a>
+            <a class="ds-sh" href={shareGmail} target="_blank" rel="noopener" data-umami-event="Directory form shared" data-umami-event-via="gmail"><span class="ds-sh-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span><span class="ds-sh-t">Gmail</span></a>
+            <a class="ds-sh" href={shareLinkedIn} target="_blank" rel="noopener" data-umami-event="Directory form shared" data-umami-event-via="linkedin"><span class="ds-sh-ic in">in</span><span class="ds-sh-t">LinkedIn</span></a>
+          </div>
+          <p class="ds-share-more">Listing a company? <button type="button" class="ds-linkbtn" data-copy={shareCompanyUrl} data-via="copy-company">Copy the company form link</button> · <a href={shareMail} data-umami-event="Directory form shared" data-umami-event-via="email-app">Other email app</a></p>
           <small class="ds-hint" id="ds-share-msg" aria-live="polite"></small>
         </div>
         <div class="ds-preview-wrap">
@@ -99,7 +92,7 @@ const guidelinesUrl = '/community-guidelines';
 
         <div class="modes" role="radiogroup" aria-label="What are you listing?" data-show="full quick company">
           <label class="mode who"><input type="radio" name="listing_type" value="person" checked /><span class="who-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="mode-t">Me</span><span class="mode-d">Your profile. Add your company too, if you like.</span></label>
-          <label class="mode who"><input type="radio" name="listing_type" value="company" /><span class="who-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg></span><span class="mode-t">A company only</span><span class="mode-d">An organization you're authorized to list.</span></label>
+          <label class="mode who"><input type="radio" name="listing_type" value="company" /><span class="who-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg></span><span class="mode-t">A company only</span><span class="mode-d">An organization you're authorized to list. Opens the short company form.</span></label>
         </div>
 
         <div class="modes" role="radiogroup" aria-label="How would you like to send your details?" data-show="full quick company">
@@ -463,7 +456,15 @@ const guidelinesUrl = '/community-guidelines';
     // Deep links: ?type=company, ?mode=quick, ?request=update or ?request=remove.
     const params = new URLSearchParams(location.search);
     const pick = (name: string, value: string | null) => { const r = value && form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`); if (r) r.checked = true; };
+    // A new company listing has its own short form, with an Include box for each item.
+    // Updating or removing a company listing still happens here.
+    const companyForm = '/directory/submit/company/';
+    const newCompany = () => !params.get('request') || params.get('request') === 'new';
+    if (params.get('type') === 'company' && newCompany()) location.replace(companyForm);
     if (params.get('type') === 'company') pick('listing_type', 'company');
+    form.querySelectorAll<HTMLInputElement>('input[name="listing_type"][value="company"]').forEach((r) => r.addEventListener('change', () => {
+      if (r.checked && radio('request_type') === 'new') location.assign(companyForm);
+    }));
     if (params.get('mode') === 'quick') pick('submission_mode', 'quick');
     pick('request_type', params.get('request'));
 
@@ -713,15 +714,22 @@ const guidelinesUrl = '/community-guidelines';
 
     // Share: copy the clean link, or use the phone's share sheet.
     const shareMsg = $('ds-share-msg');
+    const trackShare = (via: string) => { try { (window as any).umami?.track('Directory form shared', { via }); } catch {} };
     document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
       const url = b.dataset.copy || '';
-      try { await navigator.clipboard.writeText(url); shareMsg.textContent = `Copied: ${url}`; }
-      catch { shareMsg.textContent = url; }
+      trackShare(b.dataset.via || 'copy');
+      try {
+        await navigator.clipboard.writeText(url);
+        const t = b.querySelector('.ds-sh-t');
+        shareMsg.textContent = t ? '' : `Copied: ${url}`;
+        b.classList.add('is-done');
+        if (t) { t.textContent = 'Copied'; setTimeout(() => { t.textContent = 'Copy link'; b.classList.remove('is-done'); }, 2000); }
+      } catch { shareMsg.textContent = url; }
     }));
     const native = $('ds-share-native') as unknown as HTMLButtonElement;
     if (navigator.share) {
       native.hidden = false;
-      native.addEventListener('click', () => navigator.share({ title: 'Mind Shift Collective directory', text: 'Add yourself or your company to the Mind Shift Collective directory.', url: 'https://www.mindshiftcollective.net/directory/submit/' }).catch(() => {}));
+      native.addEventListener('click', () => { trackShare('native'); }); native.addEventListener('click', () => navigator.share({ title: 'Mind Shift Collective directory', text: 'Add yourself or your company to the Mind Shift Collective directory.', url: 'https://www.mindshiftcollective.net/directory/submit/' }).catch(() => {}));
     }
 
     // One stage at a time. Without JavaScript every stage shows, as one long form.
@@ -949,20 +957,18 @@ const guidelinesUrl = '/community-guidelines';
     .pills .ds-off span { opacity: .45; cursor: not-allowed; }
     .ds-vis.is-bad .mode { border-color: #D74339; }
     .ref-shut { display: none !important; }
-    .modes .mode-easy { border: 1px solid transparent !important; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, #F7B3A8, #C9A0A5) border-box !important; box-shadow: 0 2px 8px rgba(117, 42, 50, .06); padding-top: 12px; }
-    .modes .mode-easy:hover { box-shadow: 0 4px 12px rgba(117, 42, 50, .1); }
-    .modes .mode-easy:has(input:checked) { background: linear-gradient(#FFF8F6, #FFF8F6) padding-box, linear-gradient(120deg, #FF4930, #752A32) border-box !important; box-shadow: 0 0 0 1px rgba(255, 73, 48, .2); }
+    /* "Write it yourself" is the preferred option for everyone: shown first, with the Preferred badge and highlight.
+       "Just send your LinkedIn or CV" stays one tap away, with a quieter "Easiest" badge. */
+    .modes .mode-full { order: -1; border: 1px solid transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, #F7B3A8, #C9A0A5) border-box; box-shadow: 0 2px 8px rgba(117, 42, 50, .06); padding-top: 12px; }
+    .modes .mode-full:hover { box-shadow: 0 4px 12px rgba(117, 42, 50, .1); }
+    .modes .mode-full:has(input:checked) { background: linear-gradient(#FFF8F6, #FFF8F6) padding-box, linear-gradient(120deg, #FF4930, #752A32) border-box; box-shadow: 0 0 0 1px rgba(255, 73, 48, .2); }
     .easy-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 2px; padding: 2px 8px 2px 6px; border-radius: 999px; background: #FFEFEB; color: #B23A2C; font-size: 11px; font-weight: 600; letter-spacing: .03em; }
     .easy-badge svg { width: 11px; height: 11px; fill: #FF4930; }
-    @media (prefers-reduced-motion: reduce) { .mode-easy:hover { transform: none; } }
-    /* Company only: "Write it yourself" is the preferred option, shown first with the badge and highlight. */
-    .pref-badge { display: none; }
-    .ds-form:has(input[name="listing_type"][value="company"]:checked) .mode-full { order: -1; border: 1px solid transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, #F7B3A8, #C9A0A5) border-box; box-shadow: 0 2px 8px rgba(117, 42, 50, .06); padding-top: 12px; }
-    .ds-form:has(input[name="listing_type"][value="company"]:checked) .mode-full:has(input:checked) { background: linear-gradient(#FFF8F6, #FFF8F6) padding-box, linear-gradient(120deg, #FF4930, #752A32) border-box; box-shadow: 0 0 0 1px rgba(255, 73, 48, .2); }
-    .ds-form:has(input[name="listing_type"][value="company"]:checked) .mode-full .pref-badge { display: inline-flex; }
+    .mode-easy .easy-badge { background: #EDEEE8; color: var(--ink-2); }
+    .mode-easy .easy-badge svg { fill: var(--muted); }
+    .modes .mode-easy:has(input:checked) { border-color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--ink); }
+    /* A company only: the quick option's badge says "1 minute" for a person; leave it off for an organization. */
     .ds-form:has(input[name="listing_type"][value="company"]:checked) .mode-easy .easy-badge { display: none; }
-    .ds-form:has(input[name="listing_type"][value="company"]:checked) .modes .mode-easy { border: 1px solid #C8C9C2 !important; background: var(--surface, #fff) !important; box-shadow: none; padding-top: 14px; }
-    .ds-form:has(input[name="listing_type"][value="company"]:checked) .modes .mode-easy:has(input:checked) { border-color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--ink); }
     .ds-visbox { padding: 4px 18px 18px; margin-top: 14px; border: 1px solid var(--line); border-left: 4px solid var(--maroon, #752A32); border-radius: 14px; background: var(--tint, #EAEBE4); }
     .ds-visbox .ds-h { border-top: 0; margin-top: 0; }
     .ds-visbox legend { font-size: 17px; }
@@ -1007,11 +1013,30 @@ const guidelinesUrl = '/community-guidelines';
     .ds-match { display: flex; flex-direction: column; gap: 6px; }
     .ds-match-who { display: flex; flex-direction: column; gap: 6px; padding-left: 28px; }
     .ds-match-who.is-shut { display: none; }
-    .ds-share { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface, #fff); font-size: 14px; color: var(--ink-2); }
-    .ds-share strong { color: var(--ink); font-size: 15px; }
-    .ds-share-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .ds-share { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 18px; border: 1px solid #F1D3CC; background: linear-gradient(135deg, #FFF6F3 0%, #FBF4F2 55%, #F4ECEC 100%); font-size: 14px; color: var(--ink-2); }
+    .ds-share-top { display: flex; gap: 12px; align-items: center; }
+    .ds-share-top > div { display: grid; gap: 2px; }
+    .ds-share strong { color: var(--ink); font-size: 16px; }
+    .ds-share-ic { flex: 0 0 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #FF4930, #752A32); }
+    .ds-share-ic svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ds-share-row { display: flex; justify-content: space-between; gap: 6px; }
+    .ds-sh { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-decoration: none; cursor: pointer; }
+    .ds-sh[hidden] { display: none; }
+    .ds-sh-ic { width: 46px; height: 46px; border-radius: 999px; display: grid; place-items: center; background: #fff; box-shadow: 0 1px 2px rgba(35, 31, 32, .08), inset 0 0 0 1px #EAD9D5; transition: transform .15s ease, background .15s ease; }
+    .ds-sh-ic svg { width: 21px; height: 21px; fill: none; stroke: var(--maroon, #752A32); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ds-sh-ic.in { font-family: var(--sans, inherit); font-weight: 700; font-size: 17px; color: var(--maroon, #752A32); letter-spacing: -.02em; }
+    .ds-sh-t { font-size: 12px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+    .ds-sh:hover .ds-sh-ic { transform: translateY(-2px); background: #FFF1ED; }
+    .ds-sh:focus-visible { outline: none; }
+    .ds-sh:focus-visible .ds-sh-ic { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .ds-sh.is-done .ds-sh-ic { background: var(--maroon, #752A32); }
+    .ds-sh.is-done .ds-sh-ic svg { stroke: #fff; }
+    .ds-share-more { margin: 0; font-size: 13px; color: var(--muted); }
+    .ds-share-more a, .ds-linkbtn { color: var(--ink-2); font-weight: 500; }
+    .ds-linkbtn { padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
     .ds-chipbtn { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-2, #C8C9C2); background: #fff; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; cursor: pointer; }
     .ds-chipbtn:hover { border-color: var(--ink); color: var(--ink); }
+    @media (prefers-reduced-motion: reduce) { .ds-sh-ic { transition: none; } .ds-sh:hover .ds-sh-ic { transform: none; } }
     #ds-share-msg { word-break: break-all; }
     @media (max-width: 900px) { .ds-preview-wrap { display: none; } }
     .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

@@ -1,0 +1,262 @@
+---
+// Short company listing form (/directory/submit/company/). One page, one box per item:
+// the organization ticks Include for each thing it wants on its listing and fills in only those.
+// Submissions go to Netlify Forms (form name: company-listing) and the hello@ notification.
+// Nothing is published until MSC reviews it and adds the organization to src/data/companies.json,
+// with consentDate set. Field keys are documented in docs/directory-data.md.
+import Base from '../../../layouts/Base.astro';
+import Sunburst from '../../../components/Sunburst.astro';
+import { companyTypes, companyStructures, fundingStages, companyLookingFor, companyTerms, companyTermsVersion } from '../../../lib/companies.js';
+
+const SITE = 'https://www.mindshiftcollective.net';
+const sample = '/directory/companies/threshold-health/';
+---
+<Base title="List your company" current="/directory" index canonical={`${SITE}/directory/submit/company/`} description="List your organization in the Mind Shift Collective directory. One short form: tick what you want shown, and people can ask MSC for an introduction.">
+  <section class="has-sun" style="padding-top:40px;padding-bottom:64px;overflow:clip;">
+    <Sunburst side="left" size="min(820px, 70vw)" top="300px" />
+    <div class="wrap co-layout">
+      <aside class="stack co-side">
+        <p class="eyebrow" style="margin:0;">Members of Mind Shift</p>
+        <h1 style="font-size:clamp(34px,4.5vw,46px);">List your company</h1>
+        <p style="color:var(--ink-2);">One short form. Tick <b>Include</b> for each thing you want on your listing, and fill in only those.</p>
+        <div class="howlist">
+          <div><strong>You choose what shows</strong><span>Anything you leave unticked stays off your page.</span></div>
+          <div><strong>Reviewed by hand</strong><span>We email you when it goes live, usually within a week.</span></div>
+          <div><strong>Your own page and badge</strong><span>Every listing gets a profile page and a "Member of Mind Shift Collective" badge for your site.</span></div>
+        </div>
+        <a class="co-sample" href={sample} data-umami-event="Company form sample open">
+          <span class="co-sample-mark" aria-hidden="true">TH</span>
+          <span><b>See a sample listing</b><small>Threshold Health, with every option on</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <p class="muted" style="margin:0;font-size:14px;">Listing yourself too? <a href="/directory/submit/">Add your own listing</a>. Changing or removing a company? <a href="/directory/submit/?request=update">Use the main form</a>.</p>
+      </aside>
+
+      <form class="panel co-form" name="company-listing" method="POST" action="/thank-you?f=directory-company" data-netlify="true" netlify-honeypot="fax_number" enctype="multipart/form-data">
+        <input type="hidden" name="form-name" value="company-listing" />
+        <input type="hidden" name="subject" value="[MSC Directory] Company listing" id="co-subject" />
+        <p class="hidden"><label>Leave this empty <input name="fax_number" tabindex="-1" autocomplete="off" /></label></p>
+
+        <h2 class="co-h"><span>1</span> The organization</h2>
+        <div class="field"><label for="co-name">Organization name <b aria-hidden="true">*</b> <small>(as it should appear)</small></label><input id="co-name" name="organization" type="text" required maxlength="80" autocomplete="organization" /></div>
+        <div class="row" style="gap:16px;">
+          <div class="field"><label for="co-you">Your name <b aria-hidden="true">*</b></label><input id="co-you" name="name" type="text" required maxlength="80" autocomplete="name" /></div>
+          <div class="field"><label for="co-title">Your title there <b aria-hidden="true">*</b></label><input id="co-title" name="title" type="text" required maxlength="80" autocomplete="organization-title" placeholder="e.g. Co-founder" /></div>
+        </div>
+        <div class="field"><label for="co-email">Your email <b aria-hidden="true">*</b> <small>(never shown; we use it to confirm the listing)</small></label><input id="co-email" name="email" type="email" required maxlength="120" autocomplete="email" /></div>
+        <label class="check co-rep"><input type="checkbox" name="consent_company_represent" value="yes" required /> <span><b>Yes, I'm able to represent this organization</b> and share these details for its listing.</span></label>
+
+        <h2 class="co-h"><span>2</span> What to include</h2>
+        <p class="co-note">Tick the box for each item you want on your listing.</p>
+
+        <div class="co-items">
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="Website" checked /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Website</b><small>A button to your site.</small></span><span class="co-tag">Include</span></label>
+            <div class="co-f"><label class="sr" for="co-site">Website address</label><input id="co-site" name="company_website" type="url" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://yourcompany.com" data-req /></div>
+          </div>
+
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="Description" checked /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Description</b><small>Who you serve and how, and what you offer.</small></span><span class="co-tag">Include</span></label>
+            <div class="co-f">
+              <label for="co-about">About <small>(2 or 3 sentences)</small></label><textarea id="co-about" name="company_about" rows="3" maxlength="400" data-req placeholder="Who you serve and how."></textarea>
+              <label for="co-offers">What you offer <small>(optional)</small></label><textarea id="co-offers" name="company_offers" rows="2" maxlength="300" placeholder="e.g. Provider training, research partnerships"></textarea>
+            </div>
+          </div>
+
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="For-profit or nonprofit" checked /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>For-profit or nonprofit</b><small>For-profits can add their funding stage.</small></span><span class="co-tag">Include</span></label>
+            <div class="co-f">
+              <div class="co-seg" role="radiogroup" aria-label="For-profit or nonprofit">
+                {companyStructures.map((t, i) => <label><input type="radio" name="company_structure" value={t} data-req={i === 0 ? '' : undefined} /><span>{t}</span></label>)}
+              </div>
+              <div class="co-stage">
+                <label for="co-stage">Funding stage <small>(optional)</small></label>
+                <select id="co-stage" name="company_stage">
+                  <option value="">Choose a stage</option>
+                  {fundingStages.map((t) => <option value={t}>{t}</option>)}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="Type and location" checked /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Type and location</b><small>What kind of organization, and where it's based.</small></span><span class="co-tag">Include</span></label>
+            <div class="co-f">
+              <div class="row" style="gap:12px;">
+                <div class="field"><label for="co-type">Type</label><select id="co-type" name="company_type" data-req><option value="">Choose one</option>{companyTypes.map((t) => <option value={t}>{t}</option>)}</select></div>
+                <div class="field"><label for="co-city">Based in</label><input id="co-city" name="company_location" type="text" maxlength="80" placeholder="e.g. Austin, TX, or Remote" data-req /></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="Logo" /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Logo</b><small>Shown on your card and page.</small></span><span class="co-tag">Include</span></label>
+            <div class="co-f"><label class="sr" for="co-logo">Logo file</label><input id="co-logo" name="company_logo" type="file" accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml" data-req data-maxmb="2" /><small class="ds-hint">JPG, PNG, WebP or SVG, under 2 MB. A square version looks best.</small></div>
+          </div>
+
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="Video" /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Video</b><small>Plays on your page.</small></span><span class="co-tag">Include</span></label>
+            <div class="co-f"><label class="sr" for="co-video">Video link</label><input id="co-video" name="company_video" type="url" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="YouTube or Vimeo link" data-req /><small class="ds-hint">No video online yet? Leave this ticked with the box empty and we'll reply with a link to send us one. We can post it unlisted on the MSC YouTube channel.</small></div>
+          </div>
+
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="Pitch deck" /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Pitch deck</b><small>A download button on your page.</small></span><span class="co-tag">Include</span></label>
+            <div class="co-f">
+              <label class="sr" for="co-deck">Pitch deck file</label><input id="co-deck" name="company_deck" type="file" accept=".pdf,application/pdf" data-maxmb="5" /><small class="ds-hint">PDF under 5 MB. Anyone who visits your page can download it.</small>
+              <label for="co-decklink">Or a link to it <small>(optional)</small></label><input id="co-decklink" name="company_deck_link" type="url" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="e.g. a DocSend or Google Drive link" />
+            </div>
+          </div>
+
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="Looking for" /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>What you're looking for</b><small>Helps the right people reach out.</small></span><span class="co-tag">Include</span></label>
+            <div class="co-f"><div class="pills co-pills" role="group" aria-label="What you're looking for">{companyLookingFor.map((o) => <label><input type="checkbox" name="company_looking_for[]" value={o} /><span>{o}</span></label>)}</div></div>
+          </div>
+
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="Members who work there" /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Members who work there</b><small>Links to their member cards.</small></span><span class="co-tag">Include</span></label>
+            <div class="co-f"><label class="sr" for="co-members">Member names</label><input id="co-members" name="company_members" type="text" maxlength="200" placeholder="e.g. Jane Doe, Sam Lee" data-req /></div>
+          </div>
+
+          <div class="co-item">
+            <label class="co-inc"><input type="checkbox" name="include[]" value="Introduction requests" checked /><span class="co-box" aria-hidden="true"></span><span class="co-it"><b>Introduction requests</b><small>A "Request an introduction" button. Requests come to MSC, and we connect you by email. Your address is never shown.</small></span><span class="co-tag">Include</span></label>
+          </div>
+        </div>
+
+        <h2 class="co-h"><span>3</span> Where it shows</h2>
+        <div class="co-seg co-vis" role="radiogroup" aria-label="Where the listing shows">
+          <label><input type="radio" name="company_visibility" value="external" checked /><span><b>Public directory</b><small>On the public site, so newcomers can find you.</small></span></label>
+          <label><input type="radio" name="company_visibility" value="internal" /><span><b>Members only</b><small>Saved now, listed once members can sign in.</small></span></label>
+        </div>
+
+        <details class="co-terms">
+          <summary>Company Listing Consent terms (version {companyTermsVersion})</summary>
+          <ol>{companyTerms.map(([t, d]) => <li><strong>{t}</strong> {d}</li>)}</ol>
+        </details>
+        <input type="hidden" name="company_terms_version" value={companyTermsVersion} />
+        <input type="hidden" name="company_signed_date" id="co-date" value="" />
+        <label class="check"><input type="checkbox" name="consent_company_authorized" value="yes" required /> <span>I want this organization listed, showing the items I ticked, and I agree to the terms above.</span></label>
+        <div class="field"><label for="co-sig">Your full name, as signature <b aria-hidden="true">*</b></label><input id="co-sig" name="company_signature" type="text" required maxlength="120" autocomplete="name" /></div>
+
+        <p class="co-err" id="co-err" role="alert" hidden></p>
+        <button class="btn co-send" type="submit">Send for review</button>
+        <p class="muted" style="margin:0;font-size:13px;">Questions? Email <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    const form = document.querySelector('form[name="company-listing"]') as HTMLFormElement;
+    const err = document.getElementById('co-err') as HTMLElement;
+    const items = [...form.querySelectorAll<HTMLElement>('.co-item')];
+
+    // A ticked item's main field is required; an unticked item's fields are switched off, so they are not sent.
+    function sync() {
+      items.forEach((item) => {
+        const on = (item.querySelector('.co-inc input') as HTMLInputElement).checked;
+        item.querySelectorAll<HTMLInputElement>('.co-f input, .co-f select, .co-f textarea').forEach((f) => {
+          f.disabled = !on;
+          // A video can follow later, so its link is never required.
+          if (f.hasAttribute('data-req') && f.name !== 'company_video') f.required = on;
+        });
+      });
+      // Funding stage is for for-profits only.
+      const forProfit = (form.querySelector('input[name="company_structure"][value="For-profit"]') as HTMLInputElement).checked;
+      const stage = form.querySelector('.co-stage') as HTMLElement;
+      stage.hidden = !forProfit;
+      (stage.querySelector('select') as HTMLSelectElement).disabled = !forProfit || stage.closest('.co-item')!.querySelector<HTMLInputElement>('.co-inc input')!.checked === false;
+    }
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.matches('.co-inc input')) {
+        try { (window as any).umami?.track('Company form include', { item: t.value, on: t.checked ? 'yes' : 'no' }); } catch {}
+      }
+      if (t.type === 'file' && t.files?.[0]) {
+        const max = Number(t.dataset.maxmb || 5) * 1024 * 1024;
+        if (t.files[0].size > max) { t.value = ''; showErr(`That file is over ${t.dataset.maxmb} MB. Please choose a smaller one.`); return; }
+      }
+      err.hidden = true;
+      sync();
+    });
+
+    function showErr(text: string) { err.textContent = text; err.hidden = false; }
+
+    form.addEventListener('submit', (e) => {
+      const deckOn = form.querySelector<HTMLInputElement>('.co-inc input[value="Pitch deck"]')!.checked;
+      const deck = form.querySelector<HTMLInputElement>('#co-deck')!;
+      const deckLink = form.querySelector<HTMLInputElement>('#co-decklink')!;
+      if (deckOn && !deck.files?.length && !deckLink.value.trim()) {
+        e.preventDefault();
+        showErr('Add a pitch deck file or a link, or untick Pitch deck.');
+        deck.focus();
+        return;
+      }
+      const lookOn = form.querySelector<HTMLInputElement>('.co-inc input[value="Looking for"]')!.checked;
+      if (lookOn && !form.querySelector('input[name="company_looking_for[]"]:checked')) {
+        e.preventDefault();
+        showErr("Pick at least one thing you're looking for, or untick that item.");
+        return;
+      }
+      (document.getElementById('co-date') as HTMLInputElement).value = new Date().toISOString().slice(0, 10);
+      const name = (document.getElementById('co-name') as HTMLInputElement).value.trim();
+      (document.getElementById('co-subject') as HTMLInputElement).value = `[MSC Directory] Company listing: ${name}`;
+      try { (window as any).umami?.track('Company form sent', { items: [...form.querySelectorAll<HTMLInputElement>('.co-inc input:checked')].length }); } catch {}
+    });
+    sync();
+  </script>
+
+  <style>
+    .co-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 48px; align-items: start; }
+    .co-side { position: sticky; top: 24px; }
+    .howlist { display: grid; gap: 12px; margin-top: 4px; }
+    .howlist > div { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .howlist span { color: var(--ink-2); font-size: 15px; }
+    .co-sample { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid #F1D3CC; background: linear-gradient(135deg, #FFF6F3, #F4ECEC); color: var(--ink); text-decoration: none; }
+    .co-sample:hover { border-color: #E3AFA4; }
+    .co-sample > span:nth-child(2) { display: grid; flex: 1; }
+    .co-sample small { color: var(--ink-2); font-size: 13px; }
+    .co-sample-mark { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: #752A32; color: #fff; font-weight: 700; font-size: 14px; }
+    .co-form { gap: 16px; }
+    .co-h { display: flex; align-items: center; gap: 10px; font-family: var(--sans, inherit); font-size: 19px; font-weight: 600; margin: 10px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+    .co-h:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+    .co-h span { width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; background: #752A32; color: #fff; font-size: 13px; }
+    .co-note { margin: -6px 0 0; color: var(--ink-2); font-size: 15px; }
+    .co-rep { padding: 12px 14px; border-radius: 12px; background: var(--tint, #EAEBE4); }
+    .co-items { display: grid; gap: 10px; }
+    .co-item { border: 1px solid var(--line-2, #C8C9C2); border-radius: 14px; background: #fff; transition: border-color .15s ease, box-shadow .15s ease; }
+    .co-item:has(.co-inc input:checked) { border-color: #752A32; box-shadow: inset 0 0 0 1px #752A32; }
+    .co-inc { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; cursor: pointer; font-weight: 400; }
+    .co-inc input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .co-box { flex: 0 0 22px; height: 22px; margin-top: 1px; border-radius: 6px; border: 2px solid #B9BAB2; background: #fff; display: grid; place-items: center; }
+    .co-inc input:checked + .co-box { background: #752A32; border-color: #752A32; }
+    .co-inc input:checked + .co-box::after { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+    .co-inc input:focus-visible + .co-box { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .co-it { display: grid; gap: 2px; flex: 1; min-width: 0; }
+    .co-it b { font-size: 16px; color: var(--ink); }
+    .co-it small { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+    .co-tag { flex: 0 0 auto; align-self: center; font-size: 12px; font-weight: 600; letter-spacing: .03em; color: var(--muted); }
+    .co-inc input:checked ~ .co-tag { color: #752A32; }
+    .co-f { display: none; flex-direction: column; gap: 8px; padding: 0 16px 16px 50px; }
+    .co-item:has(.co-inc input:checked) .co-f { display: flex; }
+    .co-f label { font-weight: 600; font-size: 14px; }
+    .co-f input[type="text"], .co-f input[type="url"], .co-f textarea, .co-f select { width: 100%; }
+    .co-f .field { flex: 1 1 180px; }
+    .co-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .co-seg label { cursor: pointer; font-weight: 400; }
+    .co-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .co-seg span { display: flex; flex-direction: column; gap: 2px; justify-content: center; min-height: 44px; height: 100%; padding: 10px 14px; border: 1px solid var(--line-2, #C8C9C2); border-radius: 12px; background: #fff; font-weight: 600; font-size: 15px; text-align: center; }
+    .co-seg input:checked + span { border-color: #752A32; background: #FBF7F6; box-shadow: inset 0 0 0 1px #752A32; color: #752A32; }
+    .co-seg input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .co-vis span { text-align: left; align-items: flex-start; }
+    .co-vis small { font-weight: 400; font-size: 13px; color: var(--ink-2); }
+    .co-stage { display: flex; flex-direction: column; gap: 6px; }
+    .co-stage[hidden] { display: none; }
+    .co-pills span { min-height: 38px; padding: 8px 14px; }
+    .co-terms summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+    .co-terms ol { margin: 10px 0 0; padding-left: 20px; font-size: 14px; color: var(--ink-2); display: grid; gap: 6px; }
+    .co-err { margin: 0; padding: 10px 14px; border-radius: 10px; background: #FBE9E6; color: #8A2A20; font-size: 14px; }
+    .co-send { align-self: flex-start; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 900px) { .co-layout { grid-template-columns: 1fr; gap: 28px; } .co-side { position: static; } }
+    @media (max-width: 560px) { .co-f { padding-left: 16px; } .co-tag { display: none; } .co-send { align-self: stretch; } }
+  </style>
+</Base>

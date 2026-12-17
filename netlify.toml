@@ -186,6 +186,13 @@
   status = 200
   force = true
 
+# Company pages and their badge pages (/directory/companies/<slug>/ and .../badge/).
+[[redirects]]
+  from = "https://www.mindshiftcollective.net/directory/companies/*"
+  to = "/directory/companies/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "https://www.mindshiftcollective.net/terms"
   to = "/terms"
@@ -418,6 +425,13 @@
 [[redirects]]
   from = "https://mindshiftcollective.net/directory/submit/*"
   to = "/directory/submit/:splat"
+  status = 200
+  force = true
+
+# Company pages and their badge pages (/directory/companies/<slug>/ and .../badge/).
+[[redirects]]
+  from = "https://mindshiftcollective.net/directory/companies/*"
+  to = "/directory/companies/:splat"
   status = 200
   force = true
 

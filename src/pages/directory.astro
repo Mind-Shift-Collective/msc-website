@@ -3,9 +3,8 @@ import Base from '../layouts/Base.astro';
 import Sunburst from '../components/Sunburst.astro';
 import IntroRequestForm from '../components/IntroRequestForm.astro';
 import allMembers from '../data/members.json';
-import companyData from '../data/companies.json';
 import { roles, modalities, expertise } from '../lib/directory-options.js';
-import sampleCompanyData from '../data/sample-companies.json';
+import { companies, companyLine, monogram } from '../lib/companies.js';
 
 // Internal listings (members only) never appear on the public directory.
 const members = allMembers.filter((m) => m.visibility !== 'internal');
@@ -20,26 +19,13 @@ const usedFocus = new Set(members.flatMap((m) => m.focus));
 const modalityOpts = modalities.filter((f) => isModality(f) && usedFocus.has(f));
 const expertiseOpts = [...expertise.filter((f) => usedFocus.has(f)), ...[...usedFocus].filter((f) => !modalities.includes(f) && !expertise.includes(f)).sort()];
 
-// Companies view. An organization is listed only when someone authorized to act for it has signed the
-// Company Listing Consent (consentDate set in companies.json), and never when it is internal (members only).
-// A member naming their workplace on their own card does not, by itself, list the company.
-const norm = (s) => (s || '').trim().toLowerCase();
-const confirmed = companyData.filter((c) => c.consentDate && c.visibility !== 'internal').map((c) => ({ ...c, sample: false }));
-// Made-up companies, marked Sample on their cards, kept so the Companies view isn't empty (Nick's call, Dec 15).
-// Delete src/data/sample-companies.json, or empty it, once real companies are confirmed.
-const sampleCompanies = sampleCompanyData.map((c) => ({ ...c, sample: true }));
-const seenCo = new Set();
-const companies = [...confirmed, ...sampleCompanies]
-  .filter((c) => { const k = norm(c.name); if (!k || seenCo.has(k)) return false; seenCo.add(k); return true; })
-  .map((c) => ({ ...c, people: members.filter((m) => m.companies.some((x) => norm(x.name) === norm(c.name)) || (c.members || []).some((x) => x.slug === m.slug)) }))
-  .sort((a, b) => (a.sample - b.sample) || a.name.localeCompare(b.name));
+// Companies view: which organizations are listed, and the one sample, is decided in src/lib/companies.js.
 const countBy = (fn) => (o) => members.filter((m) => fn(m).includes(o)).length;
 const groups = [
   { key: 'role', label: 'Role', opts: roles, count: countBy((m) => m.roles || []) },
   { key: 'modality', label: 'Modality', opts: modalityOpts, count: countBy(modsOf) },
   { key: 'expertise', label: 'Expertise', opts: expertiseOpts, count: countBy(expOf) },
 ].filter((g) => g.opts.length > 0);
-const monogram = (name) => name.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 // One accent color per card, from the member's first role, so the grid reads at a glance.
 const accentFor = (m) => {
@@ -60,7 +46,7 @@ const accentFor = (m) => {
       <div class="row" style="gap:12px 20px;">
         <div class="dir-ctas">
           <a class="btn" href="/directory/submit/" data-umami-event="Directory add listing" data-umami-event-kind="person">Add your listing</a>
-          <a class="btn ghost" href="/directory/submit/?type=company" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
+          <a class="btn ghost" href="/directory/submit/company/" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
         </div>
         <a href="/directory/submit/?request=update" data-umami-event="Directory add listing" data-umami-event-kind="update" style="font-weight:500;font-size:15px;">Update or remove a listing</a>
       </div>
@@ -138,7 +124,7 @@ const accentFor = (m) => {
         {companies.length === 0 ? (
           <div class="panel" style="text-align:center;">
             <p style="margin:0 0 16px;color:var(--ink-2);">No companies are listed yet. We list an organization once someone authorized to act for it confirms.</p>
-            <a class="btn ghost" href="/directory/submit/?type=company" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
+            <a class="btn ghost" href="/directory/submit/company/" data-umami-event="Directory add listing" data-umami-event-kind="company">List your company</a>
           </div>
         ) : (
           <>
@@ -146,19 +132,19 @@ const accentFor = (m) => {
             <div class="grid" id="co-cards">
               {companies.map((c, i) => (
                 <article class="card ccard" style={`--i:${i}`}
-                  data-text={`${c.name} ${c.type || ''} ${c.city || ''} ${c.about || ''} ${(c.lookingFor || []).join(' ')} ${c.people.map((m) => m.name).join(' ')}`.toLowerCase()}>
+                  data-text={`${c.name} ${c.type || ''} ${c.structure || ''} ${c.stage || ''} ${c.city || ''} ${c.about || ''} ${(c.lookingFor || []).join(' ')} ${c.people.map((m) => m.name).join(' ')}`.toLowerCase()}>
                   <div class="row" style="gap:14px;flex-wrap:nowrap;">
                     <div class="avatar co" aria-hidden="true">{c.logo ? <img src={c.logo} alt="" loading="lazy" /> : monogram(c.name)}</div>
                     <div style="min-width:0;">
-                      <div style="font-weight:600;font-size:18px;">{c.name}</div>
-                      {(c.type || c.city) && <div class="muted">{[c.type, c.city].filter(Boolean).join(' · ')}</div>}
+                      <a class="mcard-name" href={`/directory/companies/${c.slug}/`} data-umami-event="Directory company open" data-umami-event-company={c.slug}>{c.name}</a>
+                      {companyLine(c) && <div class="muted">{companyLine(c)}</div>}
                     </div>
                     {c.sample && <span class="chip" style="margin-left:auto;align-self:flex-start;">Sample</span>}
                   </div>
                   {c.about && <p style="font-size:15px;color:var(--ink-2);">{c.about}</p>}
-                  {c.lookingFor?.length ? <div class="row" style="gap:6px;">{c.lookingFor.map((x) => <span class="chip">{x}</span>)}</div> : null}
+                  {c.lookingFor?.length ? <div class="row" style="gap:6px;"><span class="muted" style="font-size:13px;align-self:center;">Looking for</span>{c.lookingFor.map((x) => <span class="chip">{x}</span>)}</div> : null}
                   {c.people.length > 0 && (
-                    <div style="border-top:1px solid #EDE8DD;padding-top:12px;font-size:14px;">
+                    <div style="border-top:1px solid #EDE8DD;padding-top:12px;font-size:14px;position:relative;z-index:2;">
                       <div class="muted" style="margin-bottom:8px;">Members here</div>
                       <div class="row" style="gap:8px 14px;">
                         {c.people.map((m) => (
@@ -169,7 +155,12 @@ const accentFor = (m) => {
                       </div>
                     </div>
                   )}
-                  {c.url && <a class="mcard-go" href={c.url} target="_blank" rel="noopener" data-umami-event="Directory company website" data-umami-event-company={c.name}>Visit website <span aria-hidden="true">→</span></a>}
+                  <div class="mcard-acts" data-mail-host>
+                    {c.intro
+                      ? <a class="mcard-intro" href={`mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + c.name)}`} data-intro-form data-member={`company:${c.slug}`} data-who={c.name} data-from="directory" aria-expanded="false" data-umami-event="Company intro request" data-umami-event-company={c.slug} data-umami-event-from="directory">Request an introduction</a>
+                      : <span></span>}
+                    <span class="mcard-go" aria-hidden="true">View company <span>→</span></span>
+                  </div>
                 </article>
               ))}
             </div>
@@ -295,17 +286,17 @@ const accentFor = (m) => {
     .mcard-name { font-weight: 600; font-size: 18px; color: var(--ink); text-decoration: none; }
     .mcard-name::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
     .mcard-name:focus-visible { outline: none; }
-    .mcard:has(.mcard-name:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .mcard:has(.mcard-name:focus-visible), .ccard:has(.mcard-name:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
     .mcard-acts { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
     .mcard-intro { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--acc); background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: background .2s ease, color .2s ease; }
     .mcard-intro:hover, .mcard-intro[aria-expanded="true"] { background: var(--acc); color: #fff; }
     .mcard[style*="#62A1F8"] .mcard-intro:hover, .mcard[style*="#62A1F8"] .mcard-intro[aria-expanded="true"] { color: #10294D; }
     .mcard-intro:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-    .mcard .msc-intro { position: relative; z-index: 2; margin: 0; }
+    .mcard .msc-intro, .ccard .msc-intro { position: relative; z-index: 2; margin: 0; }
     .mcard-go { font-size: 14px; font-weight: 600; color: var(--forest); display: inline-flex; gap: 6px; align-items: center; opacity: .75; transition: opacity .2s ease; }
     .mcard-go span { display: inline-block; transition: transform .25s ease; }
-    .mcard:hover .mcard-go { opacity: 1; }
-    .mcard:hover .mcard-go span { transform: translateX(5px); }
+    .mcard:hover .mcard-go, .ccard:hover .mcard-go { opacity: 1; }
+    .mcard:hover .mcard-go span, .ccard:hover .mcard-go span { transform: translateX(5px); }
     @keyframes mcard-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     .dview { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; border: 1px solid var(--line-2); align-self: flex-start; }
     .dview button { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 8px 20px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background .2s ease, color .2s ease; }
@@ -336,8 +327,10 @@ const accentFor = (m) => {
       .dir-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
       .dir-ctas .btn { padding: 12px 10px; font-size: 15px; white-space: nowrap; }
     }
-    .ccard { position: relative; overflow: hidden; border-color: #D6D7CF; background: linear-gradient(180deg, color-mix(in srgb, #752A32 7%, #F3F3EE) 0, #F3F3EE 96px); animation: mcard-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
+    .ccard { --acc: #752A32; position: relative; overflow: hidden; border-color: #D6D7CF; background: linear-gradient(180deg, color-mix(in srgb, #752A32 7%, #F3F3EE) 0, #F3F3EE 96px); animation: mcard-in .5s ease both; animation-delay: calc(var(--i) * 60ms); }
     .ccard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: #752A32; }
+    .ccard:hover, .ccard:focus-within { transform: translateY(-4px); box-shadow: 0 14px 30px -14px rgba(35,31,32,.35); border-color: #752A32; }
+    .ccard { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
     .avatar.co { border-radius: 14px; background: #752A32; color: #fff; font-family: var(--sans, inherit); font-size: 18px; font-weight: 700; letter-spacing: .02em; }
     .avatar.co img { object-fit: contain; background: #fff; padding: 6px; }
     .avatar.sm { width: 28px; height: 28px; font-size: 12px; }
