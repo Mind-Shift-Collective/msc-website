@@ -1,0 +1,91 @@
+---
+// Mind Shift Collective magnetic pin (Nick, Dec 17). Mirrors his Google Form "Mind Shift Collective Pins":
+// name, email, shipping zip code, price range including shipping, and pickup at PS 2027.
+// For now it only counts interest (Netlify form "pin-interest"). It will likely become a buy page:
+// set status to "buy" with a price and a Stripe payment link in src/data/pins.json.
+import Base from '../layouts/Base.astro';
+import pin from '../data/pins.json';
+const buying = pin.status === 'buy' && !!pin.buy?.stripeLink;
+---
+<Base title="Mind Shift Collective pin" current="/pins" description="A Mind Shift Collective magnetic pin. Tell us if you would want one, what you would pay, and whether you could pick it up at Psychedelic Science 2027.">
+  <section style="padding-top:104px;padding-bottom:56px;">
+    <div class="wrap hero">
+      <div class="stack-lg">
+        <p class="eyebrow">{buying ? 'Now available' : 'Coming soon, if you want it'}</p>
+        <h1 style="font-size:clamp(40px,5.5vw,68px);">Wear the collective.</h1>
+        <p class="lede" style="max-width:620px;">A Mind Shift Collective magnetic pin. It holds with a magnet instead of a pin, so it goes on a jacket, a bag or a conference lanyard without leaving holes.</p>
+        <div class="row" style="gap:12px;flex-wrap:wrap;">
+          <span class="chip">Magnetic back</span>
+          <span class="chip">Shipped to you</span>
+          <span class="chip">Or pick it up at {pin.pickup.short}</span>
+        </div>
+        {buying ? (
+          <p class="row" style="gap:14px;align-items:center;flex-wrap:wrap;">
+            <a class="btn" href={pin.buy.stripeLink} data-umami-event="Pin buy">Buy a pin{pin.buy.price ? ` · ${pin.buy.price}` : ''}</a>
+          </p>
+        ) : (
+          <p><a class="btn" href="#interest" data-umami-event="Pins survey jump">I'd want one</a></p>
+        )}
+      </div>
+      <div class="pin" aria-hidden="true">
+        <div class="pin-face"><img src={pin.image} alt="" width="900" height="718" /></div>
+      </div>
+    </div>
+  </section>
+
+  {!buying && (
+  <section id="interest" class="band" style="padding:72px 0 96px;">
+    <div class="wrap narrow stack-lg">
+      <h2 style="font-size:clamp(28px,3.5vw,38px);">Would you want one?</h2>
+      <p>A few quick questions so we know how many to make and what to charge. No payment and no commitment.</p>
+      <form class="panel stack" name="pin-interest" method="POST" action="/thank-you?f=pins" data-netlify="true" netlify-honeypot="pi_website" id="pin-interest">
+        <input type="hidden" name="form-name" value="pin-interest" />
+        <input type="hidden" name="subject" value="[MSC Pins] Pin survey" />
+        <p class="hidden"><label>Leave this empty <input name="pi_website" /></label></p>
+        <div class="row" style="gap:12px;align-items:flex-start;">
+          <div class="field" style="flex:1 1 180px;"><label for="pi-name">Name</label><input id="pi-name" name="name" type="text" required autocomplete="name" /></div>
+          <div class="field" style="flex:2 1 220px;"><label for="pi-email">Email</label><input id="pi-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" /></div>
+        </div>
+        <div class="field" style="max-width:220px;">
+          <label for="pi-zip">Shipping zip code</label>
+          <input id="pi-zip" name="zip" type="text" autocomplete="postal-code" />
+        </div>
+        <fieldset>
+          <legend>What would you pay for this pin, shipping included?</legend>
+          {pin.priceRanges.map((p, i) => <label class="check"><input type="radio" name="price" value={p} required={i === 0} /> {p}</label>)}
+        </fieldset>
+        <fieldset>
+          <legend>Would you be open to picking up your pin at <a href={pin.pickup.href}>{pin.pickup.event}</a>?</legend>
+          <label class="check"><input type="radio" name="pickup" value="Yes" /> Yes</label>
+          <label class="check"><input type="radio" name="pickup" value="No" /> No</label>
+        </fieldset>
+        <button class="btn" type="submit">Count me in</button>
+        <p class="muted" style="font-size:13px;">We only use your email and zip code to tell you about the pin and plan shipping. See our <a href="/privacy">privacy policy</a>.</p>
+      </form>
+    </div>
+  </section>
+  )}
+
+  <script>
+    // Umami: which price range and pickup answer people pick (the Thank you page also counts every send as from: pins).
+    const form = document.getElementById('pin-interest') as HTMLFormElement | null;
+    form?.addEventListener('submit', () => {
+      const fd = new FormData(form);
+      const u = (window as any).umami;
+      try { u?.track('Pins survey sent', { price: String(fd.get('price') || ''), pickup: String(fd.get('pickup') || '') }); } catch {}
+    });
+  </script>
+
+  <style>
+    .hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(220px, 0.7fr); gap: 48px; align-items: center; }
+    .pin { display: flex; justify-content: center; }
+    .pin-face { width: min(300px, 70vw); aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 10px var(--forest), 0 0 0 13px var(--gold), 0 18px 40px rgba(35, 31, 32, 0.28); transform: rotate(-8deg); }
+    .pin-face img { width: 62%; height: auto; }
+    fieldset legend a { color: inherit; }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 36px; }
+      .pin { order: -1; }
+      .pin-face { width: 190px; }
+    }
+  </style>
+</Base>

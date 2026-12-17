@@ -32,12 +32,15 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 | Badge link copied | member | /directory/badge/ |
 | Kit printed cards | member | "Tell us if you would" link under the QR card on the kit, to /cards/ |
 | Cards teaser jump | | "I'd want these" button at the top of /cards/ |
+| Pins survey jump | | "I'd want one" button at the top of /pins/ |
+| Pins survey sent | price (price range picked), pickup (Yes, No) | The "Would you want one?" form on /pins/ (Netlify form pin-interest; also counted as Thank you page, from: pins) |
+| Pin buy | | Buy button on /pins/, once pins.json status is buy |
 | Cards interest sent | option (My own cards, The collective deck, Both), quantity, nfc (yes, no) | The "Would you want them?" form on /cards/ (Netlify form card-interest; also counted as Thank you page, from: cards) |
 
 ### Forms and contributions
 | Event | Properties | Where |
 |---|---|---|
-| Thank you page | from (join, newsletter, cards, directory, directory-company, directory-remove, pitch, brief, consent, reminder, going, suggest, organizer, nomination, contribution) | /thank-you, which every form and the Stripe contribution link return to |
+| Thank you page | from (join, newsletter, cards, directory, directory-company, directory-remove, pitch, brief, consent, reminder, going, suggest, organizer, nomination, contribution, pins) | /thank-you, which every form and the Stripe contribution link return to |
 | Contribute click | from (footer, presenter-series, presenter-why) | Contribute buttons |
 
 ### Events calendar

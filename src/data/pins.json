@@ -1,0 +1,17 @@
+{
+  "_note": "Mind Shift Collective magnetic pin (Nick, Dec 17). status 'survey' shows the interest form. Later, set status to 'buy', fill price and stripeLink, and the page shows a Buy button instead. Keep options here so the survey and the buy page stay in step.",
+  "status": "survey",
+  "name": "Mind Shift Collective magnetic pin",
+  "kind": "Magnetic pin",
+  "image": "/brand/msc-mark.png",
+  "priceRanges": ["$10 to $15", "$16 to $20", "$21 to $25", "$26 to $30", "Over $30"],
+  "pickup": {
+    "event": "Psychedelic Science 2027",
+    "short": "PS 2027",
+    "href": "/events/psychedelic-science-2027/"
+  },
+  "buy": {
+    "price": null,
+    "stripeLink": null
+  }
+}
