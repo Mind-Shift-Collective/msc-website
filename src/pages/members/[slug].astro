@@ -92,7 +92,9 @@ const schema = {
               {highlights.map((h) => (
                 <li>
                   <span class="chip">{h.type}</span>
-                  <a href={h.link} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="highlight" data-umami-event-member={m.slug}>{h.title}</a>
+                  {h.link
+                    ? <a href={h.link} target="_blank" rel="noopener" data-umami-event="Member link" data-umami-event-link="highlight" data-umami-event-member={m.slug}>{h.title}</a>
+                    : <span style="font-weight:500;">{h.title}</span>}
                   {h.note && <span class="muted">{h.note}</span>}
                 </li>
               ))}
@@ -152,7 +154,7 @@ const schema = {
         </div>
         <p class="muted" style="margin:0;font-size:14px;">{first}? <a href={`/members/${m.slug}/kit/`} data-umami-event="Member kit open" data-umami-event-member={m.slug}>Get your member kit</a>: banner, email signature, video background and event QR code.</p>
         <div class="card dark" style="padding:28px;border:0;">
-          <span style="font-family:var(--serif);font-size:22px;">Member since {m.memberSince}</span>
+          <span style="font-family:var(--serif);font-size:22px;">{m.memberSince ? `Member since ${m.memberSince}` : 'Member of the collective'}</span>
           <p style="font-size:15px;">Referred by a member. Reviewed by the collective.</p>
         </div>
       </aside>

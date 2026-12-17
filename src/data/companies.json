@@ -1,1 +1,46 @@
-[]
+[
+  {
+    "slug": "lyt-marketing-alchemy",
+    "name": "LYT Marketing Alchemy",
+    "type": "Services or consulting",
+    "structure": "",
+    "stage": "",
+    "city": "",
+    "founded": "",
+    "about": "LYT Marketing Alchemy is a marketing strategy firm for alternative, innovative and psychedelic medicine, with nine years in psychedelics and two in longevity. It works with ibogaine practitioners across North, Central and South America and brings hands-on policy experience to the field.",
+    "offers": "Full marketing strategy for alternative, innovative and psychedelic medicines. LYT is a partner of Longevity Global (LA chapter) and has legislative and educational projects under way to support access to iboga and ibogaine.",
+    "expertise": [
+      "Marketing & growth",
+      "Policy",
+      "Training",
+      "Tech & AI",
+      "Harm reduction"
+    ],
+    "modalities": [
+      "Ibogaine",
+      "Ketamine",
+      "Psilocybin",
+      "MDMA",
+      "5-MeO-DMT",
+      "LSD"
+    ],
+    "lookingFor": [
+      "Research partners",
+      "Referral partners",
+      "Distribution partners",
+      "Policy allies"
+    ],
+    "url": "https://lytmarketing.co/",
+    "logo": "/directory/companies/lyt-marketing-alchemy/logo.png",
+    "video": "",
+    "deck": "",
+    "intro": true,
+    "visibility": "external",
+    "consentDate": "2026-12-16",
+    "members": [
+      {
+        "slug": "kimberly-adams"
+      }
+    ]
+  }
+]
