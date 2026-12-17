@@ -73,32 +73,23 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
           <div class="sig-box" set:html={signaturePreview} />
           <button type="button" class="btn" data-copy-sig data-umami-event="Kit signature copied" data-umami-event-member={m.slug}>Copy signature</button>
           <template data-sig set:html={signature} />
-          <p class="muted how"><strong>Gmail:</strong> Settings, See all settings, General, scroll down to Signature, then paste. <strong>Outlook:</strong> Settings, Account, Signatures, then paste.</p>
+          <ul class="muted how steps">
+            <li><strong>Gmail:</strong> Settings, See all settings, General, scroll down to Signature, then paste.</li>
+            <li><strong>Outlook:</strong> Settings, Account, Signatures, then paste.</li>
+          </ul>
         </article>
 
+        {introId && (
         <article class="card kit">
           <p class="eyebrow">Video intro</p>
-          {introId ? (
-            <>
-              <YouTube video={introId} title={`${m.name}: video intro`} />
-              <div class="kit-btns">
-                <button type="button" class="btn" data-copy-video={introUrl} data-umami-event="Kit video link copied" data-umami-event-member={m.slug}>Copy video link</button>
-                <a class="btn ghost" href={introUrl} target="_blank" rel="noopener" data-umami-event="Kit video open" data-umami-event-member={m.slug}>Watch on YouTube</a>
-              </div>
-              <p class="muted how">It plays on your member page too. Put the link in your LinkedIn Featured section, your email signature or a pitch.</p>
-            </>
-          ) : (
-            <>
-              <div class="vid-empty">
-                <span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-                <strong>Let people meet you before they meet you.</strong>
-                <span>60 to 90 seconds: who you are, what you're building, and how people can help.</span>
-              </div>
-              <a class="btn" href="/directory/submit/?request=update&mode=quick#q-video" data-umami-event="Kit video add" data-umami-event-member={m.slug}>Add a video intro</a>
-              <p class="muted how">Record it on your phone and send us a link. Mind Shift Collective posts it as an unlisted video on its YouTube channel, then it plays on your member page and here.</p>
-            </>
-          )}
+          <YouTube video={introId} title={`${m.name}: video intro`} />
+          <div class="kit-btns">
+            <button type="button" class="btn" data-copy-video={introUrl} data-umami-event="Kit video link copied" data-umami-event-member={m.slug}>Copy video link</button>
+            <a class="btn ghost" href={introUrl} target="_blank" rel="noopener" data-umami-event="Kit video open" data-umami-event-member={m.slug}>Watch on YouTube</a>
+          </div>
+          <p class="muted how">It plays on your member page too. Put the link in your LinkedIn Featured section, your email signature or a pitch.</p>
         </article>
+        )}
 
         <article class="card kit">
           <p class="eyebrow">Video call background</p>
@@ -108,7 +99,12 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
               <a class="btn ghost" href={img(`video-background-${t}.png`)} download={`${m.slug}-video-background-${t}.png`} data-umami-event="Kit download" data-umami-event-asset={`video-background-${t}`} data-umami-event-member={m.slug}>Download {t}</a>
             </div>
           ))}
-          <p class="muted how"><strong>Zoom:</strong> Settings, Backgrounds and effects, then +. <strong>Teams:</strong> Effects, Add new. <strong>Google Meet:</strong> Backgrounds and effects, then Add your own personal background. Your name stays readable to others; only your own preview looks flipped.</p>
+          <ul class="muted how steps">
+            <li><strong>Zoom:</strong> Settings, Backgrounds and effects, then +.</li>
+            <li><strong>Teams:</strong> Effects, Add new.</li>
+            <li><strong>Google Meet:</strong> Backgrounds and effects, then Add your own personal background.</li>
+          </ul>
+          <p class="muted how">Your name stays readable to others; only your own preview looks flipped.</p>
         </article>
 
         <article class="card kit">
@@ -160,19 +156,19 @@ const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.phot
   </dialog>
   <style>
     .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
-    .kit { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .kit { padding: 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .kit > * { max-width: 100%; }
     .kit .eyebrow { margin: 0; }
     .kit-wide { grid-column: 1 / -1; }
     .kit-opt { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
     .kit-opt img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 18px rgba(35,31,32,.14); }
     .kit-btns { display: flex; gap: 10px; flex-wrap: wrap; }
     .how { margin: 0; font-size: 13px; line-height: 1.5; }
-    .vid-empty { aspect-ratio: 16 / 9; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px; text-align: center; color: #E0E2D8; background: radial-gradient(circle at 30% 20%, #752A32, #231F20 70%); }
-    .vid-empty strong { color: #fff; font-size: 17px; font-weight: 600; }
-    .vid-empty span:last-child { font-size: 14px; max-width: 320px; }
-    .vid-play { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 999px; background: #FF4930; margin-bottom: 4px; }
-    .vid-play svg { width: 22px; height: 22px; fill: #fff; margin-left: 3px; }
+    .steps { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .sig-box { background: #fff; border-radius: 10px; padding: 18px; overflow-x: auto; }
+    /* Keep the photo a 72px circle in the preview; the site's img max-width rule squeezed it on phones. */
+    .sig-box :global(img) { max-width: none; width: 72px; height: 72px; flex-shrink: 0; }
+    .sig-box :global(td:first-child) { width: 72px; min-width: 72px; }
     .social { display: grid; grid-template-columns: minmax(0, 280px) 1fr; gap: 24px; align-items: start; }
     @media (max-width: 640px) { .social { grid-template-columns: 1fr; } }
     .share-art { all: unset; display: block; cursor: zoom-in; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(35,31,32,.18); }
