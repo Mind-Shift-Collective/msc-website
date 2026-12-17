@@ -6,7 +6,8 @@ One form covers four paths:
 
 - a person, full form (`listing_type=person`, `submission_mode=full`), with an optional company listing;
 - a person, quick link or CV (`submission_mode=quick`), with an optional company listing;
-- a company only (`listing_type=company`, link `/directory/submit/?type=company`);
+- a company only: new company listings now use the short company form below. `/directory/submit/?type=company`
+  and picking "A company only" on a new listing both go there. Updating or removing a company stays on this form;
 - a removal (`request_type=remove`, link `/directory/submit/?request=remove`).
 
 Submissions land in Netlify Forms and the hello@ notification. The subject says
@@ -17,9 +18,38 @@ submission and adds the card to `src/data/members.json` (people) or
 `src/data/companies.json` (organizations).
 
 Shareable links (clean, no tracking): `/directory/submit/`,
-`/directory/submit/?type=company`, `/directory/submit/?mode=quick`,
-`/directory/submit/?request=update`. The form page has Copy link, Copy company
-link, Share and Email it buttons.
+`/directory/submit/company/`, `/directory/submit/?mode=quick`,
+`/directory/submit/?request=update`. The form page has one row of share icons
+(Copy link, Share, Text, Gmail, LinkedIn), plus the company form link and
+"Other email app" underneath. Each sends the Umami event "Directory form shared" with `via`.
+
+## Company form (`/directory/submit/company/`)
+
+Netlify form `company-listing`, page `src/pages/directory/submit/company.astro`, thank-you `?f=directory-company`.
+One page. The organization ticks Include for each item; unticked items send nothing.
+Subject: "[MSC Directory] Company listing: <name>". Add an email notification for this
+form in Netlify (Forms, company-listing, notifications) so it reaches hello@.
+
+- Always: `organization`, `name`, `title`, `email` (private), `consent_company_represent`,
+  `company_visibility` (external or internal), `company_terms_version`, `company_signed_date`,
+  `consent_company_authorized`, `company_signature`.
+- `include[]`: the items ticked: Website, Description, For-profit or nonprofit, Type and location,
+  Logo, Video, Pitch deck, Looking for, Members who work there, Introduction requests.
+- Per item: `company_website`; `company_about`, `company_offers`; `company_structure`
+  (For-profit or Nonprofit) and `company_stage` (for-profits: Pre-seed, Seed, Series A, Series B,
+  Series C or later, Bootstrapped or revenue funded, Public company); `company_type`,
+  `company_location`; `company_logo` (file); `company_video` (YouTube or Vimeo link, may be empty);
+  `company_deck` (PDF) or `company_deck_link`; `company_looking_for[]`; `company_members`.
+
+To publish, add the organization to `src/data/companies.json` with `consentDate`, and only the
+items it ticked: `slug`, `name`, `type`, `structure`, `stage`, `city`, `founded`, `about`, `offers`,
+`expertise[]`, `modalities[]`, `lookingFor[]`, `url`, `logo`, `video`, `deck` (put the PDF in
+`public/directory/companies/<slug>/`), `intro` (false turns the introduction button off),
+`visibility`. Choices and the sample live in `src/lib/companies.js` and `src/data/sample-companies.json`.
+
+Each listed company gets `/directory/companies/<slug>/` (profile: website, video, deck download,
+introduction request) and `/directory/companies/<slug>/badge/` (copy-paste badge linked to the profile).
+Introduction requests post to the `intro-request` form with `member=company:<slug>`.
 
 The field keys below are stable. A later member portal, a sheet import or a
 matching tool can read submissions by these keys. If a field changes meaning,
@@ -66,10 +96,11 @@ Visibility: **private** means MSC only, never shown on the site.
 | expertise[] | enum list, 1 to 5 | yes | Clinical care, Integration, Research, Clinical trials, Drug development, Clinic operations, Payers, Compounding, Regulatory, Policy, Training, Tech & AI, Investing, Fundraising, Marketing & growth, Veterans, Harm reduction, Indigenous & traditional practice | public |
 | headline | string (120) | yes | | public |
 | bio | string (450) | yes | | public |
-| looking_for_tags[] | enum list | no | Co-founder, Clinical partner, Research partner, Funding, Advisors, Pilot sites or customers, Hiring, A new role, Referral partners, Mentorship, Policy allies | public |
+| looking_for_tags[] | enum list | no | People: Co-founder, Hiring, A new role, Advisors, Mentorship. Partners and customers: Clinical partner, Research partner, Referral partners, Customers or pilot sites, Policy allies. Funding: Grants, Investors (VC or angel). Learning: Peer learning, Training and education, Regulatory guidance | public |
 | can_help_with | string (200) | yes | "I can help with" | public |
 | looking_for | string (200) | no | | public |
-| open_to[] | enum list | no | Advising, Collaborating, Speaking, Mentoring, Investing, Press and media | public |
+| open_to[] | enum list | no | Advising, Collaborating, Speaking, Mentoring, Peer learning, Teaching or training, Piloting new products, Investing, Grant making, Press and media, Other | public |
+| open_to_other | string (20) | if Other is ticked | one word, shown on the card in place of "Other" | public |
 | highlight_N_title, highlight_N_type, highlight_N_url (N = 1 to 3) | string, enum, url | no (title and url together) | type: Company or product, Publication or study, Talk or podcast, Program or clinic, Article or writing, Other | public |
 | linkedin_url | url | yes | linkedin.com | public if in show_links |
 | personal_website | url | no | | public if in show_links |
@@ -82,7 +113,7 @@ Visibility: **private** means MSC only, never shown on the site.
 | member_status | enum | yes | member, requested, not_yet | private |
 | referred_by | string (80) | no | asked only when member_status is requested or not_yet | private |
 | note_to_reviewers | string (500) | no | | private |
-| consent_profile | "I consent" | person paths | show my profile to the audience I chose | private |
+| consent_profile | "I consent" or empty | no | "Show my profile in the public directory" (optional). Stays in step with visibility: ticked means external, unticked means internal (members only) | private |
 | consent_photo | "I consent" or empty | if a headshot was uploaded | "Show this photo on my card", beside the headshot upload | private |
 | consent_terms_privacy | "I agree" | yes (not on remove) | one box: accurate, mine to share, legal work only, agrees to Terms, Privacy Policy and community guidelines. Netlify stores the submission time | private |
 
@@ -100,7 +131,7 @@ information" panel right above them.
 | company_modalities[] | enum list | no | same list as modalities | public |
 | company_about | string (400) | no | | public if company_show has Description |
 | company_offers | string (300) | no | | public if company_show has Description |
-| company_looking_for[] | enum list | no | Clinical partners, Research partners, Funding, Customers or pilot sites, Referral partners, Hiring, Advisors, Distribution partners, Policy allies | public |
+| company_looking_for[] | enum list | no | Customers or pilot sites, Clinical partners, Research partners, Referral partners, Distribution partners, Grants, Investors (VC or angel), Hiring, Advisors, Peer learning, Training and education, Regulatory guidance, Policy allies | public |
 | company_members | string (200) | no | names to confirm | private until confirmed |
 | company_visibility | enum | yes | internal, external | private |
 | company_show[] | enum list | no, all unticked by default | Logo, Website, Description and what it offers, Links to the members who work there | private |

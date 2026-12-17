@@ -1,0 +1,166 @@
+---
+// A company's own page in the directory: /directory/companies/<slug>/.
+// Shows only what the organization ticked on the company form: website, description, for-profit or
+// nonprofit (with funding stage for for-profits), type and location, logo, video, pitch deck, what it's
+// looking for, the members who work there, and the "Request an introduction" button.
+import Base from '../../../layouts/Base.astro';
+import IntroRequestForm from '../../../components/IntroRequestForm.astro';
+import { companies, companyLine, monogram, videoEmbed } from '../../../lib/companies.js';
+
+export function getStaticPaths() {
+  return companies.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props;
+const SITE = 'https://www.mindshiftcollective.net';
+const pageUrl = `${SITE}/directory/companies/${c.slug}/`;
+const video = videoEmbed(c.video);
+const chips = [...(c.modalities || []), ...(c.expertise || [])];
+const facts = [
+  ['Type', c.type],
+  ['Structure', c.structure],
+  ['Funding stage', c.stage],
+  ['Based in', c.city],
+  ['Founded', c.founded],
+].filter(([, v]) => v);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': c.structure === 'Nonprofit' ? 'NGO' : 'Organization',
+  name: c.name,
+  ...(c.about ? { description: c.about } : {}),
+  ...(c.url ? { url: c.url } : {}),
+  ...(c.logo ? { logo: new URL(c.logo, SITE).href } : {}),
+  ...(c.founded ? { foundingDate: c.founded } : {}),
+  memberOf: { '@type': 'Organization', name: 'Mind Shift Collective', url: SITE },
+};
+const ev = { 'data-umami-event-company': c.slug };
+---
+<Base title={c.name} current="/directory" canonical={pageUrl} index={!c.sample} description={`${c.name}${c.about ? `: ${c.about}` : ''} Member of Mind Shift Collective.`}>
+  {!c.sample && <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  {c.sample && <div class="notice">Sample listing: a made-up company that shows every option a company page can have.</div>}
+  <section style="padding-top:48px;">
+    <div class="wrap row cp-wrap">
+      <div class="stack-lg cp-main">
+        <a href="/directory/?view=companies" style="font-weight:500;font-size:15px;">Back to companies</a>
+
+        <div class="cp-head">
+          <div class="avatar co lg" style="width:112px;height:112px;font-size:36px;" aria-hidden={c.logo ? undefined : 'true'}>{c.logo ? <img src={c.logo} alt={`${c.name} logo`} /> : monogram(c.name)}</div>
+          <div class="stack" style="gap:10px;min-width:0;">
+            <h1 style="font-size:clamp(36px,5vw,50px);">{c.name}</h1>
+            {companyLine(c) && <p class="cp-line">{companyLine(c)}</p>}
+            <div class="row" style="gap:6px;">
+              {c.structure && <span class="chip solid">{c.structure}</span>}
+              {c.stage && <span class="chip solid cp-stage">{c.stage}</span>}
+              {c.sample && <span class="chip">Sample</span>}
+            </div>
+          </div>
+        </div>
+
+        <div class="cp-acts">
+          {c.intro && <a class="btn cp-intro" href={`mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent('Introduction request: ' + c.name)}`} data-intro-form data-member={`company:${c.slug}`} data-who={c.name} data-from="company-page" aria-expanded="false" data-umami-event="Company intro request" {...ev}>Request an introduction</a>}
+          {c.url && <a class="btn ghost" href={c.url} target="_blank" rel="noopener" data-umami-event="Company website" {...ev}>Visit website <span aria-hidden="true">↗</span></a>}
+          {c.deck && <a class="btn ghost" href={c.deck} download data-umami-event="Company deck download" {...ev}><svg class="cp-dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>Pitch deck (PDF)</a>}
+        </div>
+
+        {(video || c.sample) && (
+          <div class="stack" style="gap:12px;">
+            <h2 class="cp-h">Watch</h2>
+            {video
+              ? <iframe class="video" src={video} title={`${c.name} video`} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              : <div class="cp-vid-ph" role="img" aria-label="Where the company's video plays"><span class="cp-play" aria-hidden="true"></span><span>The company's video plays here</span><small>YouTube or Vimeo, or one MSC hosts unlisted</small></div>}
+          </div>
+        )}
+
+        {c.about && (
+          <div class="stack" style="gap:12px;">
+            <h2 class="cp-h">About</h2>
+            <p class="cp-p">{c.about}</p>
+          </div>
+        )}
+
+        {c.offers && (
+          <div class="stack" style="gap:12px;">
+            <h2 class="cp-h">What we offer</h2>
+            <p class="cp-p">{c.offers}</p>
+          </div>
+        )}
+
+        {chips.length > 0 && <div class="row" style="gap:6px;">{chips.map((x) => <span class="chip">{x}</span>)}</div>}
+
+        {c.lookingFor?.length > 0 && (
+          <div class="cp-look">
+            <h2 class="cp-h" style="font-size:22px;">Looking for</h2>
+            <div class="row" style="gap:6px;">{c.lookingFor.map((x) => <span class="chip cp-want">{x}</span>)}</div>
+            {c.intro && <p class="muted" style="margin:0;font-size:15px;">Can you help? Use Request an introduction and MSC will connect you.</p>}
+          </div>
+        )}
+
+        {c.people.length > 0 && (
+          <div class="stack" style="gap:12px;">
+            <h2 class="cp-h" style="font-size:22px;">Members here</h2>
+            <div class="row" style="gap:10px 18px;">
+              {c.people.map((m) => (
+                <a class="cperson" href={`/members/${m.slug}`} data-umami-event="Directory member open" data-umami-event-member={m.slug} data-umami-event-from="company-page">
+                  <span class="avatar sm" aria-hidden="true">{m.photo ? <img src={m.photo} alt="" loading="lazy" /> : m.initials}</span>{m.name}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <aside class="stack cp-side">
+        <div class="card" style="padding:26px;gap:14px;">
+          <p class="eyebrow" style="margin:0;">At a glance</p>
+          <dl class="cp-facts">
+            {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          {c.url && <a href={c.url} target="_blank" rel="noopener" style="font-weight:500;" data-umami-event="Company website" data-umami-event-from="sidebar" {...ev}>{c.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>}
+        </div>
+        <a class="card cp-badge" href={`/directory/companies/${c.slug}/badge/`} data-umami-event="Company badge page open" {...ev}>
+          <img src="/brand/badge/msc-member-badge-light.png" alt="" width="180" height="60" />
+          <span><b>Add the badge to your site</b><small>Show you're a member of Mind Shift Collective, linked to this page.</small></span>
+        </a>
+        <p class="muted" style="margin:0;font-size:14px;">Is this your organization? <a href="/directory/submit/?request=update">Update or remove the listing</a>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <IntroRequestForm />
+  <script is:inline defer src="/presenter-series/intro-form.js"></script>
+
+  <style>
+    .cp-wrap { gap: 56px; align-items: flex-start; }
+    .cp-main { flex: 999 1 560px; min-width: 0; }
+    .cp-side { flex: 1 1 300px; min-width: 0; gap: 16px; position: sticky; top: 24px; }
+    .cp-head { display: flex; gap: 24px; align-items: center; }
+    .avatar.co { border-radius: 18px; background: #752A32; color: #fff; font-weight: 700; letter-spacing: .02em; }
+    .avatar.co img { object-fit: contain; background: #fff; padding: 8px; }
+    .cp-line { font-size: 19px; color: var(--ink-2); margin: 0; }
+    .cp-stage { background: #752A32; border-color: #752A32; }
+    .cp-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+    .cp-acts :global(.msc-intro) { flex-basis: 100%; order: 9; margin: 4px 0 0; }
+    .cp-dl { width: 18px; height: 18px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .cp-h { font-size: 28px; font-weight: 500; margin: 0; }
+    .cp-p { font-size: 18px; line-height: 1.7; color: var(--ink-2); margin: 0; }
+    .cp-vid-ph { aspect-ratio: 16 / 9; border-radius: 16px; display: grid; place-content: center; justify-items: center; gap: 8px; background: linear-gradient(135deg, #3A2326, #752A32 60%, #A8483F); color: #fff; font-weight: 600; text-align: center; padding: 20px; }
+    .cp-vid-ph small { font-weight: 400; opacity: .8; }
+    .cp-play { width: 64px; height: 64px; border-radius: 999px; background: rgba(255, 255, 255, .16); position: relative; }
+    .cp-play::after { content: ""; position: absolute; left: 26px; top: 20px; border-left: 20px solid #fff; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+    .cp-look { display: grid; gap: 12px; padding: 20px; border-radius: 16px; background: var(--tint, #EAEBE4); border-left: 4px solid #FF4930; }
+    .cp-want { background: #fff; }
+    .cp-facts { margin: 0; display: grid; gap: 10px; }
+    .cp-facts div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .cp-facts div:first-child { border-top: 0; padding-top: 0; }
+    .cp-facts dt { color: var(--muted); font-size: 14px; }
+    .cp-facts dd { margin: 0; font-weight: 500; }
+    .cp-badge { display: grid; gap: 12px; padding: 20px; text-decoration: none; color: var(--ink); }
+    .cp-badge:hover { border-color: #752A32; }
+    .cp-badge img { width: 180px; height: auto; }
+    .cp-badge span { display: grid; gap: 2px; }
+    .cp-badge small { color: var(--ink-2); font-size: 14px; }
+    .cperson { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); text-decoration: none; }
+    .cperson:hover { text-decoration: underline; }
+    @media (max-width: 900px) { .cp-side { position: static; } }
+    @media (max-width: 560px) { .cp-head { gap: 16px; } .cp-head .avatar.lg { width: 76px !important; height: 76px !important; font-size: 24px !important; } .cp-acts .btn { flex: 1 1 100%; justify-content: center; } }
+  </style>
+</Base>
