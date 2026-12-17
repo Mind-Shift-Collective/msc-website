@@ -34,7 +34,7 @@ const schema = {
 };
 const ev = { 'data-umami-event-company': c.slug };
 ---
-<Base slimFooter title={c.name} current="/directory" canonical={pageUrl} index={!c.sample} description={`${c.name}${c.about ? `: ${c.about}` : ''} Member of Mind Shift Collective.`}>
+<Base title={c.name} current="/directory" canonical={pageUrl} index={!c.sample} description={`${c.name}${c.about ? `: ${c.about}` : ''} Member of Mind Shift Collective.`}>
   {!c.sample && <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />}
   {c.sample && <div class="notice">Sample listing: a made-up company that shows every option a company page can have.</div>}
   <section style="padding-top:48px;">

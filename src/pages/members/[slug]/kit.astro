@@ -46,7 +46,7 @@ ${m.headline ? `<div style="font-size:13px;line-height:1.45;color:#4A4546;paddin
 // The on-page preview loads the photo from this site, so it also shows on deploy previews.
 const signaturePreview = m.photo ? signature.replace(`${SITE}${m.photo}`, m.photo) : signature;
 ---
-<Base slimFooter title={`${first}'s member kit`} current="/directory" description={`Marketing kit for ${m.name}, member of Mind Shift Collective.`}>
+<Base title={`${first}'s member kit`} current="/directory" description={`Marketing kit for ${m.name}, member of Mind Shift Collective.`}>
   <section style="padding-top:48px;">
     <div class="wrap stack-lg" style="max-width:1080px;">
       <a href={`/members/${m.slug}/`} style="font-weight:500;font-size:15px;">Back to {first}'s page</a>

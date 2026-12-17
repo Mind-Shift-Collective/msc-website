@@ -47,7 +47,7 @@ const schema = {
   memberOf: { '@type': 'Organization', name: 'Mind Shift Collective', url: 'https://www.mindshiftcollective.net' },
 };
 ---
-<Base slimFooter title={m.name} current="/directory" description={`${m.name}: ${m.headline} Member of Mind Shift Collective.`}>
+<Base title={m.name} current="/directory" description={`${m.name}: ${m.headline} Member of Mind Shift Collective.`}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
   <Fragment slot="head">
     <meta property="og:type" content="profile" />

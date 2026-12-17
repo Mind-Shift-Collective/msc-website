@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-interface Props { title: string; description?: string; current?: string; index?: boolean; canonical?: string; slimFooter?: boolean; }
-const { title, description = 'Mind Shift Collective is a referral-based community of practice for the people building the future of mental health and psychedelic medicine.', current = '', index = false, canonical, slimFooter = false } = Astro.props;
+interface Props { title: string; description?: string; current?: string; index?: boolean; canonical?: string; }
+const { title, description = 'Mind Shift Collective is a referral-based community of practice for the people building the future of mental health and psychedelic medicine.', current = '', index = false, canonical } = Astro.props;
 // Header links. live: true shows the link in join-only mode too; flip a link to live when its page is ready (directory next).
 const nav = [
   { href: '/about', label: 'Mission and values', live: true, event: 'MVV nav click' },
@@ -42,8 +42,6 @@ const JOIN_ONLY = true;
     if (/(^|\.)mindshiftcollective\.net$/.test(location.hostname)) document.documentElement.classList.add('soft-launch');
   </script>
   <style is:global>
-    .slim-link { font: inherit; font-weight: 500; color: var(--forest); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-    #slim-signup[hidden] { display: none !important; }
     .soft-launch [data-site-only] { display: none !important; }
   </style>
     <!-- Umami Cloud (MSC account): cookieless page-view counts, real domain only. -->
@@ -68,27 +66,10 @@ const JOIN_ONLY = true;
     <slot />
   </main>
   <footer style="border-top:1px solid var(--gold);">
-    {slimFooter ? (
-    <div class="wrap" style="padding-top:22px;padding-bottom:20px;border-bottom:1px solid var(--line);font-size:15px;">
-      {/* Member, company and kit pages end with one slim line instead of the two full blocks. Stay in the loop opens the same newsletter form in place. */}
-      <p style="margin:0;"><button type="button" class="slim-link" aria-expanded="false" aria-controls="slim-signup" onclick="const f=document.getElementById('slim-signup');f.hidden=!f.hidden;this.setAttribute('aria-expanded',String(!f.hidden));" data-umami-event="Newsletter open" data-umami-event-from="footer-slim">Stay in the loop</button><span aria-hidden="true" style="color:var(--muted);margin:0 10px;">·</span><a class="slim-link" href="https://buy.stripe.com/14A4gBgvK0fB2I9d9T8N201" target="_blank" rel="noopener" data-umami-event="Contribute click" data-umami-event-from="footer-slim">Contribute</a></p>
-      <form id="slim-signup" hidden name="newsletter" method="POST" action="/thank-you?f=newsletter" data-netlify="true" netlify-honeypot="company_website" class="row" style="gap:10px;align-items:flex-end;max-width:560px;margin-top:14px;">
-        <input type="hidden" name="form-name" value="newsletter" />
-        <input type="hidden" name="subject" value="[MSC Newsletter] New subscriber" />
-        <input type="hidden" name="topics[]" value="Newsletter" />
-        <p class="hidden"><label>Leave this empty <input name="company_website" /></label></p>
-        <div class="field" style="flex:1 1 130px;margin:0;"><label for="fts-name">First name</label><input id="fts-name" name="first_name" type="text" autocomplete="given-name" /></div>
-        <div class="field" style="flex:2 1 200px;margin:0;"><label for="fts-email">Email</label><input id="fts-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" /></div>
-        <button class="btn" type="submit">Subscribe</button>
-      </form>
-    </div>
-    ) : (
-    <>
-    {/* Email signup on every page. Same Netlify "newsletter" form as the home page, so signups sync to MSC Kit. */}
+    <!-- Email signup on every page. Same Netlify "newsletter" form as the home page, so signups sync to MSC Kit. -->
     <div class="wrap row" style="justify-content:space-between;align-items:center;gap:16px 32px;padding-top:36px;padding-bottom:28px;border-bottom:1px solid var(--line);">
       <div style="max-width:460px;">
         <p style="margin:0;font-family:var(--serif);font-size:24px;color:var(--ink);">Stay in the loop.</p>
-        <p style="margin:4px 0 0;font-size:14px;color:var(--muted);">Occasional updates on gatherings, community news and the field. One click to unsubscribe. We never share your email.</p>
       </div>
       <form name="newsletter" method="POST" action="/thank-you?f=newsletter" data-netlify="true" netlify-honeypot="company_website" class="row" style="gap:10px;align-items:flex-end;flex:1 1 380px;max-width:560px;">
         <input type="hidden" name="form-name" value="newsletter" />
@@ -107,8 +88,6 @@ const JOIN_ONLY = true;
       </div>
       <a class="btn" href="https://buy.stripe.com/14A4gBgvK0fB2I9d9T8N201" target="_blank" rel="noopener" data-umami-event="Contribute click" data-umami-event-from="footer">Contribute</a>
     </div>
-    </>
-    )}
     <div class="wrap row" style="justify-content:space-between;padding-top:28px;padding-bottom:40px;font-size:14px;color:var(--muted);">
       <span style="display:flex;align-items:center;gap:8px;">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z" fill="#FF4930"></path></svg>
