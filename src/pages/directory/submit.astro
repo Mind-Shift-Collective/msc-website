@@ -647,7 +647,7 @@ const guidelinesUrl = '/community-guidelines';
       document.querySelector('.ds-shot-ok')?.classList.toggle('is-shut', !photoUrl);
       const vis = radio('visibility');
       const visLine = document.getElementById('d-consent-vis');
-      if (visLine) visLine.textContent = vis === 'external' ? 'You chose External above, so your listing goes on the public site. Untick to keep it for members only.' : 'Left unticked, your listing is for members only. We save it now and list it once members can sign in.';
+      if (visLine) visLine.textContent = vis === 'external' ? 'Ticked: your listing goes in the public directory (External). Untick to keep it for members only.' : 'Left unticked, your listing is for members only. We save it now and list it once members can sign in.';
       const s = state();
       const personOn = s.has('full'), coOn = s.has('colist');
       const both = personOn && coOn;
