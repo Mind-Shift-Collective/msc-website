@@ -53,9 +53,16 @@ export function initFlips() {
 // so everyone gets a turn before anyone repeats. Weeks start Monday.
 const hash = (s) => { let x = 2166136261; for (const ch of s) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; };
 export const weekNumber = (t = Date.now()) => Math.floor((t - Date.UTC(2026, 0, 5)) / (7 * 864e5));
-export function weeklyPick(list, t) {
+export const weekStart = (w) => new Date(Date.UTC(2026, 0, 5) + w * 7 * 864e5).toISOString().slice(0, 10);
+// picks: optional { 'YYYY-MM-DD' (the Monday): slug } to choose a member by hand for a week.
+export function weeklyPick(list, t, picks = {}) {
   if (!list.length) return null;
-  const order = [...list].sort((a, b) => hash(a.slug) - hash(b.slug) || a.slug.localeCompare(b.slug));
   const w = weekNumber(t);
-  return order[((w % order.length) + order.length) % order.length];
+  const chosen = list.find((m) => m.slug === picks[weekStart(w)]);
+  if (chosen) return chosen;
+  const order = [...list].sort((a, b) => hash(a.slug) - hash(b.slug) || a.slug.localeCompare(b.slug));
+  let i = ((w % order.length) + order.length) % order.length;
+  // Don't repeat someone who was picked by hand the week before.
+  if (order.length > 1 && order[i].slug === picks[weekStart(w - 1)]) i = (i + 1) % order.length;
+  return order[i];
 }

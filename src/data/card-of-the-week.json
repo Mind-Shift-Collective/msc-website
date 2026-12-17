@@ -1,0 +1,6 @@
+{
+  "_note": "Picks a member for a given week (the Monday the week starts on, YYYY-MM-DD). Weeks not listed rotate at random through everyone.",
+  "picks": {
+    "2026-12-14": "kimberly-adams"
+  }
+}
