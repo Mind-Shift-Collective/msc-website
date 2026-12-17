@@ -2,6 +2,7 @@
 // It has the same shape as the live feed (the Apps Script web app) and
 // only the public fields, so the preview page looks the way the real one will.
 import members from '../data/members.json';
+import { publicFocus } from '../lib/directory-options.js';
 
 const pick = (m) => ({
   name: m.name,
@@ -10,7 +11,7 @@ const pick = (m) => ({
   city: m.city || '',
   headline: m.headline || '',
   roles: m.roles || [],
-  focus: m.focus || [],
+  focus: publicFocus(m.focus),
   website: m.website || '',
   linkedin: m.linkedin || '',
   memberSince: m.memberSince || '',

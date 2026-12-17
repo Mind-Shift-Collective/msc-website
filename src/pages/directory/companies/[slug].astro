@@ -6,6 +6,7 @@
 import Base from '../../../layouts/Base.astro';
 import IntroRequestForm from '../../../components/IntroRequestForm.astro';
 import { companies, companyLine, monogram, videoEmbed } from '../../../lib/companies.js';
+import { publicFocus } from '../../../lib/directory-options.js';
 
 export function getStaticPaths() {
   return companies.map((c) => ({ params: { slug: c.slug }, props: { c } }));
@@ -14,7 +15,7 @@ const { c } = Astro.props;
 const SITE = 'https://www.mindshiftcollective.net';
 const pageUrl = `${SITE}/directory/companies/${c.slug}/`;
 const video = videoEmbed(c.video);
-const chips = [...(c.modalities || []), ...(c.expertise || [])];
+const chips = publicFocus(c.expertise);
 const facts = [
   ['Type', c.type],
   ['Structure', c.structure],

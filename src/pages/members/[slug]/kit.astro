@@ -3,6 +3,7 @@
 // Everything is drawn from the member's card, so it stays in step when the card changes.
 import Base from '../../../layouts/Base.astro';
 import members from '../../../data/members.json';
+import { publicFocus } from '../../../lib/directory-options.js';
 import YouTube from '../../../components/YouTube.astro';
 import { memberUrl, memberLink, STYLE_LIST, DEFAULT_STYLE } from '../../../lib/member-card/render.js';
 import { flipCardHTML } from '../../../scripts/flip-card.js';
@@ -22,7 +23,7 @@ const roles = (m.roles || []).map((r) => (r === 'Other' ? m.otherRole : r)).filt
 const domainOf = (u) => (u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
 const site = domainOf(m.website);
 // LinkedIn banner choices: the tags it can show (up to five) and what the in-page editor starts from.
-const focus = m.focus || [];
+const focus = publicFocus(m.focus);
 const bannerData = JSON.stringify({ slug: m.slug, name: m.name, site, top: [roles.join(' · '), m.city].filter(Boolean).join('  ·  ') });
 const img = (p) => `/members/${m.slug}/${p}`;
 // Video intro: hosted unlisted on the Mind Shift Collective YouTube channel once MSC posts it.
