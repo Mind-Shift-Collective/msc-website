@@ -393,7 +393,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
             </div>
             {showTalks && <p style="font-family:var(--display);font-weight:400;font-size:20px;line-height:1.2">{t.title}</p>}
             {t.tagline && <p style="font-size:16px;line-height:1.45">{t.tagline}</p>}
-            <div class="tags"><span class="tag s">{t.season}</span>{t.lens && <span class="tag c">{t.lens}</span>}{t.stage && <span class="tag g">{t.stage}</span>}</div>
+            <div class="tags">{t.lens && <span class="tag c">{t.lens}</span>}{t.stage && <span class="tag g">{t.stage}</span>}</div>
             <div style="font-size:14px;color:var(--ink-2)"><strong style="color:var(--ink);font-weight:600">{t.speaker}</strong>{t.role && ` · ${t.role}`}</div>
             {t.offers.length > 0 && <div class="stack" style="gap:6px"><span class="mini">Offers</span><div class="pills">{t.offers.map((x) => <span class="pill">{x}</span>)}</div></div>}
             <div class="cfoot">
