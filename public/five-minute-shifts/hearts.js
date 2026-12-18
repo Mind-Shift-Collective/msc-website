@@ -1,4 +1,4 @@
-/* Hearts on Presenter Series talks, shared by the series page and the embeddable widget.
+/* Hearts on Five-Minute Shifts talks, shared by the series page and the embeddable widget.
    Markup: <button type="button" class="heart" data-heart="TALK-ID" aria-pressed="false"
              aria-label="..."><svg>…</svg><span class="hn"></span></button>
    Counts come from /.netlify/functions/talk-hearts (see netlify/functions/talk-hearts.mjs).

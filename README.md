@@ -5,7 +5,7 @@ Source for mindshiftcollective.net. Built with Astro, hosted on Netlify (auto-de
 ## Edit content
 - Members: `src/data/members.json` (one entry per approved member; set `"sample": false`)
 - Events: `src/data/events.json`
-- Presenter Series talks: `src/pages/presenter-series.astro` (`talks` list)
+- Five-Minute Shifts talks (was Presenter Series): `src/pages/five-minute-shifts.astro` (`talks` list)
 
 ## Forms (Phase 1)
 Netlify Forms: `newsletter`, `deadline-reminder`, `join-request`, `advisory-brief`, `presenter-pitch`.

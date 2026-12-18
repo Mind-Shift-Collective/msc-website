@@ -1,4 +1,4 @@
-// Open data feed of the Presenter Series: /presenter-series/feed.json
+// Open data feed of Five-Minute Shifts: /five-minute-shifts/feed.json
 // Partners, newsletters and tools can read it. Each talk links back to the series page.
 // CORS is opened for this path in netlify.toml so browsers on other sites can fetch it.
 // While no talks are published, "talks" is empty (the series page's examples are not included).
@@ -6,12 +6,12 @@ import { SITE, SERIES_URL, ORG_TYPES, talks, collections, topicsFrom, publicTalk
 
 export function GET() {
   const body = {
-    title: 'Mind Shift Collective Presenter Series',
+    title: 'Five-Minute Shifts by Mind Shift Collective',
     description: 'Five-minute talks from the people and organizations building the future of mental health and psychedelic medicine. One idea, ten slides, five minutes.',
     home: SERIES_URL,
-    feed: `${SITE}/presenter-series/feed.json`,
-    embed: `${SITE}/presenter-series/share/`,
-    attribution: 'Free to use. Please credit "Mind Shift Collective Presenter Series" and link each talk to its url.',
+    feed: `${SITE}/five-minute-shifts/feed.json`,
+    embed: `${SITE}/five-minute-shifts/share/`,
+    attribution: 'Free to use. Please credit "Five-Minute Shifts by Mind Shift Collective" and link each talk to its url.',
     updated: new Date().toISOString(),
     status: talks.length ? 'live' : 'first talks in production',
     filters: {

@@ -1,5 +1,5 @@
 /*
- * Email choices for Presenter Series links.
+ * Email choices for Five-Minute Shifts links.
  *
  * A plain mailto: link opens the visitor's default mail app, which for many people is a desktop app
  * they never set up. Any link with data-mail and a mailto: href instead opens a small menu right under

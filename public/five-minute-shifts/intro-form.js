@@ -1,8 +1,8 @@
 /*
- * "Request an introduction" for Presenter Series talks and directory members.
+ * "Request an introduction" for Five-Minute Shifts talks and directory members.
  *
  * A link with data-member="<slug>" is a directory member (directory cards and member pages);
- * otherwise it is a Presenter Series talk.
+ * otherwise it is a Five-Minute Shift.
  *
  * Any link with data-intro-form opens a short form right under it: name, email and a short note (required) on who they are and what they'd like to talk about.
  * It posts to the "intro-request" Netlify form (see IntroRequestForm.astro), which emails
@@ -95,7 +95,7 @@
       var site = window.__mscSite || '';
       var data = new URLSearchParams();
       data.set('form-name', 'intro-request');
-      data.set('subject', (t.member ? '[MSC Directory]' : '[MSC Presenter Series]') + ' Introduction request: ' + (t.who || t.talk));
+      data.set('subject', (t.member ? '[MSC Directory]' : '[MSC Five-Minute Shifts]') + ' Introduction request: ' + (t.who || t.talk));
       data.set('ir_website', hp.firstChild.value);
       data.set('name', name.value.trim());
       data.set('email', email.value.trim());

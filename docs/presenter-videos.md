@@ -1,6 +1,6 @@
-# Adding a Presenter Series video
+# Adding a Five-Minute Shifts video
 
-Each founder's talk goes on YouTube, then onto the Presenter Series page with one small edit. The video plays right on the page.
+Each founder's talk goes on YouTube, then onto the Five-Minute Shifts page (was the Presenter Series) with one small edit. The video plays right on the page.
 
 ## 0. How talks come in
 - Presenters submit through the "Presenter Series: talk submissions" Google Form, owned by the MSC Google account. They sign in to Google to upload and get a copy of their answers by email.

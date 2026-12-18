@@ -104,7 +104,7 @@ Not countable in Umami: people who subscribe to the .ics feeds keep fetching the
 - What people add: Properties for "Event suggestion sent" (site) and "Organizer form sent" (mode, conference).
 - Saved views: a filter can be saved as a segment and reused, and a board (Umami's dashboards) can hold several of these tables on one page.
 
-### Presenter Series
+### Five-Minute Shifts (was Presenter Series; event names still start with "Presenter")
 Presenter talk play, Presenter talk share, Presenter intro request, Presenter intro sent, Presenter welcome view, Presenter welcome click, Presenter embed code copied, Presenter embed link, Presenter embed view.
 
 ## Campaign tags (UTM)

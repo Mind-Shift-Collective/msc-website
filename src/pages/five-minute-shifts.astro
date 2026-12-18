@@ -1,5 +1,5 @@
 ---
-// Presenter Series landing page, built from the approved design (brand palette, Fira Sans + DM Sans, sunburst backdrop).
+// Five-Minute Shifts landing page (was the Presenter Series), built from the approved design (brand palette, Fira Sans + DM Sans, sunburst backdrop).
 // Standalone page: it does not use the shared Base layout, so its header, footer and type match the design.
 // Real talks live in src/data/presenter-talks.json ("talks"). Until the first one is added, the page shows "examples" from the same file.
 // To add a talk, paste its YouTube link and a few details there (see "_how_to_add" in that file). The video plays right on this page.
@@ -58,8 +58,8 @@ const SUBMIT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdEk2lWRkL2iRVsQu1Y
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Presenter Series · Mind Shift Collective</title>
-  <meta name="description" content="Five-minute talks from members of Mind Shift Collective: one idea, ten slides, thirty seconds each." />
+  <title>Five-Minute Shifts · Mind Shift Collective</title>
+  <meta name="description" content="Five-Minute Shifts: separate five-minute talks from organizations in Mind Shift Collective. One idea, ten slides, thirty seconds each." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64" />
@@ -286,7 +286,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     <nav aria-label="Main" data-site-only>
       <a href="/directory">Directory</a>
       <a href="/builder-series">Builder Series</a>
-      <a href="/presenter-series" aria-current="page">Presenter Series</a>
+      <a href="/five-minute-shifts" aria-current="page">Five-Minute Shifts</a>
       <a href="/events">Events</a>
       <a href="/advisory">Work with experts</a>
       <a href="/join" class="btn">Request to join</a>
@@ -300,7 +300,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
   <span class="mark sun" aria-hidden="true"></span>
   <div class="wrap">
     <div class="hero-copy">
-      <p class="eyebrow" style="margin:0">Presenter Series / Ten slides / Five minutes</p>
+      <p class="eyebrow" style="margin:0">Five-Minute Shifts / Ten slides / One organization each</p>
       <h1>Five minutes. One idea. <em>Who leans in?</em></h1>
       <p class="lede">A growing library of the people and companies building the future of mental health and psychedelic medicine. Each one records a single five-minute talk: one idea, and what they offer the field.</p>
       <dl class="purpose">
@@ -312,7 +312,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
       <div class="row">
         <a class="btn" href="#watch">Watch the talks</a>
         <a class="btn ghost" href="#present">How to present</a>
-        <a class="link" href="/presenter-series/why">Why present?</a>
+        <a class="link" href="/five-minute-shifts/why">Why present?</a>
       </div>
     </div>
     <div class="clock" aria-label="10 slides times 30 seconds equals 5 minutes">
@@ -337,7 +337,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     <div class="head-row">
       <div><p class="eyebrow">Featured talk</p><h2>Start here</h2></div>
       {!showTalks && <p class="note">Samples to show the format. These organizations have not recorded talks yet. The first talks are being recorded now.</p>}
-      <a class="link" href="/presenter-series/share/">Show these talks on your site →</a>
+      <a class="link" href="/five-minute-shifts/share/">Show these talks on your site →</a>
     </div>
     {featured && hasVideo(featured) && (
       <div class="feature" id={slugOf(featured)}>
@@ -393,7 +393,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
             </div>
             {showTalks && <p style="font-family:var(--display);font-weight:400;font-size:20px;line-height:1.2">{t.title}</p>}
             {t.tagline && <p style="font-size:16px;line-height:1.45">{t.tagline}</p>}
-            <div class="tags"><span class="tag s">{t.season}</span>{t.lens && <span class="tag c">{t.lens}</span>}{t.stage && <span class="tag g">{t.stage}</span>}</div>
+            <div class="tags">{t.lens && <span class="tag c">{t.lens}</span>}{t.stage && <span class="tag g">{t.stage}</span>}</div>
             <div style="font-size:14px;color:var(--ink-2)"><strong style="color:var(--ink);font-weight:600">{t.speaker}</strong>{t.role && ` · ${t.role}`}</div>
             {t.offers.length > 0 && <div class="stack" style="gap:6px"><span class="mini">Offers</span><div class="pills">{t.offers.map((x) => <span class="pill">{x}</span>)}</div></div>}
             <div class="cfoot">
@@ -436,7 +436,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
 
 <dialog id="welcome-dialog" class="rec-dlg welcome-dlg" aria-labelledby="wl-h">
   <form method="dialog" style="margin:0"><button class="x" aria-label="Close">×</button></form>
-  <p class="eyebrow" style="margin:0 0 6px">Presenter Series</p>
+  <p class="eyebrow" style="margin:0 0 6px">Five-Minute Shifts</p>
   <h3 id="wl-h">Five minutes. One idea or one organization.</h3>
   <p>Short talks from the people building the future of mental health and psychedelic medicine. Coming in 2027.</p>
   <div class="wl-acts">
@@ -524,11 +524,11 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
             <a class="btn light" style="margin-top:10px;min-height:42px;padding:8px 18px;font-size:15px" href={SUBMIT_URL} target="_blank" rel="noopener">Submit your talk</a></span></li>
           <li><span class="num">6</span><span><strong>Go live and connect</strong><small>We review it, publish it here and on YouTube, and introduce you to members who can use what you offer.</small></span></li>
         </ol>
-        <a class="more" href="/presenter-series/why">What presenters get →</a>
+        <a class="more" href="/five-minute-shifts/why">What presenters get →</a>
       </div>
       <form action="/thank-you?f=pitch" class="panel" method="POST" name="presenter-pitch" data-netlify="true" netlify-honeypot="company_website" data-pitch>
         <input type="hidden" name="form-name" value="presenter-pitch" />
-        <input type="hidden" name="subject" value="[MSC Pitch] New Presenter Series pitch" />
+        <input type="hidden" name="subject" value="[MSC Pitch] New Five-Minute Shift pitch" />
         <p class="hidden"><label>Leave this empty <input name="company_website" /></label></p>
         <h3>Pitch your talk <span class="muted" style="font-size:15px;font-weight:400">(optional)</span></h3>
         <div class="row" style="align-items:flex-start">
@@ -614,7 +614,7 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   })();
-  /* First visit: a short welcome that says what the series is. Shown once per browser; skipped on links to a talk. */
+  /* First visit: a short welcome that says what Five-Minute Shifts are. Shown once per browser; skipped on links to a talk. */
   (() => {
     const dlg = document.getElementById('welcome-dialog'); if (!dlg || !dlg.showModal) return;
     const KEY = 'msc-ps-welcome';
@@ -679,8 +679,8 @@ footer form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 3
     }));
   }
 </script>
-<script defer src="/presenter-series/hearts.js"></script>
-<script defer src="/presenter-series/mail-menu.js"></script>
-<script defer src="/presenter-series/intro-form.js"></script>
+<script defer src="/five-minute-shifts/hearts.js"></script>
+<script defer src="/five-minute-shifts/mail-menu.js"></script>
+<script defer src="/five-minute-shifts/intro-form.js"></script>
 </body>
 </html>

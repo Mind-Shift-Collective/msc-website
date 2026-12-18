@@ -1,4 +1,4 @@
-// Hearts on Presenter Series talks (the series page and the embeddable widget).
+// Hearts on Five-Minute Shifts talks (the series page and the embeddable widget).
 //   GET  /.netlify/functions/talk-hearts            -> { ok, counts: { talkId: n } }
 //   POST /.netlify/functions/talk-hearts {id, on}   -> { ok, id, count, on }
 //
