@@ -97,4 +97,20 @@ const chathamUrl = 'https://docs.google.com/document/d/13mwQXoi_2c64-La304dbyoxo
       </form>
     </div>
   </section>
+  <script is:inline>
+    // "Join form started": counted once, the first time someone types or ticks anything in the form.
+    // Compare with page views of /join and "Thank you page" (from: join) to see where people stop.
+    (function () {
+      var f = document.querySelector('form[name="join-request"]');
+      if (!f) return;
+      var done = false;
+      var start = function (ev) {
+        if (done || !ev.target || ev.target.type === 'hidden' || ev.target.name === 'company_website') return;
+        done = true;
+        try { window.umami && window.umami.track('Join form started', { field: ev.target.name || '' }); } catch (e) {}
+      };
+      f.addEventListener('input', start);
+      f.addEventListener('change', start);
+    })();
+  </script>
 </Base>

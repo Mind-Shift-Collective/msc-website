@@ -34,6 +34,29 @@ The site counts visits and clicks with Umami Cloud (the MSC account). It is cook
 | Cards teaser jump | | "I'd want these" button at the top of /cards/ |
 | Cards interest sent | option (My own cards, The collective deck, Both), quantity, nfc (yes, no) | The "Would you want them?" form on /cards/ (Netlify form card-interest; also counted as Thank you page, from: cards) |
 
+### Site-wide links (every page)
+One listener in src/layouts/Base.astro. Every event carries `page` (the path), `where` (header, footer, page) and `label` (the link text).
+
+| Event | Extra properties | Where |
+|---|---|---|
+| Outbound link | site (host, no www), url (host and path) | Any click to another website. Counts every one, also clicks a more specific event already counts (for example Conference website), so it is the total of people leaving for another site |
+| Email link | | Any mailto link, such as hello@ in the footer |
+| Join link | | Any link to /join, including the logo in the header |
+
+Mark a link with `data-no-track` on it or a parent to leave it out.
+
+### Builder Series
+| Event | Properties | Where |
+|---|---|---|
+| Builder Series session | session (slug), link (poster, view), post (yes when the session has its own LinkedIn post, no when the poster goes to the company page) | Poster or "View on LinkedIn" on a session card |
+| Builder Series follow | | "Follow on LinkedIn" above the sessions |
+| Builder Series archive | | "See the full MSC Live Events Archive" |
+
+### Join
+| Event | Properties | Where |
+|---|---|---|
+| Join form started | field (the first field touched) | First typing or tick in the /join form, once per visit. Read with page views of /join and Thank you page (from: join) to see how many start and how many send |
+
 ### Forms and contributions
 | Event | Properties | Where |
 |---|---|---|
@@ -94,7 +117,10 @@ Presenter talk play, Presenter talk share, Presenter intro request, Presenter in
 | Member badge | badge | referral | member-&lt;slug&gt; |
 | Event badge | badge | referral | &lt;event id&gt; |
 | Community partner badge (/events/partner/) | partner-badge | referral | partner's name as a slug, or community-partner |
+| Links MSC posts on LinkedIn (add to the link in the post) | linkedin | social | a short name for the post, for example 2026-year-review |
 | Conference links in the calendar embed on partner sites | the partner's site (host name) | embed | events-calendar |
+
+LinkedIn's phone app often sends no referrer, so those visits show as direct unless the link carries UTM tags. Example: `https://www.mindshiftcollective.net/builder-series/?utm_source=linkedin&utm_medium=social&utm_campaign=2026-year-review`.
 
 The member's page path already names the member, so member-kit and member-share links don't repeat it.
 
