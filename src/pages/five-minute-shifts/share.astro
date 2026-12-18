@@ -1,5 +1,5 @@
 ---
-// "Put the talks on your site": builder for the embeddable Presenter Series widget, plus the
+// "Put the talks on your site": builder for the embeddable Five-Minute Shifts widget, plus the
 // open data feed. Same pattern as /events/share/: pick options, see a live preview, copy one snippet.
 // Two ways to choose talks: automatic (newest talks that match filters, updates on its own) or
 // hand-picked (exactly the talks chosen here). Public on the real domain during the soft launch
@@ -11,7 +11,7 @@ import Base from '../../layouts/Base.astro';
 import Sunburst from '../../components/Sunburst.astro';
 import { SITE, SERIES_URL, ORG_TYPES, slugify, talks, examples, hasTalks, collections, topicsFrom } from '../../lib/presenters.js';
 
-const url = `${SITE}/presenter-series/share/`;
+const url = `${SITE}/five-minute-shifts/share/`;
 const pool = hasTalks ? talks : examples;
 const TOPICS = topicsFrom(pool).map((t) => ({ slug: slugify(t), label: t }));
 const COLLECTIONS = collections.filter((c) => hasTalks ? !c.example : true);
@@ -20,13 +20,13 @@ const LISTED = COLLECTIONS.filter((c) => c.listed);
 const NAMES = Object.fromEntries(COLLECTIONS.map((c) => [c.slug, c.name]));
 const DEFAULT_TITLE = 'Five-minute talks from the field';
 ---
-<Base title="Put Presenter Series talks on your site" current="/presenter-series" index canonical={url} description="Show five-minute talks from the Mind Shift Collective Presenter Series on your website: an automatic feed filtered for your audience, or talks you pick. Free, one line of code, plus an open data feed.">
+<Base title="Put Five-Minute Shifts on your site" current="/five-minute-shifts" index canonical={url} description="Show five-minute talks from Mind Shift Collective (Five-Minute Shifts) on your website: an automatic feed filtered for your audience, or talks you pick. Free, one line of code, plus an open data feed.">
   <section class="has-sun" style="padding-top:40px;padding-bottom:40px;">
     <Sunburst side="right" size="min(820px, 70vw)" top="260px" />
     <div class="wrap stack" style="gap:14px;max-width:1200px;">
-      <p class="eyebrow" style="margin:0;">Share the Presenter Series</p>
+      <p class="eyebrow" style="margin:0;">Share Five-Minute Shifts</p>
       <h1 style="font-size:clamp(34px,4.5vw,46px);">Put five-minute talks on your site</h1>
-      <p class="lede" style="font-size:18px;">Show talks from the <a href={SERIES_URL}>Presenter Series</a> on your website. Let it fill itself with new talks that fit your audience, such as nonprofits or a topic you care about, or pick the exact talks you want. Videos play right on your page.</p>
+      <p class="lede" style="font-size:18px;">Show <a href={SERIES_URL}>Five-Minute Shifts</a> on your website. Let it fill itself with new talks that fit your audience, such as nonprofits or a topic you care about, or pick the exact talks you want. Videos play right on your page.</p>
       <div class="sh-how">
         <div><strong>Free</strong><span>No cost and no sign-up. Small "Powered by Mind Shift Collective" credit.</span></div>
         <div><strong>Automatic or hand-picked</strong><span>A feed that updates as talks are added, or a fixed set you choose.</span></div>
@@ -62,7 +62,7 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
               <select id="o-topic" data-k="topic"><option value="">Any topic</option>{TOPICS.map((t) => <option value={t.slug}>{t.label}</option>)}</select></div>
             {COLLECTIONS.length > 0 && (
               <div class="field" id="collection-field" hidden={LISTED.length ? undefined : true}><label for="o-collection">Collection</label>
-                <select id="o-collection" data-k="collection"><option value="">All of the series</option>{LISTED.map((c) => <option value={c.slug}>{c.name}{c.example ? ' (example)' : ''}</option>)}</select></div>
+                <select id="o-collection" data-k="collection"><option value="">All talks</option>{LISTED.map((c) => <option value={c.slug}>{c.name}{c.example ? ' (example)' : ''}</option>)}</select></div>
             )}
             <div class="field wide"><label for="o-q">Keywords <span class="muted" style="font-weight:400;">(optional)</span></label>
               <input id="o-q" data-k="q" type="text" placeholder="ketamine, veterans, coverage…" autocomplete="off" /></div>
@@ -133,7 +133,7 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
         </div>
         {!hasTalks && <p class="sh-demo" id="demo-note">The preview shows sample talks so you can see the look. On your site, real talks appear as they're published.</p>}
         <div class="sh-stage" id="stage">
-          <iframe id="preview" title="Preview of the embedded talks" src={`/presenter-series/embed/?frame=preview${hasTalks ? '' : '&demo=1'}`} scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen></iframe>
+          <iframe id="preview" title="Preview of the embedded talks" src={`/five-minute-shifts/embed/?frame=preview${hasTalks ? '' : '&demo=1'}`} scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen></iframe>
         </div>
       </div>
     </div>
@@ -159,8 +159,8 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
       <p class="eyebrow" style="margin:0;">Open data feed</p>
       <h2 style="font-size:30px;">For newsletters, funders and developers</h2>
       <p style="color:var(--ink-2);">Every published talk as JSON: title, presenter, organization, organization type, topics, collections, what they offer, the video and its page on our site. It updates with every new talk.</p>
-      <p><a class="btn ghost" href="/presenter-series/feed.json" target="_blank" rel="noopener">Open the JSON feed</a></p>
-      <p class="muted" style="margin:0;">Free to use. Please credit the Mind Shift Collective Presenter Series and link each talk to its page (the <code>url</code> field). Questions: <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
+      <p><a class="btn ghost" href="/five-minute-shifts/feed.json" target="_blank" rel="noopener">Open the JSON feed</a></p>
+      <p class="muted" style="margin:0;">Free to use. Please credit Five-Minute Shifts by Mind Shift Collective and link each talk to its page (the <code>url</code> field). Questions: <a href="mailto:hello@mindshiftcollective.net">hello@mindshiftcollective.net</a>.</p>
     </div>
   </section>
 
@@ -216,10 +216,10 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
       return o;
     };
     const mode = () => document.querySelector('input[name="mode"]:checked').value;
-    const embedUrl = (o, base = SITE) => `${base}/presenter-series/embed/${Object.keys(o).length ? '?' + new URLSearchParams(o) : ''}`;
+    const embedUrl = (o, base = SITE) => `${base}/five-minute-shifts/embed/${Object.keys(o).length ? '?' + new URLSearchParams(o) : ''}`;
     const snippet = (o) => {
       const attrs = Object.entries(o).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('');
-      return `<div data-msc-talks${attrs}>\n  <a href="${SITE}/presenter-series/">Five-minute talks from the Mind Shift Collective Presenter Series</a>\n</div>\n<script src="${SITE}/presenter-series/embed.js" async></` + `script>`;
+      return `<div data-msc-talks${attrs}>\n  <a href="${SITE}/five-minute-shifts/">Five-Minute Shifts: five-minute talks from Mind Shift Collective</a>\n</div>\n<script src="${SITE}/five-minute-shifts/embed.js" async></` + `script>`;
     };
 
     function render() {
@@ -232,7 +232,7 @@ const DEFAULT_TITLE = 'Five-minute talks from the field';
         code.value = snippet(o);
         $('mode-note').textContent = 'Grows to fit the talks, with no scrollbar. Works in most website builders.';
       } else {
-        code.value = `<iframe src="${esc(embedUrl(o))}" title="Presenter Series talks by Mind Shift Collective" width="100%" height="720" style="border:0;" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen></iframe>`;
+        code.value = `<iframe src="${esc(embedUrl(o))}" title="Five-Minute Shifts by Mind Shift Collective" width="100%" height="720" style="border:0;" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen></iframe>`;
         $('mode-note').textContent = 'For sites that block scripts. Fixed height of 720 pixels; change the number to fit, and longer lists scroll inside.';
       }
       const src = embedUrl({ ...o, frame: 'preview', ...(DEMO ? { demo: '1' } : {}) }, '');

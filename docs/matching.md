@@ -24,7 +24,7 @@ Member emails are never on the site or in this repo. They live only on the sheet
 **Member contacts** tab: Key (the slug in the member's page address, such as `nick-nowak`, or
 `company:<slug>` for a company), Name, Email, Intros (Yes or No).
 
-Presenter Series intros are logged on the Intros tab and left to hello@, as before.
+Five-Minute Shifts (was Presenter Series) intros are logged on the Intros tab and left to hello@, as before.
 
 ### Borrowed from Boardy
 

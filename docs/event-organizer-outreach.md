@@ -94,7 +94,7 @@ Mind Shift Collective
 - To publish: fill a row in the Webinars tab (date as YYYY-MM-DD, start time as 24h HH:MM, time zone from the dropdown) and set Status to **Published**. It shows within about 10 minutes (script cache 5 min, Netlify CDN cache 10 min).
 - Hosts can submit through the organizer form ("Add a webinar or online talk", or link to /events/organizers?type=webinar). Each one lands as a **Draft** row in the Webinars tab plus a row in Submissions. Review, then set it to Published.
 - Past webinars drop off unless they have a recording link; those show under "Recordings" for a year.
-- "MSC talk" = Yes marks MSC's own sessions (for example the Presenter Series).
+- "MSC talk" = Yes marks MSC's own sessions (for example Five-Minute Shifts).
 - Notes and Source columns are private and never sent to the site.
 
 ## Link drop (added 2026-12-10)

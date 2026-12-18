@@ -1,10 +1,10 @@
-// Shared pieces for the shareable Presenter Series: the JSON feed, the embed widget and
+// Shared pieces for the shareable Five-Minute Shifts: the JSON feed, the embed widget and
 // its builder all describe talks the same way. Talks live in src/data/presenter-talks.json.
 import data from '../data/presenter-talks.json';
 import { SITE } from './feed.js';
 
 export { SITE };
-export const SERIES_URL = `${SITE}/presenter-series/`;
+export const SERIES_URL = `${SITE}/five-minute-shifts/`;
 
 // Kinds of organization a viewer can filter by. A talk can be more than one
 // (a nonprofit doing policy work is both). Set them with "orgTypes" in the data.
@@ -105,7 +105,7 @@ export const speakerOf = (t) => t.person || TBA;
 export function introMail(t, extra = '') {
   const who = t.person ? `${t.person}${t.org ? ` (${t.org})` : ''}` : t.org;
   const subject = `Introduction request: ${who}`;
-  const body = `Hi MSC,\n\nI'd like an introduction to ${who}, about the Presenter Series talk "${t.title}".\n\nWho I am:\n\nWhat I'd like to talk about:\n${extra ? `\n${extra}\n` : ''}`;
+  const body = `Hi MSC,\n\nI'd like an introduction to ${who}, about the Five-Minute Shift "${t.title}".\n\nWho I am:\n\nWhat I'd like to talk about:\n${extra ? `\n${extra}\n` : ''}`;
   return `mailto:hello@mindshiftcollective.net?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 

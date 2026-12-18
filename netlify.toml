@@ -60,6 +60,34 @@
   status = 301
   force = true
 
+# Presenter Series is now Five-Minute Shifts. Old links keep working.
+# The widget loader and the feed are served at the old address as well (status 200), so other
+# websites that already embed the talks or read the feed keep working with no redirect in between.
+[[redirects]]
+  from = "/presenter-series/embed.js"
+  to = "/five-minute-shifts/embed.js"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/presenter-series/feed.json"
+  to = "/five-minute-shifts/feed.json"
+  status = 200
+  force = true
+
+# Every other old page (the main page, why, share, embed with its options) moves for good.
+[[redirects]]
+  from = "/presenter-series"
+  to = "/five-minute-shifts/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/presenter-series/*"
+  to = "/five-minute-shifts/:splat"
+  status = 301
+  force = true
+
 # Join-only: the home page shows the join form on every address (including netlify.app).
 # Delete this rule to bring back the full home page.
 [[redirects]]
@@ -267,16 +295,16 @@
   status = 200
   force = true
 
-# Presenter Series is public: the series page, widget builder, embed page, loader and feed.
+# Five-Minute Shifts is public: the talks page, widget builder, embed page, loader and feed.
 [[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series"
-  to = "/presenter-series"
+  from = "https://www.mindshiftcollective.net/five-minute-shifts"
+  to = "/five-minute-shifts"
   status = 200
   force = true
 
 [[redirects]]
-  from = "https://www.mindshiftcollective.net/presenter-series/*"
-  to = "/presenter-series/:splat"
+  from = "https://www.mindshiftcollective.net/five-minute-shifts/*"
+  to = "/five-minute-shifts/:splat"
   status = 200
   force = true
 
@@ -571,16 +599,16 @@
   status = 200
   force = true
 
-# Presenter Series is public: the series page, widget builder, embed page, loader and feed.
+# Five-Minute Shifts is public: the talks page, widget builder, embed page, loader and feed.
 [[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series"
-  to = "/presenter-series"
+  from = "https://mindshiftcollective.net/five-minute-shifts"
+  to = "/five-minute-shifts"
   status = 200
   force = true
 
 [[redirects]]
-  from = "https://mindshiftcollective.net/presenter-series/*"
-  to = "/presenter-series/:splat"
+  from = "https://mindshiftcollective.net/five-minute-shifts/*"
+  to = "/five-minute-shifts/:splat"
   status = 200
   force = true
 
@@ -712,8 +740,21 @@
   [headers.values]
     Content-Security-Policy = "frame-ancestors *"
 
-# Presenter Series widget (see src/pages/presenter-series/share.astro): other sites may load the
+# Five-Minute Shifts widget (see src/pages/five-minute-shifts/share.astro): other sites may load the
 # embed script, show the embed page in an iframe, and read the feed from the browser.
+# The old /presenter-series paths are listed too, for code already pasted on other sites.
+[[headers]]
+  for = "/five-minute-shifts/feed.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=900"
+
+[[headers]]
+  for = "/five-minute-shifts/embed.js"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"
+
 [[headers]]
   for = "/presenter-series/feed.json"
   [headers.values]
@@ -727,6 +768,6 @@
     Cache-Control = "public, max-age=3600"
 
 [[headers]]
-  for = "/presenter-series/embed/*"
+  for = "/five-minute-shifts/embed/*"
   [headers.values]
     Content-Security-Policy = "frame-ancestors *"

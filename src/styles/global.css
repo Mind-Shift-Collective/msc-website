@@ -133,7 +133,7 @@ form.panel.compact { gap: 12px; padding: 28px; }
 form .field, .stack > .field { flex: 0 0 auto; }
 .row > .field { flex: 1 1 220px; }
 
-/* Ghosted sunburst backdrop (same mark and motion as the Presenter Series hero). See src/components/Sunburst.astro. */
+/* Ghosted sunburst backdrop (same mark and motion as the Five-Minute Shifts hero). See src/components/Sunburst.astro. */
 .has-sun { position: relative; overflow: hidden; }
 .has-sun > .wrap { position: relative; z-index: 1; }
 .sunburst { position: absolute; top: var(--sun-top, 50%); width: var(--sun-w); aspect-ratio: 900 / 718; translate: 0 -50%; background: #C8C9C2; opacity: .7; -webkit-mask: url("/brand/msc-mark.png") center / contain no-repeat; mask: url("/brand/msc-mark.png") center / contain no-repeat; animation: sun-spin 240s linear infinite; pointer-events: none; }

@@ -4,8 +4,8 @@
     "Required: youtube (paste the full YouTube link), title, person, org. Everything else is optional; leave it out if you don't have it.",
     "The newest talk is shown large at the top unless another talk has \"featured\": true.",
     "While \"talks\" is empty, the page shows the \"examples\" below, labeled as examples.",
-    "For the embeddable widget (/presenter-series/share/), each talk can also have: \"orgTypes\" (any of nonprofit, company, clinic, research, policy, education, funder), \"topics\" (a short list, for example [\"Ketamine\", \"Veterans\"]) and \"collections\" (slugs from \"collections\" below). If \"orgTypes\" is left out, it is guessed from \"stage\" (Nonprofit, Clinic, or Seed and other funding stages for companies).",
-    "To give a partner, such as a fund, a widget of only its own organizations: add an entry to \"collections\" (for example \"some-fund\": {\"name\": \"Some Fund\"}) and add \"some-fund\" to the \"collections\" list of each of its talks. Its builder link is then /presenter-series/share/?collection=some-fund.",
+    "For the embeddable widget (/five-minute-shifts/share/), each talk can also have: \"orgTypes\" (any of nonprofit, company, clinic, research, policy, education, funder), \"topics\" (a short list, for example [\"Ketamine\", \"Veterans\"]) and \"collections\" (slugs from \"collections\" below). If \"orgTypes\" is left out, it is guessed from \"stage\" (Nonprofit, Clinic, or Seed and other funding stages for companies).",
+    "To give a partner, such as a fund, a widget of only its own organizations: add an entry to \"collections\" (for example \"some-fund\": {\"name\": \"Some Fund\"}) and add \"some-fund\" to the \"collections\" list of each of its talks. Its builder link is then /five-minute-shifts/share/?collection=some-fund.",
     "Optional \"website\" (the organization's own site) shows under Connect with \"Request an introduction\". Leave \"person\" empty until a speaker is confirmed; cards then say \"Speaker to be announced\".",
     "Optional \"image\": a still for talks without a video yet, such as a title slide made from the presenter template."
   ],
@@ -36,7 +36,7 @@
     "website": "https://example.org"
   },
   "collections": {
-    "_note": "Named groups for the widget. \"example\": true entries are only used in the builder preview while there are no real talks. \"listed\": false keeps a group out of the builder's public list and the feed's filter list; its own builder link (/presenter-series/share/?collection=slug) still works.",
+    "_note": "Named groups for the widget. \"example\": true entries are only used in the builder preview while there are no real talks. \"listed\": false keeps a group out of the builder's public list and the feed's filter list; its own builder link (/five-minute-shifts/share/?collection=slug) still works.",
     "example-fund": {
       "name": "Example fund",
       "example": true
@@ -80,7 +80,7 @@
       "collections": [
         "example-fund"
       ],
-      "image": "/presenter-series/samples/safar.jpg"
+      "image": "/five-minute-shifts/samples/safar.jpg"
     },
     {
       "slug": "sabba-teams-ready-on-day-one",
@@ -114,7 +114,7 @@
       "collections": [
         "example-fund"
       ],
-      "image": "/presenter-series/samples/sabba.jpg"
+      "image": "/five-minute-shifts/samples/sabba.jpg"
     },
     {
       "slug": "pearl-trauma-care-mainstream",
@@ -149,7 +149,7 @@
         "Training"
       ],
       "collections": [],
-      "image": "/presenter-series/samples/pearl.jpg"
+      "image": "/five-minute-shifts/samples/pearl.jpg"
     }
   ]
 }

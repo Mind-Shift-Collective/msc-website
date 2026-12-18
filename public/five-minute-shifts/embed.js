@@ -1,15 +1,15 @@
 /*
- * Mind Shift Collective Presenter Series, embed loader.
+ * Mind Shift Collective Five-Minute Shifts, embed loader.
  * Put this where the talks should appear:
  *
  *   <div data-msc-talks data-type="nonprofit" data-limit="6">
- *     <a href="https://www.mindshiftcollective.net/presenter-series/">Five-minute talks from the Mind Shift Collective Presenter Series</a>
+ *     <a href="https://www.mindshiftcollective.net/five-minute-shifts/">Five-Minute Shifts: five-minute talks from Mind Shift Collective</a>
  *   </div>
- *   <script src="https://www.mindshiftcollective.net/presenter-series/embed.js" async></script>
+ *   <script src="https://www.mindshiftcollective.net/five-minute-shifts/embed.js" async></script>
  *
  * Options (data- attributes, all optional): mode (auto | pick), talks (ids, for pick),
  * type, topic, collection, q, limit, layout (grid | list), theme, title.
- * Build the code at https://www.mindshiftcollective.net/presenter-series/share/
+ * Build the code at https://www.mindshiftcollective.net/five-minute-shifts/share/
  * The talks load in an iframe that grows to fit, so there is no inner scrollbar.
  */
 (function () {
@@ -32,8 +32,8 @@
     params.push('site=' + encodeURIComponent(location.hostname));
     params.push('frame=' + id);
     var f = document.createElement('iframe');
-    f.src = base + '/presenter-series/embed/?' + params.join('&');
-    f.title = 'Presenter Series talks by Mind Shift Collective';
+    f.src = base + '/five-minute-shifts/embed/?' + params.join('&');
+    f.title = 'Five-Minute Shifts by Mind Shift Collective';
     f.loading = 'lazy';
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write';
     f.setAttribute('allowfullscreen', '');
